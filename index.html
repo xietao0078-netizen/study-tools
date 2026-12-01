@@ -31,11 +31,11 @@
 
     body {
       margin: 0;
-      padding: 10px 12px calc(76px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 10px calc(62px + env(safe-area-inset-bottom, 0px));
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .app {
@@ -48,21 +48,21 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.18rem;
+      font-size: 1.08rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
     .badge-ver {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-weight: 700;
       white-space: nowrap;
@@ -73,13 +73,13 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 14px;
-      margin-bottom: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
     }
 
     .card.compact {
-      padding: 10px 12px;
-      margin-bottom: 9px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
     }
 
     /* Tab Panels & Fixed Bottom Navigation Bar */
@@ -96,7 +96,7 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+      padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px));
       box-shadow: 0 -4px 20px rgba(30, 35, 32, 0.06);
     }
 
@@ -113,21 +113,21 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      border-radius: 12px;
-      padding: 6px 4px;
+      border-radius: 10px;
+      padding: 4px 4px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      font-size: 0.76rem;
+      gap: 1px;
+      font-size: 0.72rem;
       font-weight: 700;
       transition: all 0.15s ease;
     }
 
     .nav-btn .nav-ico {
-      font-size: 1.18rem;
-      line-height: 1.1;
+      font-size: 1.08rem;
+      line-height: 1.05;
     }
 
     .nav-btn.active {
@@ -201,12 +201,12 @@
 
     .top-domain-bar {
       background: #e9e3d7;
-      padding: 4px;
-      border-radius: 13px;
+      padding: 3px;
+      border-radius: 11px;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 4px;
-      margin-bottom: 9px;
+      margin-bottom: 6px;
       border: 1px solid var(--border);
     }
 
@@ -214,10 +214,10 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 8px 10px;
-      font-size: 0.9rem;
+      padding: 6px 8px;
+      font-size: 0.84rem;
       font-weight: 800;
-      border-radius: 10px;
+      border-radius: 8px;
       cursor: pointer;
       transition: all 0.16s ease;
     }
@@ -225,28 +225,36 @@
     .top-domain-btn.active {
       background: var(--card);
       color: var(--accent);
-      box-shadow: 0 2px 8px rgba(30, 35, 32, 0.09);
+      box-shadow: 0 2px 6px rgba(30, 35, 32, 0.09);
     }
 
     .inst-controls-grid {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 5px;
+      flex-wrap: nowrap;
     }
 
     .inst-controls-grid select {
-      font-size: 0.78rem;
-      padding: 5px 6px;
+      font-size: 0.76rem;
+      padding: 4px 5px;
       min-width: 0;
     }
 
-    /* ================= 谱器对照 · 钢琴模式 ================= */
+    /* ================= 谱器对照 · 钢琴模式（单页紧凑免滚动） ================= */
+    .staff-wrap.piano-mode {
+      padding: 2px 0;
+    }
+
+    .staff-wrap.piano-mode svg#staffSvg {
+      max-height: 122px;
+    }
+
     .piano-stage {
       display: none;
       flex-direction: column;
-      gap: 9px;
-      margin-top: 8px;
+      gap: 6px;
+      margin-top: 6px;
     }
 
     .piano-stage.active { display: flex; }
@@ -254,30 +262,42 @@
     .piano-overview-box {
       background: #f7f4ee;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px 8px 6px;
+      border-radius: 11px;
+      padding: 5px 7px 4px;
     }
 
     .piano-overview-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: nowrap;
       gap: 6px;
-      margin-bottom: 6px;
-      font-size: 0.78rem;
+      margin-bottom: 4px;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--ink);
+    }
+
+    #pianoOctLabel {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .piano-oct-step-btn {
       border: 1px solid var(--border);
       background: #fff;
       color: var(--ink);
-      border-radius: 8px;
-      padding: 3px 9px;
-      font-size: 0.75rem;
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .piano-oct-step-btn:disabled {
@@ -287,6 +307,7 @@
 
     .piano-88-svg {
       width: 100%;
+      max-height: 44px;
       height: auto;
       display: block;
       user-select: none;
@@ -299,10 +320,10 @@
     .piano-octave-wrap {
       position: relative;
       width: 100%;
-      height: 158px;
+      height: 118px;
       background: #231f1d;
-      border-radius: 12px;
-      padding: 6px 5px 5px;
+      border-radius: 11px;
+      padding: 5px 4px 4px;
       box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.35);
       user-select: none;
       touch-action: manipulation;
@@ -399,12 +420,12 @@
       opacity: 0.85;
     }
 
-    /* ================= 谱器对照 · 小提琴左右分布与指板 ================= */
+    /* ================= 谱器对照 · 小提琴左右分布与指板（单页免滚动） ================= */
     .violin-stage {
       position: relative;
       display: none;
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.16fr);
-      gap: 8px;
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.12fr);
+      gap: 7px;
       align-items: stretch;
     }
 
@@ -414,11 +435,11 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 7px;
+      gap: 4px;
       background: #fffdf9;
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 8px 6px;
+      border-radius: 12px;
+      padding: 6px 5px;
       min-width: 0;
     }
 
@@ -427,30 +448,32 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 195px;
+      min-height: 170px;
     }
 
     svg#violinStaffSvg {
       width: 100%;
       height: auto;
-      max-height: 270px;
+      max-height: 235px;
       display: block;
     }
 
     .violin-meta-pills {
       display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
+      flex-wrap: nowrap;
+      gap: 3px;
       justify-content: center;
+      overflow: hidden;
     }
 
     .v-pill {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 3px 7px;
+      padding: 2px 6px;
       border-radius: 999px;
       background: #f1ede4;
       color: var(--ink);
+      white-space: nowrap;
     }
 
     .v-pill.accent {
@@ -458,20 +481,33 @@
       color: var(--accent);
     }
 
+    .v-study-start-btn {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(184, 93, 59, 0.24);
+    }
+
     .violin-right-pane {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       min-width: 0;
     }
 
     .violin-pos-strip {
       display: none;
       grid-template-columns: repeat(7, 1fr);
-      gap: 3px;
+      gap: 2px;
       background: #f1ede4;
-      padding: 3px;
-      border-radius: 10px;
+      padding: 2px;
+      border-radius: 8px;
     }
 
     .violin-pos-strip.visible { display: grid; }
@@ -480,10 +516,10 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 5px 1px;
-      font-size: 0.72rem;
+      padding: 4px 1px;
+      font-size: 0.69rem;
       font-weight: 800;
-      border-radius: 7px;
+      border-radius: 6px;
       cursor: pointer;
       transition: all 0.14s;
     }
@@ -501,22 +537,25 @@
     }
 
     .violin-neck-caption {
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       font-weight: 700;
       color: var(--muted);
       text-align: center;
-      padding: 2px 6px;
+      padding: 2px 5px;
       background: #f7f4ee;
-      border-radius: 7px;
+      border-radius: 6px;
       border: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .fingerboard-shell {
       position: relative;
       background: linear-gradient(180deg, #2b2422 0%, #1a1615 55%, #12100f 100%);
-      border-radius: 12px;
+      border-radius: 11px;
       border: 1.5px solid #4a3a30;
-      padding: 7px 6px 9px;
+      padding: 5px 5px 6px;
       box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.55);
       user-select: none;
       touch-action: manipulation;
@@ -524,37 +563,37 @@
 
     .fb-string-headers {
       display: grid;
-      grid-template-columns: 24px repeat(4, 1fr);
+      grid-template-columns: 22px repeat(4, 1fr);
       gap: 3px;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
       text-align: center;
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       font-weight: 800;
       color: #e6d7c3;
     }
 
     .fb-open-row {
       display: grid;
-      grid-template-columns: 24px repeat(4, 1fr);
+      grid-template-columns: 22px repeat(4, 1fr);
       gap: 3px;
       align-items: center;
-      padding-bottom: 6px;
-      margin-bottom: 6px;
-      border-bottom: 3.5px solid #d9cbb8;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+      border-bottom: 3px solid #d9cbb8;
     }
 
     .fb-grid-wrap {
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
 
     .fb-strings-bg {
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 27px;
+      left: 25px;
       right: 0;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -583,17 +622,17 @@
       position: relative;
       z-index: 1;
       display: grid;
-      grid-template-columns: 24px repeat(4, 1fr);
+      grid-template-columns: 22px repeat(4, 1fr);
       gap: 3px;
       align-items: center;
       border-bottom: 1px dashed rgba(255, 245, 232, 0.13);
-      padding: 2px 0;
+      padding: 1px 0;
     }
 
     .fb-row:last-child { border-bottom: none; }
 
     .fb-semi-lbl {
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 700;
       color: #a99b8d;
       text-align: center;
@@ -602,19 +641,20 @@
 
     .fb-dot-btn {
       position: relative;
-      height: 31px;
-      border: 1px solid rgba(255, 244, 230, 0.22);
-      border-radius: 9px;
+      height: 26px;
+      border: 1px solid rgba(255, 244, 230, 0.2);
+      border-radius: 8px;
       background: rgba(255, 250, 242, 0.08);
       color: #f4ece0;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: all 0.1s ease;
-      padding: 0 2px;
+      padding: 0 1px;
+      white-space: nowrap;
     }
 
     .fb-dot-btn:hover:not(:disabled) {
@@ -630,13 +670,25 @@
       background: rgba(217, 119, 6, 0.22);
       border-color: rgba(245, 158, 11, 0.65);
       color: #fde68a;
-      height: 30px;
+      height: 26px;
     }
 
     .fb-dot-btn.in-key-hint {
       background: rgba(245, 158, 11, 0.24);
       border-color: rgba(245, 158, 11, 0.72);
       color: #fef3c7;
+    }
+
+    /* 事前学习模式：按四弦配色清晰标出当前调性/把位对应音位 */
+    .fb-dot-btn.study-str-0 { background: rgba(217, 119, 6, 0.32); border-color: #f59e0b; color: #fef3c7; }
+    .fb-dot-btn.study-str-1 { background: rgba(37, 99, 235, 0.34); border-color: #60a5fa; color: #dbeafe; }
+    .fb-dot-btn.study-str-2 { background: rgba(22, 163, 74, 0.34); border-color: #4ade80; color: #dcfce7; }
+    .fb-dot-btn.study-str-3 { background: rgba(225, 29, 72, 0.34); border-color: #fb7185; color: #ffe4e6; }
+
+    .fb-dot-btn.study-selected {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2px #ffffff, 0 0 10px rgba(255, 255, 255, 0.65);
+      z-index: 2;
     }
 
     .fb-dot-btn.correct {
@@ -659,32 +711,35 @@
     }
 
     .fb-mini-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: rgba(255, 246, 234, 0.45);
     }
 
     .fb-dot-btn.in-key-hint .fb-mini-dot {
       background: #fbbf24;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
     }
 
-    .rec-sub-bar {
+    .seg-group.full-2.rec-sub-bar {
       display: none;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
-    .rec-sub-bar.visible { display: grid; }
+    .seg-group.full-2.rec-sub-bar.visible {
+      display: grid;
+    }
 
     @media (max-width: 420px) {
       .violin-stage {
-        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
-        gap: 6px;
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.16fr);
+        gap: 5px;
       }
-      .fb-dot-btn { height: 30px; font-size: 0.64rem; }
-      .piano-octave-wrap { height: 146px; }
+      .fb-dot-btn { height: 25px; font-size: 0.61rem; }
+      .piano-octave-wrap { height: 112px; }
+      .staff-wrap.piano-mode svg#staffSvg { max-height: 114px; }
     }
 
     .opts-drawer {
@@ -1089,23 +1144,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 6px;
-      padding: 7px 10px;
-      margin-bottom: 8px;
+      padding: 5px 8px;
+      margin-bottom: 5px;
       background: #f7f4ee;
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 10px;
     }
 
     .timer-readout {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
+      gap: 4px;
+      font-size: 0.78rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
 
     .timer-readout.running { color: var(--ok); }
@@ -1115,11 +1174,12 @@
       border: none;
       background: var(--ok);
       color: #fff;
-      border-radius: 9px;
-      padding: 7px 14px;
-      font-size: 0.85rem;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
       transition: opacity 0.15s;
     }
 
@@ -1507,7 +1567,7 @@
   <div class="app">
     <header>
       <h1>五线谱识谱训练器</h1>
-      <span class="badge-ver">v2.0.0</span>
+      <span class="badge-ver">v2.0.1</span>
     </header>
 
     <!-- ==================== TAB 1: 训练模块 ==================== -->
@@ -1669,7 +1729,8 @@
             <div class="violin-staff-box">
               <svg id="violinStaffSvg" viewBox="0 0 260 250" xmlns="http://www.w3.org/2000/svg"></svg>
             </div>
-            <div style="font-size:0.74rem; color:var(--muted); text-align:center;" id="violinLeftHint">看左谱，在右指板按出对应音</div>
+            <div style="font-size:0.7rem; color:var(--muted); text-align:center; line-height:1.3;" id="violinLeftHint">看左谱，在右指板按出对应音</div>
+            <button class="v-study-start-btn" id="btnViolinStudyStart" style="display:none;">▶ 开始计时测试</button>
           </div>
 
           <div class="violin-right-pane">
@@ -1685,9 +1746,9 @@
           </div>
         </div>
 
-        <div class="feedback" id="feedbackBar" style="margin-top:8px; min-height:38px; padding:7px 10px; font-size:0.82rem;">
+        <div class="feedback" id="feedbackBar" style="margin-top:6px; min-height:32px; padding:5px 8px; font-size:0.78rem;">
           <span id="feedbackText">提示：用 7 个对称锚点秒推，不要从中央 C 逐格数！</span>
-          <button class="next-btn" id="btnNext" style="display:none;">下一题 →</button>
+          <button class="next-btn" id="btnNext" style="display:none; padding:5px 10px; font-size:0.78rem;">下一题 →</button>
         </div>
       </div>
     </section>
@@ -2057,16 +2118,16 @@
       return a4Hz * Math.pow(2, (midi - 69) / 12);
     }
 
-    // 88 键钢琴标准 8 组分区（完整覆盖 A0–C8）
+    // 88 键钢琴标准 8 组分区（完整覆盖 A0–C8，单行精简标题不换行）
     const PIANO_GROUPS = [
-      { id: 0, short: 'A0',   label: 'A0–B0（大字二组）',       minMidi: 21, maxMidi: 23,  whiteMidis: [21, 23] },
-      { id: 1, short: 'C1',   label: 'C1–B1（大字一组）',       minMidi: 24, maxMidi: 35,  whiteMidis: [24, 26, 28, 29, 31, 33, 35] },
-      { id: 2, short: 'C2',   label: 'C2–B2（大字组）',         minMidi: 36, maxMidi: 47,  whiteMidis: [36, 38, 40, 41, 43, 45, 47] },
-      { id: 3, short: 'C3',   label: 'C3–B3（小字组）',         minMidi: 48, maxMidi: 59,  whiteMidis: [48, 50, 52, 53, 55, 57, 59] },
-      { id: 4, short: 'C4',   label: 'C4–B4（中央 C · 小字一组）', minMidi: 60, maxMidi: 71, whiteMidis: [60, 62, 64, 65, 67, 69, 71] },
-      { id: 5, short: 'C5',   label: 'C5–B5（小字二组）',       minMidi: 72, maxMidi: 83,  whiteMidis: [72, 74, 76, 77, 79, 81, 83] },
-      { id: 6, short: 'C6',   label: 'C6–B6（小字三组）',       minMidi: 84, maxMidi: 95,  whiteMidis: [84, 86, 88, 89, 91, 93, 95] },
-      { id: 7, short: 'C7-8', label: 'C7–C8（小字四/五组）',     minMidi: 96, maxMidi: 108, whiteMidis: [96, 98, 100, 101, 103, 105, 107, 108] }
+      { id: 0, short: 'A0',   label: 'A0–B0 (大字二组)',  minMidi: 21, maxMidi: 23,  whiteMidis: [21, 23] },
+      { id: 1, short: 'C1',   label: 'C1–B1 (大字一组)',  minMidi: 24, maxMidi: 35,  whiteMidis: [24, 26, 28, 29, 31, 33, 35] },
+      { id: 2, short: 'C2',   label: 'C2–B2 (大字组)',    minMidi: 36, maxMidi: 47,  whiteMidis: [36, 38, 40, 41, 43, 45, 47] },
+      { id: 3, short: 'C3',   label: 'C3–B3 (小字组)',    minMidi: 48, maxMidi: 59,  whiteMidis: [48, 50, 52, 53, 55, 57, 59] },
+      { id: 4, short: 'C4',   label: 'C4–B4 (中央C组)',   minMidi: 60, maxMidi: 71,  whiteMidis: [60, 62, 64, 65, 67, 69, 71] },
+      { id: 5, short: 'C5',   label: 'C5–B5 (小字二组)',  minMidi: 72, maxMidi: 83,  whiteMidis: [72, 74, 76, 77, 79, 81, 83] },
+      { id: 6, short: 'C6',   label: 'C6–B6 (小字三组)',  minMidi: 84, maxMidi: 95,  whiteMidis: [84, 86, 88, 89, 91, 93, 95] },
+      { id: 7, short: 'C7-8', label: 'C7–C8 (小字四五组)', minMidi: 96, maxMidi: 108, whiteMidis: [96, 98, 100, 101, 103, 105, 107, 108] }
     ];
 
     function midiToPianoGroup(midi) {
@@ -2767,6 +2828,7 @@
       isDraggingStaff: false,
       placedResult: null,
       instAnswerState: null, // 记录钢琴/小提琴本题按下的结果（用于高亮对错）
+      violinStudySelected: null, // 小提琴准备界面事前学习当前选中的音位 { strIdx, semi, midi, d, name, solfege, finger }
 
       streakByBucket: {
         note: Number((saved.streakByBucket && saved.streakByBucket.note) ?? saved.streak) || 0,
@@ -3398,7 +3460,11 @@
       const { clef, d } = state.current;
       const keyId = state.topDomain === 'inst' ? (state.current.keyId || state.pianoKey) : 'C';
       const geom = getStaffGeom();
-      svg.setAttribute('viewBox', `0 0 ${geom.w} ${geom.h}`);
+      if (state.topDomain === 'inst' && state.instMode === 'piano') {
+        svg.setAttribute('viewBox', `0 24 ${geom.w} ${geom.h - 46}`);
+      } else {
+        svg.setAttribute('viewBox', `0 0 ${geom.w} ${geom.h}`);
+      }
       svg.innerHTML = '';
 
       // 钢琴全88键模式对超高/超低音自动使用标准 8va / 8vb 记号
@@ -3538,19 +3604,205 @@
     }
 
     /* ============================================================
-       4.5 谱器对照专属渲染器：钢琴 88 键全景 + 单组大琴键 / 小提琴左谱 + 右指板
+       4.5 谱器对照专属渲染器：钢琴 88 键全景 + 单组大琴键 / 小提琴左谱 + 右指板（含准备态事前学习对照图）
     ============================================================ */
+    const VIOLIN_STR_COLORS = ['#d97706', '#2563eb', '#16a34a', '#e11d48']; // G琥珀 D蓝 A绿 E红
+
+    function buildViolinStudyNotes(keyId, activePosId, includeOpenAll) {
+      const posObj = VIOLIN_POSITIONS[activePosId] || VIOLIN_POSITIONS.pos1;
+      const showOpen = includeOpenAll || posObj.hasOpen;
+      // 建立当前调性内 MIDI -> dToInfoInKey 映射（高音谱号范围）
+      const midiToDInfo = new Map();
+      for (let d = -3; d <= 26; d++) {
+        const info = dToInfoInKey(d, keyId);
+        if (!midiToDInfo.has(info.midi)) midiToDInfo.set(info.midi, info);
+      }
+      // 每条弦列出在当前把位内的调内音（按半音升序）
+      const byString = [[], [], [], []];
+      for (let si = 0; si < 4; si++) {
+        const openM = VIOLIN_STRINGS[si].openMidi;
+        if (showOpen && midiToDInfo.has(openM)) {
+          const info = midiToDInfo.get(openM);
+          byString[si].push({ strIdx: si, semi: 0, midi: openM, d: info.d, name: info.name, pitchName: info.pitchName, solfege: info.solfege, finger: '空' });
+        }
+        for (let semi = posObj.startSemi; semi <= posObj.endSemi; semi++) {
+          const m = openM + semi;
+          if (midiToDInfo.has(m)) {
+            const info = midiToDInfo.get(m);
+            byString[si].push({
+              strIdx: si, semi, midi: m, d: info.d, name: info.name,
+              pitchName: info.pitchName, solfege: info.solfege,
+              finger: getViolinFingerLabel(semi, posObj).replace('指', '')
+            });
+          }
+        }
+      }
+      return { byString, midiToDInfo, posObj };
+    }
+
+    function renderViolinStudyStaff() {
+      const vSvg = document.getElementById('violinStaffSvg');
+      const hintEl = document.getElementById('violinLeftHint');
+      if (!vSvg) return;
+
+      const keyId = state.violinKey || 'A';
+      const isAllPos = state.violinPos === 'all';
+      const activePosId = isAllPos ? state.violinActivePos : state.violinPos;
+      const { byString, posObj } = buildViolinStudyNotes(keyId, activePosId, isAllPos);
+
+      const W = 266;
+      const H = 252;
+      const STEP_S = 6.2;
+      const scale = STEP_S / STEP_PX;
+      vSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      vSvg.innerHTML = '';
+
+      // 上行五线谱显示 G弦 + D弦，下行五线谱显示 A弦 + E弦（高把位自动调整基线）
+      const rows = [
+        { label: 'G弦 / D弦', strings: [0, 1], baseTop: 46 },
+        { label: 'A弦 / E弦', strings: [2, 3], baseTop: 162 }
+      ];
+
+      rows.forEach((rowSpec) => {
+        const notes = [...byString[rowSpec.strings[0]], ...byString[rowSpec.strings[1]]];
+        // 计算最高音防止超高加线顶到上一行
+        const maxD = notes.reduce((mx, n) => Math.max(mx, n.d), 10);
+        const topShift = Math.max(0, maxD - 14) * 3.8;
+        const TOP = rowSpec.baseTop + Math.min(22, topShift);
+        const yFn = (dv) => TOP + (CLEF_META.treble.topLineD - dv) * STEP_S;
+
+        // 行标题与颜色图例
+        const s0 = rowSpec.strings[0], s1 = rowSpec.strings[1];
+        const l0 = svgEl('text', { x: 10, y: TOP - 16, fill: VIOLIN_STR_COLORS[s0], 'font-size': 9.5, 'font-weight': 800 });
+        l0.textContent = `● ${VIOLIN_STRINGS[s0].name}弦`;
+        vSvg.appendChild(l0);
+        const l1 = svgEl('text', { x: 52, y: TOP - 16, fill: VIOLIN_STR_COLORS[s1], 'font-size': 9.5, 'font-weight': 800 });
+        l1.textContent = `● ${VIOLIN_STRINGS[s1].name}弦`;
+        vSvg.appendChild(l1);
+
+        // 五条线
+        const left = 10;
+        const right = W - 8;
+        for (let i = 0; i < 5; i++) {
+          const y = TOP + i * STEP_S * 2;
+          vSvg.appendChild(svgEl('line', { x1: left, y1: y, x2: right, y2: y, stroke: '#4a463f', 'stroke-width': 1.05 }));
+        }
+        vSvg.appendChild(svgEl('line', { x1: left, y1: TOP, x2: left, y2: TOP + 8 * STEP_S, stroke: '#4a463f', 'stroke-width': 1.6 }));
+        vSvg.appendChild(svgEl('line', { x1: right, y1: TOP, x2: right, y2: TOP + 8 * STEP_S, stroke: '#4a463f', 'stroke-width': 2.2 }));
+
+        // 高音谱号 + 调号
+        const clefTx = 28 - 102 * scale;
+        const clefTy = TOP - STAFF_TOP * scale;
+        const clefG = svgEl('g', { transform: `translate(${clefTx}, ${clefTy}) scale(${scale})` });
+        drawTrebleClef(clefG);
+        vSvg.appendChild(clefG);
+
+        const ksG = svgEl('g');
+        const ksW = drawKeySignature(ksG, 'treble', keyId, 48, yFn, STEP_S, 8.2, 0.65);
+        vSvg.appendChild(ksG);
+
+        // 均匀排布当前两弦的所有调内音（带指序标号，点击即高亮并试听）
+        const startX = Math.max(66, 48 + ksW + 14);
+        const endX = right - 12;
+        const nCount = notes.length;
+        const dx = nCount > 1 ? (endX - startX) / (nCount - 1) : 0;
+
+        notes.forEach((n, idx) => {
+          const x = nCount > 1 ? startX + idx * dx : (startX + endX) / 2;
+          const y = yFn(n.d);
+          const col = VIOLIN_STR_COLORS[n.strIdx];
+          const isSel = state.violinStudySelected && state.violinStudySelected.strIdx === n.strIdx && state.violinStudySelected.semi === n.semi;
+
+          const ng = svgEl('g', { style: 'cursor:pointer;' });
+          drawLedgerLinesCustom(ng, 'treble', n.d, x, yFn, 9.5, 1.1, col, 0.9);
+
+          if (isSel) {
+            ng.appendChild(svgEl('circle', { cx: x, cy: y, r: 9.5, fill: col, opacity: 0.22 }));
+            ng.appendChild(svgEl('circle', { cx: x, cy: y, r: 9.5, fill: 'none', stroke: col, 'stroke-width': 1.6 }));
+          }
+
+          ng.appendChild(svgEl('ellipse', {
+            cx: x, cy: y, rx: isSel ? 6.6 : 5.4, ry: isSel ? 4.8 : 3.9,
+            transform: `rotate(-18 ${x} ${y})`,
+            fill: col, stroke: '#fff', 'stroke-width': isSel ? 1.2 : 0.4
+          }));
+
+          // 指序标注（在音符上方/下方，避免重叠）
+          const fingerY = n.d >= 8 ? y + 14 : y - 9;
+          const ft = svgEl('text', {
+            x, y: fingerY, 'text-anchor': 'middle',
+            fill: col, 'font-size': isSel ? 9.5 : 8.2, 'font-weight': 800
+          });
+          ft.textContent = n.finger;
+          ng.appendChild(ft);
+
+          // 音名小标签（底部对齐）
+          const nt = svgEl('text', {
+            x, y: TOP + 8 * STEP_S + 26, 'text-anchor': 'middle',
+            fill: isSel ? col : '#6e6a61', 'font-size': isSel ? 8.8 : 7.6, 'font-weight': isSel ? 800 : 600
+          });
+          nt.textContent = n.pitchName;
+          ng.appendChild(nt);
+
+          // 扩大触控热区
+          ng.appendChild(svgEl('rect', { x: x - 10, y: TOP - 14, width: 20, height: 86, fill: 'transparent' }));
+          ng.addEventListener('click', () => selectViolinStudySpot(n.strIdx, n.semi, posObj));
+          vSvg.appendChild(ng);
+        });
+      });
+
+      if (hintEl) {
+        if (state.violinStudySelected) {
+          const sel = state.violinStudySelected;
+          const strName = VIOLIN_STRINGS[sel.strIdx].name;
+          const posDesc = sel.semi === 0 ? `${strName}弦空弦` : `${strName}弦 ${sel.finger}指`;
+          hintEl.innerHTML = `<strong style="color:${VIOLIN_STR_COLORS[sel.strIdx]};">${sel.name}（${sel.solfege}）</strong> · ${posDesc}`;
+        } else {
+          hintEl.textContent = '事前学习：点左侧音符或右指板试听对照';
+        }
+      }
+    }
+
+    function selectViolinStudySpot(strIdx, semi, posObj) {
+      const midi = VIOLIN_STRINGS[strIdx].openMidi + semi;
+      const keyId = state.violinKey || 'A';
+      const ks = KEY_SIGNATURES[keyId] || KEY_SIGNATURES.A;
+      const preferFlat = ks.type === 'b';
+      const { midiToDInfo } = buildViolinStudyNotes(keyId, posObj.id, state.violinPos === 'all');
+      const info = midiToDInfo.get(midi);
+      state.violinStudySelected = {
+        strIdx,
+        semi,
+        midi,
+        d: info ? info.d : null,
+        name: info ? info.name : midiToName(midi, preferFlat),
+        solfege: info ? info.solfege : '调外半音',
+        finger: semi === 0 ? '空' : getViolinFingerLabel(semi, posObj).replace('指', '')
+      };
+      playViolinMidi(midi, { force: true });
+      renderViolinStudyStaff();
+      renderViolinFingerboard();
+    }
+
     function renderViolinStaff() {
       const vSvg = document.getElementById('violinStaffSvg');
-      if (!vSvg || !state.current) return;
+      const hintEl = document.getElementById('violinLeftHint');
+      if (!vSvg) return;
+
+      // 准备界面（未开始计时）：显示当前调性+把位的五线谱与指板对应学习图
+      if (state.timerState === 'idle') {
+        renderViolinStudyStaff();
+        return;
+      }
+
+      if (!state.current) return;
       const { d } = state.current;
       const keyId = state.current.keyId || state.violinKey;
       const W = 250;
       const STEP_V = 8.2;
-      // 针对高把位超高加线动态下移五线谱基线，防止超高音出界
       const extraHigh = Math.max(0, d - 15);
-      const TOP_V = 110 + Math.min(48, extraHigh * 6.5);
-      const H = Math.max(255, TOP_V + 135);
+      const TOP_V = 104 + Math.min(48, extraHigh * 6.5);
+      const H = Math.max(242, TOP_V + 128);
       const scale = STEP_V / STEP_PX;
       const yV = (val) => TOP_V + (CLEF_META.treble.topLineD - val) * STEP_V;
 
@@ -3567,19 +3819,16 @@
       vSvg.appendChild(svgEl('line', { x1: right - 5, y1: TOP_V, x2: right - 5, y2: TOP_V + 8 * STEP_V, stroke: '#3a3732', 'stroke-width': 1.4 }));
       vSvg.appendChild(svgEl('line', { x1: right, y1: TOP_V, x2: right, y2: TOP_V + 8 * STEP_V, stroke: '#3a3732', 'stroke-width': 3.6 }));
 
-      // 高音谱号精确缩放对齐
       const clefTx = 38 - 102 * scale;
       const clefTy = TOP_V - STAFF_TOP * scale;
       const clefG = svgEl('g', { transform: `translate(${clefTx}, ${clefTy}) scale(${scale})` });
       drawTrebleClef(clefG);
       vSvg.appendChild(clefG);
 
-      // 调号
       const ksG = svgEl('g');
       const ksW = drawKeySignature(ksG, 'treble', keyId, 66, yV, STEP_V, 11.5, 0.88);
       vSvg.appendChild(ksG);
 
-      // 可选：7 锚点虚线（高音谱号 4 个锚点）
       if (state.showAnchors) {
         for (const a of CLEF_META.treble.anchors) {
           const ay = yV(a.d);
@@ -3590,7 +3839,6 @@
         }
       }
 
-      // 音符（自动避让最多 6 个升降号的调号区域）
       const noteX = Math.max(166, 66 + ksW + 34);
       const y = yV(d);
       const info = dToInfoInKey(d, keyId);
@@ -3619,6 +3867,8 @@
         lbl.textContent = `${info.name} (${info.solfege})`;
         vSvg.appendChild(lbl);
       }
+
+      if (hintEl) hintEl.textContent = '看左谱，在右指板按出对应音';
     }
 
     function renderPiano88Overview() {
@@ -3629,7 +3879,7 @@
       if (!pSvg) return;
 
       const grp = PIANO_GROUPS[state.pianoOctaveGroup] || PIANO_GROUPS[4];
-      if (lbl) lbl.textContent = `当前组别：${grp.label}`;
+      if (lbl) lbl.textContent = grp.label;
       if (btnPrev) btnPrev.disabled = state.pianoOctaveGroup <= 0;
       if (btnNext) btnNext.disabled = state.pianoOctaveGroup >= PIANO_GROUPS.length - 1;
 
@@ -3783,6 +4033,7 @@
       const caption = document.getElementById('violinNeckCaption');
       const shell = document.getElementById('violinFingerboard');
       const pills = document.getElementById('violinMetaPills');
+      const studyBtn = document.getElementById('btnViolinStudyStart');
       if (!shell) return;
 
       const isAllPos = state.violinPos === 'all';
@@ -3791,14 +4042,17 @@
       const keyId = state.violinKey || 'A';
       const ks = KEY_SIGNATURES[keyId] || KEY_SIGNATURES.A;
       const preferFlat = ks.type === 'b';
+      const isStudy = state.timerState === 'idle';
       const isRunning = state.timerState === 'running';
       const isAnswered = Boolean(state.current && state.current.answered);
       const ans = state.instAnswerState;
       const targetMidi = state.current ? state.current.midi : null;
 
+      if (studyBtn) studyBtn.style.display = isStudy ? 'block' : 'none';
+
       // 左侧信息标签
       if (pills) {
-        pills.innerHTML = `<span class="v-pill accent">${ks.short}</span><span class="v-pill">${isAllPos ? '全把位' : posObj.name}</span><span class="v-pill">A=${state.violinA4Hz}Hz</span>`;
+        pills.innerHTML = `<span class="v-pill accent">${ks.short}</span><span class="v-pill">${isAllPos ? `全把·${posObj.short}` : posObj.name}</span>`;
       }
 
       // 全把位模式下显示顶部 1–7 把位快速切换条
@@ -3817,7 +4071,9 @@
             b.textContent = p.short;
             b.addEventListener('click', () => {
               state.violinActivePos = pid;
+              state.violinStudySelected = null;
               renderViolinFingerboard();
+              if (state.timerState === 'idle') renderViolinStudyStaff();
             });
             posStrip.appendChild(b);
           });
@@ -3825,18 +4081,19 @@
       }
 
       if (caption) {
-        caption.textContent = isAllPos
-          ? `全把位 · 当前视窗：${posObj.name}（顶部含空弦，任一把位按对均算）`
-          : `${posObj.desc}`;
+        if (isStudy) {
+          caption.textContent = isAllPos
+            ? `事前学习 · ${ks.short} ${posObj.name}（切把位可预览）`
+            : `事前学习 · ${ks.short} ${posObj.name}（点音位试听）`;
+        } else {
+          caption.textContent = isAllPos
+            ? `全把位 · ${posObj.name}（任一把位按对均算）`
+            : `${posObj.desc}`;
+        }
       }
 
-      // 计算当前调性内允许的音高集合（用于可选「指板标出调内音位」提示）
-      const keyPcSet = new Set();
-      for (let i = 0; i < 7; i++) {
-        const l = LETTERS[i];
-        const acc = ks.accs[l] || 0;
-        keyPcSet.add((SEMITONES[i] + acc + 12) % 12);
-      }
+      // 计算当前调性内允许的音高集合
+      const { midiToDInfo } = buildViolinStudyNotes(keyId, activePosId, isAllPos);
 
       const showOpenRow = isAllPos || posObj.hasOpen;
       shell.innerHTML = '';
@@ -3844,17 +4101,37 @@
       // 1. 四弦标题行（G D A E）
       const head = document.createElement('div');
       head.className = 'fb-string-headers';
-      head.innerHTML = '<span>弦</span><span>G4</span><span>D3</span><span>A2</span><span>E1</span>';
+      head.innerHTML = '<span>弦</span><span style="color:#fbbf24;">G4</span><span style="color:#93c5fd;">D3</span><span style="color:#86efac;">A2</span><span style="color:#fda4af;">E1</span>';
       shell.appendChild(head);
 
-      // Helper 生成按键
       const makeSpotBtn = (strIdx, semi, isOpen) => {
         const midi = VIOLIN_STRINGS[strIdx].openMidi + semi;
         const btn = document.createElement('button');
         btn.className = 'fb-dot-btn' + (isOpen ? ' is-open' : '');
-        const inKey = keyPcSet.has(midi % 12);
-        if (!isOpen && state.showViolinHints && inKey) btn.classList.add('in-key-hint');
+        const dInfo = midiToDInfo.get(midi);
+        const inKey = Boolean(dInfo);
 
+        if (isStudy) {
+          // 准备态：事前学习模式（显示该调性+把位的完整对应音位，按弦配色，点击高亮左谱并试听）
+          if (inKey) btn.classList.add(`study-str-${strIdx}`);
+          if (state.violinStudySelected && state.violinStudySelected.strIdx === strIdx && state.violinStudySelected.semi === semi) {
+            btn.classList.add('study-selected');
+          }
+          btn.disabled = false;
+          if (isOpen) {
+            btn.textContent = inKey ? `${dInfo.pitchName}空` : `${VIOLIN_STRINGS[strIdx].name}空`;
+          } else if (inKey) {
+            const fNum = getViolinFingerLabel(semi, posObj).replace('指', '');
+            btn.textContent = `${dInfo.pitchName}·${fNum}`;
+          } else {
+            btn.innerHTML = '<span class="fb-mini-dot"></span>';
+          }
+          btn.addEventListener('click', () => selectViolinStudySpot(strIdx, semi, posObj));
+          return btn;
+        }
+
+        // 计时测试态
+        if (!isOpen && state.showViolinHints && inKey) btn.classList.add('in-key-hint');
         if (isAnswered) {
           const isPressedSpot = ans && ans.strIdx === strIdx && ans.semi === semi;
           if (midi === targetMidi) btn.classList.add('correct');
@@ -3907,7 +4184,7 @@
         const sLbl = document.createElement('span');
         sLbl.className = 'fb-semi-lbl';
         const fingerShort = getViolinFingerLabel(semi, posObj).replace('指', '');
-        sLbl.textContent = state.showViolinHints ? `${fingerShort}指` : `+${semi}`;
+        sLbl.textContent = (isStudy || state.showViolinHints) ? `${fingerShort}指` : `+${semi}`;
         row.appendChild(sLbl);
 
         for (let si = 0; si < 4; si++) {
@@ -4036,15 +4313,17 @@
       const sec = (getCurrentElapsedMs() / 1000).toFixed(1);
       if (state.timerState === 'idle') {
         readout.className = 'timer-readout';
-        readout.textContent = '⏱ 未开始计时（停留不计入用时）';
+        readout.textContent = (state.topDomain === 'inst' && state.instMode === 'violin')
+          ? '📖 事前学习中（不计时）'
+          : '⏱ 未计时';
       } else if (state.timerState === 'running') {
         readout.className = 'timer-readout running';
         readout.textContent = state.current && state.current.answered
-          ? `⏱ 本题完成：${(getCurrentElapsedMs() / 1000).toFixed(2)}s`
-          : `⏱ 计时中：${sec}s`;
+          ? `⏱ 本题：${(getCurrentElapsedMs() / 1000).toFixed(2)}s`
+          : `⏱ ${sec}s`;
       } else {
         readout.className = 'timer-readout paused';
-        readout.textContent = `⏸ 已暂停（本题已用 ${sec}s）`;
+        readout.textContent = `⏸ 暂停 ${sec}s`;
       }
     }
 
@@ -4066,9 +4345,9 @@
 
       updateTimerReadoutOnly();
 
-      const applyOverlay = (ov, tEl, sEl, bEl) => {
+      const applyOverlay = (ov, tEl, sEl, bEl, hideOnIdle = false) => {
         if (!ov) return;
-        if (state.timerState === 'running') {
+        if (state.timerState === 'running' || (hideOnIdle && state.timerState === 'idle')) {
           ov.classList.add('hidden');
         } else if (state.timerState === 'paused') {
           const sec = (getCurrentElapsedMs() / 1000).toFixed(1);
@@ -4086,8 +4365,9 @@
         }
       };
 
-      applyOverlay(overlay, ovTitle, ovSub, ovBtn);
-      applyOverlay(vOverlay, vOvTitle, vOvSub, vOvBtn);
+      applyOverlay(overlay, ovTitle, ovSub, ovBtn, false);
+      // 小提琴模式准备态（idle）不遮罩，直接展示五线谱↔指板事前学习对照图；仅暂停态遮罩
+      applyOverlay(vOverlay, vOvTitle, vOvSub, vOvBtn, true);
 
       if (state.timerState === 'running') {
         toggleBtn.textContent = '⏸ 暂停计时';
@@ -4270,6 +4550,7 @@
       // 切舞台显隐
       staffWrap.style.display = isViolin ? 'none' : 'flex';
       staffWrap.classList.toggle('place-mode', isPlace);
+      staffWrap.classList.toggle('piano-mode', isPiano);
       pianoStage.classList.toggle('active', isPiano);
       violinStage.classList.toggle('active', isViolin);
       ansGrid.style.display = (!isInst && !isPlace) ? 'grid' : 'none';
@@ -4288,12 +4569,18 @@
         : `<span class="clef-tag">${CLEF_META[clef].name}</span>`;
 
       if (state.timerState !== 'running') {
-        promptEl.innerHTML = state.timerState === 'paused'
-          ? `⏸ 计时已暂停 ${tagHtml}`
-          : `准备就绪：点击「▶ 开始计时」显示题目 ${tagHtml}`;
+        if (isViolin && state.timerState === 'idle') {
+          promptEl.innerHTML = `📖 事前学习对照图（点音位试听） ${tagHtml}`;
+        } else {
+          promptEl.innerHTML = state.timerState === 'paused'
+            ? `⏸ 计时已暂停 ${tagHtml}`
+            : `点「▶ 开始计时」显示题目 ${tagHtml}`;
+        }
         staffWrap.classList.remove('interactive');
         if (!state.current.answered) {
-          fbTxt.textContent = '当前未在计时，你可以放心切换调性、把位或组别。';
+          fbTxt.textContent = isViolin && state.timerState === 'idle'
+            ? '点击左谱音符或右指板音位可实时联动高亮并试听；学熟后点「▶ 开始计时」。'
+            : '当前未在计时，你可以放心切换调性、把位或组别。';
         }
         updateTimerUI();
         updatePlaceControlsUI();
@@ -4545,6 +4832,7 @@
       const subBar = document.getElementById('recInstGroup');
       if (subBar) {
         subBar.classList.toggle('visible', isInst);
+        subBar.style.display = isInst ? 'grid' : 'none';
         subBar.querySelectorAll('.seg-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.rinst === state.recInst);
         });
@@ -5256,8 +5544,12 @@
 
     // 调性切换
     document.getElementById('instKeySelect').addEventListener('change', (e) => {
-      if (state.instMode === 'violin') state.violinKey = e.target.value;
-      else state.pianoKey = e.target.value;
+      if (state.instMode === 'violin') {
+        state.violinKey = e.target.value;
+        state.violinStudySelected = null;
+      } else {
+        state.pianoKey = e.target.value;
+      }
       persist();
       nextQuestion();
     });
@@ -5294,6 +5586,7 @@
     document.getElementById('violinPosSelect').addEventListener('change', (e) => {
       state.violinPos = e.target.value;
       if (state.violinPos !== 'all') state.violinActivePos = state.violinPos;
+      state.violinStudySelected = null;
       persist();
       nextQuestion();
     });
@@ -5391,9 +5684,14 @@
     });
     document.getElementById('btnOverlayStart').addEventListener('click', startOrResumeTimer);
     document.getElementById('btnViolinOverlayStart').addEventListener('click', startOrResumeTimer);
+    document.getElementById('btnViolinStudyStart').addEventListener('click', startOrResumeTimer);
 
     document.getElementById('btnReplay').addEventListener('click', () => {
-      if (state.timerState === 'running' && state.current) playCurrentQuestionSound(true);
+      if (state.timerState === 'running' && state.current) {
+        playCurrentQuestionSound(true);
+      } else if (state.topDomain === 'inst' && state.instMode === 'violin' && state.timerState === 'idle' && state.violinStudySelected) {
+        playViolinMidi(state.violinStudySelected.midi, { force: true });
+      }
     });
     document.getElementById('btnSkip').addEventListener('click', () => {
       if (state.timerState === 'running') nextQuestion();
