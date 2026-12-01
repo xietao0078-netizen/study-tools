@@ -241,20 +241,20 @@
       min-width: 0;
     }
 
-    /* ================= 谱器对照 · 钢琴模式（单页紧凑免滚动） ================= */
+    /* ================= 谱器对照 · 钢琴模式（利用释放空间放大画布，单页免滚动） ================= */
     .staff-wrap.piano-mode {
-      padding: 2px 0;
+      padding: 4px 0;
     }
 
     .staff-wrap.piano-mode svg#staffSvg {
-      max-height: 122px;
+      max-height: 176px;
     }
 
     .piano-stage {
       display: none;
       flex-direction: column;
-      gap: 6px;
-      margin-top: 6px;
+      gap: 8px;
+      margin-top: 8px;
     }
 
     .piano-stage.active { display: flex; }
@@ -263,7 +263,7 @@
       background: #f7f4ee;
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 5px 7px 4px;
+      padding: 6px 7px 5px;
     }
 
     .piano-overview-head {
@@ -271,8 +271,8 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: nowrap;
-      gap: 6px;
-      margin-bottom: 4px;
+      gap: 5px;
+      margin-bottom: 5px;
       font-size: 0.75rem;
       font-weight: 700;
       color: var(--ink);
@@ -292,7 +292,7 @@
       background: #fff;
       color: var(--ink);
       border-radius: 7px;
-      padding: 2px 7px;
+      padding: 3px 7px;
       font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
@@ -307,7 +307,7 @@
 
     .piano-88-svg {
       width: 100%;
-      max-height: 44px;
+      max-height: 54px;
       height: auto;
       display: block;
       user-select: none;
@@ -320,10 +320,10 @@
     .piano-octave-wrap {
       position: relative;
       width: 100%;
-      height: 118px;
+      height: 168px;
       background: #231f1d;
       border-radius: 11px;
-      padding: 5px 4px 4px;
+      padding: 6px 5px 5px;
       box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.35);
       user-select: none;
       touch-action: manipulation;
@@ -448,13 +448,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 170px;
+      min-height: 230px;
     }
 
     svg#violinStaffSvg {
       width: 100%;
       height: auto;
-      max-height: 235px;
+      max-height: 330px;
       display: block;
     }
 
@@ -641,19 +641,19 @@
 
     .fb-dot-btn {
       position: relative;
-      height: 26px;
+      height: 36px;
       border: 1px solid rgba(255, 244, 230, 0.2);
-      border-radius: 8px;
+      border-radius: 9px;
       background: rgba(255, 250, 242, 0.08);
       color: #f4ece0;
-      font-size: 0.65rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: all 0.1s ease;
-      padding: 0 1px;
+      padding: 0 2px;
       white-space: nowrap;
     }
 
@@ -670,7 +670,7 @@
       background: rgba(217, 119, 6, 0.22);
       border-color: rgba(245, 158, 11, 0.65);
       color: #fde68a;
-      height: 26px;
+      height: 34px;
     }
 
     .fb-dot-btn.in-key-hint {
@@ -737,9 +737,10 @@
         grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.16fr);
         gap: 5px;
       }
-      .fb-dot-btn { height: 25px; font-size: 0.61rem; }
-      .piano-octave-wrap { height: 112px; }
-      .staff-wrap.piano-mode svg#staffSvg { max-height: 114px; }
+      .fb-dot-btn { height: 34px; font-size: 0.67rem; }
+      .fb-dot-btn.is-open { height: 32px; }
+      .piano-octave-wrap { height: 158px; }
+      .staff-wrap.piano-mode svg#staffSvg { max-height: 164px; }
     }
 
     .opts-drawer {
@@ -856,23 +857,148 @@
       margin-top: 2px;
     }
 
-    /* Prompt Area */
+    /* Prompt / Inline Feedback Bar (单行复用：答题前显示指令，答题后显示结果与下一题) */
     .prompt-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      background: #f7f4ee;
+      min-height: 34px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .prompt-bar.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .prompt-bar.err {
+      background: var(--err-soft);
+      color: var(--err);
+    }
+
+    .prompt-bar.slow {
+      background: var(--anchor-soft);
+      color: #b45309;
     }
 
     .prompt-main {
-      font-size: 1.15rem;
+      font-size: 0.84rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .prompt-text-ellipsis {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .prompt-bar.err .prompt-text-ellipsis,
+    .prompt-bar.ok .prompt-text-ellipsis,
+    .prompt-bar.slow .prompt-text-ellipsis {
+      white-space: normal;
+      line-height: 1.28;
+      font-size: 0.78rem;
+    }
+
+    .staff-corner-actions {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 4;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .corner-pill-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 253, 249, 0.92);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(30, 35, 32, 0.08);
+      white-space: nowrap;
+    }
+
+    .corner-pill-btn:active { transform: scale(0.95); }
+
+    .ans-btn.pause-slot {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+      box-shadow: 0 2px 0 #f59e0b;
+    }
+
+    .ans-btn.pause-slot .letter {
+      font-size: 1.02rem;
+      color: #b45309;
+    }
+
+    .ans-btn.pause-slot .solfege {
+      color: #92400e;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .v-action-row {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .v-inline-btn {
+      border: 1px solid var(--border);
+      background: #f7f4ee;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .v-inline-btn.pause {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    .piano-pause-btn {
+      border: 1px solid #f59e0b;
+      background: #fef3c7;
+      color: #b45309;
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .piano-pause-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .target-pill {
@@ -964,8 +1090,28 @@
 
     .place-btn-row {
       display: grid;
-      grid-template-columns: 1fr 1.6fr 1fr;
-      gap: 8px;
+      grid-template-columns: 0.85fr 1.65fr 0.85fr 0.85fr;
+      gap: 6px;
+    }
+
+    .btn-place-pause {
+      border: 1px solid #f59e0b;
+      background: #fef3c7;
+      color: #b45309;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #f59e0b;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-place-pause:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
     }
 
     .btn-nudge {
@@ -1071,12 +1217,12 @@
 
     .next-btn:hover { opacity: 0.88; }
 
-    /* Answer Buttons (Mode A / Flash) */
+    /* Answer Buttons (Mode A / Flash — 7 音 + 第 8 格暂停键，手机 4×2 满格对称) */
     .answer-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(8, 1fr);
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
 
     .ans-btn {
@@ -1567,7 +1713,7 @@
   <div class="app">
     <header>
       <h1>五线谱识谱训练器</h1>
-      <span class="badge-ver">v2.0.1</span>
+      <span class="badge-ver">v2.0.2</span>
     </header>
 
     <!-- ==================== TAB 1: 训练模块 ==================== -->
@@ -1670,24 +1816,19 @@
         </div>
       </div>
 
-      <!-- 核心练习区 -->
+      <!-- 核心练习区（已移除独立计时栏与底部冗余提示区，最大化画布空间） -->
       <div class="card compact">
-        <div class="timer-bar">
-          <div class="timer-readout" id="timerReadout">⏱ 未开始计时</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <button class="btn-timer" id="btnTimerToggle">▶ 开始计时</button>
-            <button class="icon-btn" id="btnReplay">听音</button>
-            <button class="icon-btn" id="btnSkip">换题</button>
-          </div>
-        </div>
-
-        <div class="prompt-bar" style="margin-bottom:5px;">
-          <div class="prompt-main" id="promptMain" style="font-size:0.96rem;">点击「开始计时」后显示题目</div>
+        <div class="prompt-bar" id="promptBar">
+          <div class="prompt-main" id="promptMain">点击「开始计时」后显示题目</div>
+          <button class="next-btn" id="btnNext" style="display:none; padding:5px 10px; font-size:0.78rem;">下一题 →</button>
         </div>
 
         <!-- 通用五线谱画布（用于：音谱对照 + 谱器对照·钢琴模式） -->
         <div class="staff-wrap" id="staffWrap">
           <svg id="staffSvg" viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="staff-corner-actions" id="staffCornerActions" style="display:none;">
+            <button class="corner-pill-btn" id="btnCornerListen" title="重听本题音高">🔊 听音</button>
+          </div>
           <div class="staff-overlay" id="staffOverlay">
             <div class="overlay-title" id="overlayTitle">准备好了吗？</div>
             <div class="overlay-sub" id="overlaySub">点击下方按钮才显示音符并计时，停留页面不计入平均用时。</div>
@@ -1695,25 +1836,27 @@
           </div>
         </div>
 
-        <!-- 1. 音谱对照：Mode A / Anchors 按钮 -->
+        <!-- 1. 音谱对照：Mode A / Anchors 按钮（7 音 + 右下角第 8 格暂停计时键） -->
         <div class="answer-grid" id="answerGrid" style="margin-top:8px;"></div>
 
-        <!-- 2. 音谱对照：Mode B 点谱控制条 -->
+        <!-- 2. 音谱对照：Mode B 点谱控制条（含嵌入式暂停键） -->
         <div class="place-controls" id="placeControls" style="margin-top:8px;">
           <div class="place-btn-row">
-            <button class="btn-nudge" id="btnNudgeUp" disabled style="padding:11px 6px;">▲ 上移</button>
+            <button class="btn-nudge" id="btnNudgeUp" disabled style="padding:10px 4px;">▲ 上移</button>
             <button class="btn-confirm-place" id="btnConfirmPlace" disabled>请点选谱面</button>
-            <button class="btn-nudge" id="btnNudgeDown" disabled style="padding:11px 6px;">▼ 下移</button>
+            <button class="btn-nudge" id="btnNudgeDown" disabled style="padding:10px 4px;">▼ 下移</button>
+            <button class="btn-place-pause" id="btnPlacePause" disabled>⏸<br />0.0s</button>
           </div>
         </div>
 
-        <!-- 3. 谱器对照 · 钢琴模式（88键全景选组 + 单组大琴键） -->
+        <!-- 3. 谱器对照 · 钢琴模式（88键全景选组 + 嵌入式暂停键 + 大琴键） -->
         <div class="piano-stage" id="pianoStage">
           <div class="piano-overview-box">
             <div class="piano-overview-head">
-              <button class="piano-oct-step-btn" id="btnPianoOctPrev">◀ 低一组</button>
-              <span id="pianoOctLabel">当前组别：C4–B4（中央 C 组）</span>
-              <button class="piano-oct-step-btn" id="btnPianoOctNext">高一组 ▶</button>
+              <button class="piano-oct-step-btn" id="btnPianoOctPrev">◀</button>
+              <span id="pianoOctLabel">C4–B4 (中央C组)</span>
+              <button class="piano-oct-step-btn" id="btnPianoOctNext">▶</button>
+              <button class="piano-pause-btn" id="btnPianoPause" disabled>⏸ 0.0s</button>
             </div>
             <svg id="piano88Svg" class="piano-88-svg" viewBox="0 0 520 56" xmlns="http://www.w3.org/2000/svg"></svg>
           </div>
@@ -1722,20 +1865,23 @@
           </div>
         </div>
 
-        <!-- 4. 谱器对照 · 小提琴模式（左五线谱 + 右完整指板） -->
+        <!-- 4. 谱器对照 · 小提琴模式（左五线谱 + 右完整指板，已移除红圈冗余标题栏） -->
         <div class="violin-stage" id="violinStage">
           <div class="violin-left-pane">
             <div class="violin-meta-pills" id="violinMetaPills"></div>
             <div class="violin-staff-box">
               <svg id="violinStaffSvg" viewBox="0 0 260 250" xmlns="http://www.w3.org/2000/svg"></svg>
             </div>
-            <div style="font-size:0.7rem; color:var(--muted); text-align:center; line-height:1.3;" id="violinLeftHint">看左谱，在右指板按出对应音</div>
+            <div style="font-size:0.72rem; color:var(--muted); text-align:center; line-height:1.25;" id="violinLeftHint">看左谱，在右指板按出对应音</div>
             <button class="v-study-start-btn" id="btnViolinStudyStart" style="display:none;">▶ 开始计时测试</button>
+            <div class="v-action-row" id="violinRunActions" style="display:none;">
+              <button class="v-inline-btn" id="btnViolinListen">🔊 听音</button>
+              <button class="v-inline-btn pause" id="btnViolinPause">⏸ 0.0s</button>
+            </div>
           </div>
 
           <div class="violin-right-pane">
             <div class="violin-pos-strip" id="violinPosStrip"></div>
-            <div class="violin-neck-caption" id="violinNeckCaption">第一把位（含四弦空弦）</div>
             <div class="fingerboard-shell" id="violinFingerboard"></div>
           </div>
 
@@ -1744,11 +1890,6 @@
             <div class="overlay-sub" id="violinOverlaySub">点击下方按钮才显示题目并计时，停留页面不计入平均用时。</div>
             <button class="btn-overlay-start" id="btnViolinOverlayStart">▶ 开始计时练习</button>
           </div>
-        </div>
-
-        <div class="feedback" id="feedbackBar" style="margin-top:6px; min-height:32px; padding:5px 8px; font-size:0.78rem;">
-          <span id="feedbackText">提示：用 7 个对称锚点秒推，不要从中央 C 逐格数！</span>
-          <button class="next-btn" id="btnNext" style="display:none; padding:5px 10px; font-size:0.78rem;">下一题 →</button>
         </div>
       </div>
     </section>
@@ -4030,10 +4171,10 @@
 
     function renderViolinFingerboard() {
       const posStrip = document.getElementById('violinPosStrip');
-      const caption = document.getElementById('violinNeckCaption');
       const shell = document.getElementById('violinFingerboard');
       const pills = document.getElementById('violinMetaPills');
       const studyBtn = document.getElementById('btnViolinStudyStart');
+      const runActions = document.getElementById('violinRunActions');
       if (!shell) return;
 
       const isAllPos = state.violinPos === 'all';
@@ -4049,6 +4190,7 @@
       const targetMidi = state.current ? state.current.midi : null;
 
       if (studyBtn) studyBtn.style.display = isStudy ? 'block' : 'none';
+      if (runActions) runActions.style.display = isRunning ? 'grid' : 'none';
 
       // 左侧信息标签
       if (pills) {
@@ -4077,18 +4219,6 @@
             });
             posStrip.appendChild(b);
           });
-        }
-      }
-
-      if (caption) {
-        if (isStudy) {
-          caption.textContent = isAllPos
-            ? `事前学习 · ${ks.short} ${posObj.name}（切把位可预览）`
-            : `事前学习 · ${ks.short} ${posObj.name}（点音位试听）`;
-        } else {
-          caption.textContent = isAllPos
-            ? `全把位 · ${posObj.name}（任一把位按对均算）`
-            : `${posObj.desc}`;
         }
       }
 
@@ -4308,27 +4438,23 @@
     }
 
     function updateTimerReadoutOnly() {
-      const readout = document.getElementById('timerReadout');
-      if (!readout) return;
       const sec = (getCurrentElapsedMs() / 1000).toFixed(1);
-      if (state.timerState === 'idle') {
-        readout.className = 'timer-readout';
-        readout.textContent = (state.topDomain === 'inst' && state.instMode === 'violin')
-          ? '📖 事前学习中（不计时）'
-          : '⏱ 未计时';
-      } else if (state.timerState === 'running') {
-        readout.className = 'timer-readout running';
-        readout.textContent = state.current && state.current.answered
-          ? `⏱ 本题：${(getCurrentElapsedMs() / 1000).toFixed(2)}s`
-          : `⏱ ${sec}s`;
-      } else {
-        readout.className = 'timer-readout paused';
-        readout.textContent = `⏸ 暂停 ${sec}s`;
-      }
+      const running = state.timerState === 'running';
+
+      const readPauseTime = document.getElementById('readPauseTime');
+      if (readPauseTime) readPauseTime.textContent = running ? `${sec}s` : '暂停';
+
+      const placePause = document.getElementById('btnPlacePause');
+      if (placePause) placePause.innerHTML = running ? `⏸<br />${sec}s` : '⏸<br />暂停';
+
+      const pianoPause = document.getElementById('btnPianoPause');
+      if (pianoPause) pianoPause.textContent = running ? `⏸ ${sec}s` : '⏸ 暂停';
+
+      const violinPause = document.getElementById('btnViolinPause');
+      if (violinPause) violinPause.textContent = running ? `⏸ ${sec}s` : '⏸ 暂停';
     }
 
     function updateTimerUI() {
-      const toggleBtn = document.getElementById('btnTimerToggle');
       const overlay = document.getElementById('staffOverlay');
       const ovTitle = document.getElementById('overlayTitle');
       const ovSub = document.getElementById('overlaySub');
@@ -4339,15 +4465,20 @@
       const vOvSub = document.getElementById('violinOverlaySub');
       const vOvBtn = document.getElementById('btnViolinOverlayStart');
 
-      const ansBtns = document.querySelectorAll('.ans-btn');
+      const ansBtns = document.querySelectorAll('.ans-btn:not(.pause-slot)');
+      const btnReadPause = document.getElementById('btnReadPause');
+      const btnPlacePause = document.getElementById('btnPlacePause');
+      const btnPianoPause = document.getElementById('btnPianoPause');
+      const cornerActions = document.getElementById('staffCornerActions');
       const staffWrap = document.getElementById('staffWrap');
       const isPlace = state.topDomain === 'note' && state.mode === 'place';
+      const isRunning = state.timerState === 'running';
 
       updateTimerReadoutOnly();
 
       const applyOverlay = (ov, tEl, sEl, bEl, hideOnIdle = false) => {
         if (!ov) return;
-        if (state.timerState === 'running' || (hideOnIdle && state.timerState === 'idle')) {
+        if (isRunning || (hideOnIdle && state.timerState === 'idle')) {
           ov.classList.add('hidden');
         } else if (state.timerState === 'paused') {
           const sec = (getCurrentElapsedMs() / 1000).toFixed(1);
@@ -4366,22 +4497,17 @@
       };
 
       applyOverlay(overlay, ovTitle, ovSub, ovBtn, false);
-      // 小提琴模式准备态（idle）不遮罩，直接展示五线谱↔指板事前学习对照图；仅暂停态遮罩
       applyOverlay(vOverlay, vOvTitle, vOvSub, vOvBtn, true);
 
-      if (state.timerState === 'running') {
-        toggleBtn.textContent = '⏸ 暂停计时';
-        toggleBtn.classList.add('running');
+      if (cornerActions) cornerActions.style.display = isRunning ? 'flex' : 'none';
+      if (btnReadPause) btnReadPause.disabled = !isRunning;
+      if (btnPlacePause) btnPlacePause.disabled = !isRunning;
+      if (btnPianoPause) btnPianoPause.disabled = !isRunning;
+
+      if (isRunning) {
         ansBtns.forEach(b => { b.disabled = Boolean(state.current && state.current.answered); });
         if (isPlace) staffWrap.classList.add('interactive');
-      } else if (state.timerState === 'paused') {
-        toggleBtn.textContent = '▶ 继续计时';
-        toggleBtn.classList.remove('running');
-        ansBtns.forEach(b => { b.disabled = true; });
-        staffWrap.classList.remove('interactive');
       } else {
-        toggleBtn.textContent = '▶ 开始计时';
-        toggleBtn.classList.remove('running');
         ansBtns.forEach(b => { b.disabled = true; });
         staffWrap.classList.remove('interactive');
       }
@@ -4537,14 +4663,13 @@
       const ks = KEY_SIGNATURES[keyId] || KEY_SIGNATURES.C;
       const info = dToInfoInKey(d, keyId);
 
+      const promptBar = document.getElementById('promptBar');
       const promptEl = document.getElementById('promptMain');
       const ansGrid = document.getElementById('answerGrid');
       const placeControls = document.getElementById('placeControls');
       const staffWrap = document.getElementById('staffWrap');
       const pianoStage = document.getElementById('pianoStage');
       const violinStage = document.getElementById('violinStage');
-      const fb = document.getElementById('feedbackBar');
-      const fbTxt = document.getElementById('feedbackText');
       const btnNext = document.getElementById('btnNext');
 
       // 切舞台显隐
@@ -4557,63 +4682,43 @@
       placeControls.style.display = isPlace ? 'flex' : 'none';
 
       if (!state.current.answered) {
-        fb.className = 'feedback';
+        if (promptBar) promptBar.className = 'prompt-bar';
         btnNext.style.display = 'none';
-        document.querySelectorAll('.ans-btn').forEach(b => {
+        document.querySelectorAll('.ans-btn:not(.pause-slot)').forEach(b => {
           b.classList.remove('correct', 'wrong');
         });
       }
 
       const tagHtml = isInst
-        ? `<span class="clef-tag">${isViolin ? '小提琴' : CLEF_META[clef].name}</span><span class="clef-tag" style="background:var(--accent-soft);color:var(--accent);">${ks.short}</span>`
+        ? (isViolin ? '' : `<span class="clef-tag">${CLEF_META[clef].name}</span><span class="clef-tag" style="background:var(--accent-soft);color:var(--accent);">${ks.short}</span>`)
         : `<span class="clef-tag">${CLEF_META[clef].name}</span>`;
 
       if (state.timerState !== 'running') {
         if (isViolin && state.timerState === 'idle') {
-          promptEl.innerHTML = `📖 事前学习对照图（点音位试听） ${tagHtml}`;
+          promptEl.innerHTML = `<span class="prompt-text-ellipsis">📖 事前学习对照图（点左谱或右指板试听）</span>`;
         } else {
           promptEl.innerHTML = state.timerState === 'paused'
-            ? `⏸ 计时已暂停 ${tagHtml}`
-            : `点「▶ 开始计时」显示题目 ${tagHtml}`;
+            ? `<span class="prompt-text-ellipsis">⏸ 计时已暂停</span>${tagHtml}`
+            : `<span class="prompt-text-ellipsis">点中间按钮开始计时练习</span>${tagHtml}`;
         }
         staffWrap.classList.remove('interactive');
-        if (!state.current.answered) {
-          fbTxt.textContent = isViolin && state.timerState === 'idle'
-            ? '点击左谱音符或右指板音位可实时联动高亮并试听；学熟后点「▶ 开始计时」。'
-            : '当前未在计时，你可以放心切换调性、把位或组别。';
-        }
         updateTimerUI();
         updatePlaceControlsUI();
         return;
       }
 
       if (isPiano) {
-        promptEl.innerHTML = `🎹 先在 88 键条选组，再按下对应琴键 ${tagHtml}`;
+        promptEl.innerHTML = `<span class="prompt-text-ellipsis">🎹 先在 88 键条选组，再按对应琴键</span>${tagHtml}`;
         staffWrap.classList.remove('interactive');
-        if (!state.current.answered) {
-          fbTxt.textContent = `当前调性：${ks.name}（注意调号升降！）· 点上方 88 键全景条可随时切换组别。`;
-        }
       } else if (isViolin) {
-        const posLabel = state.violinPos === 'all' ? '全把位（任选把位均算对）' : VIOLIN_POSITIONS[state.violinPos].name;
-        promptEl.innerHTML = `🎻 在右侧指板按出对应音 ${tagHtml}`;
-        if (!state.current.answered) {
-          fbTxt.textContent = `当前：${ks.name} · ${posLabel} · 点「听音」可听真实小提琴音色。`;
-        }
+        promptEl.innerHTML = `<span class="prompt-text-ellipsis">🎻 看左谱，在右指板按出对应音</span>`;
       } else if (isPlace) {
-        promptEl.innerHTML = `请在五线谱上点出：<span class="target-pill">${info.name}（${info.solfege}）</span>${tagHtml}`;
+        promptEl.innerHTML = `点出：<span class="target-pill" style="padding:2px 9px; font-size:0.95rem;">${info.name} (${info.solfege})</span>${tagHtml}`;
         staffWrap.classList.add('interactive');
-        if (!state.current.answered) {
-          fbTxt.textContent = state.confirmBeforePlace
-            ? '手指可在谱面上按住拖动选位，差半格可点 ▲/▼ 微调，对齐后点「✓ 确认落音」。'
-            : '极速点谱模式：轻触或点击五线谱线/间后立即判定。';
-        }
       } else {
-        const modeTitle = state.mode === 'anchors' ? '⚡ 锚点特训：秒出这个音！' : '请识别这个音符：';
-        promptEl.innerHTML = `${modeTitle} ${tagHtml}`;
+        const modeTitle = state.mode === 'anchors' ? '⚡ 锚点特训：秒出这个音' : '请识别这个音符';
+        promptEl.innerHTML = `<span class="prompt-text-ellipsis">${modeTitle}</span>${tagHtml}`;
         staffWrap.classList.remove('interactive');
-        if (!state.current.answered) {
-          fbTxt.textContent = '快捷键：键盘按 C–B 或 1–7 秒答 · 按 P 键随时暂停/继续计时。';
-        }
       }
 
       updateTimerUI();
@@ -4702,18 +4807,20 @@
       updatePlaceControlsUI();
       scheduleAutoSync();
 
-      const fb = document.getElementById('feedbackBar');
-      const fbTxt = document.getElementById('feedbackText');
+      const promptBar = document.getElementById('promptBar');
+      const promptEl = document.getElementById('promptMain');
       const btnNext = document.getElementById('btnNext');
       const isSlowThisTime = isCorrect && rawElapsedMs > thresholdMs;
 
-      fb.className = `feedback ${!isCorrect ? 'err' : (isSlowThisTime ? 'slow' : 'ok')}`;
+      if (promptBar) promptBar.className = `prompt-bar ${!isCorrect ? 'err' : (isSlowThisTime ? 'slow' : 'ok')}`;
       const statusLabel = !isCorrect
-        ? '✗ 再校准'
-        : (isSlowThisTime ? `✓ 正确但偏慢（>${thresholdSec}s）` : '✓ 熟练');
-      fbTxt.textContent = `${statusLabel}（${secStr}s）· ${detailText}`;
+        ? '✗'
+        : (isSlowThisTime ? `✓ 偏慢` : '✓');
+      if (promptEl) {
+        promptEl.innerHTML = `<span class="prompt-text-ellipsis">${statusLabel} ${secStr}s · ${detailText}</span>`;
+      }
       const isPlaceMode = state.topDomain === 'note' && state.mode === 'place';
-      btnNext.style.display = isPlaceMode ? 'none' : 'inline-block';
+      if (btnNext) btnNext.style.display = isPlaceMode ? 'none' : 'inline-block';
 
       if (isCorrect && state.autoNext && state.timerState === 'running') {
         autoNextTimer = setTimeout(nextQuestion, state.topDomain === 'inst' ? 1050 : 820);
@@ -4725,7 +4832,7 @@
       const info = dToInfo(state.current.d);
       const isCorrect = letterIdx === info.idx;
 
-      const btns = document.querySelectorAll('.ans-btn');
+      const btns = document.querySelectorAll('.ans-btn:not(.pause-slot)');
       btns[info.idx].classList.add('correct');
       if (!isCorrect) btns[letterIdx].classList.add('wrong');
 
@@ -5433,6 +5540,18 @@
         btn.addEventListener('click', () => submitReadAnswer(idx));
         grid.appendChild(btn);
       });
+      // 第 8 格：嵌入式暂停计时按钮（手机 4×2 网格右下角，零额外行高）
+      const pauseBtn = document.createElement('button');
+      pauseBtn.className = 'ans-btn pause-slot';
+      pauseBtn.id = 'btnReadPause';
+      pauseBtn.disabled = true;
+      pauseBtn.innerHTML = `
+        <span class="letter">⏸</span>
+        <span class="solfege" id="readPauseTime">暂停</span>
+        <span class="kbd">P</span>
+      `;
+      pauseBtn.addEventListener('click', () => pauseTimer('已手动暂停计时'));
+      grid.appendChild(pauseBtn);
     }
 
     function resetTimerForModeChange() {
@@ -5678,24 +5797,19 @@
       persist();
     });
 
-    document.getElementById('btnTimerToggle').addEventListener('click', () => {
-      if (state.timerState === 'running') pauseTimer('已手动暂停计时');
-      else startOrResumeTimer();
-    });
     document.getElementById('btnOverlayStart').addEventListener('click', startOrResumeTimer);
     document.getElementById('btnViolinOverlayStart').addEventListener('click', startOrResumeTimer);
     document.getElementById('btnViolinStudyStart').addEventListener('click', startOrResumeTimer);
 
-    document.getElementById('btnReplay').addEventListener('click', () => {
-      if (state.timerState === 'running' && state.current) {
-        playCurrentQuestionSound(true);
-      } else if (state.topDomain === 'inst' && state.instMode === 'violin' && state.timerState === 'idle' && state.violinStudySelected) {
-        playViolinMidi(state.violinStudySelected.midi, { force: true });
-      }
+    // 各模式嵌入式暂停与听音按钮
+    document.getElementById('btnPlacePause').addEventListener('click', () => pauseTimer('已手动暂停计时'));
+    document.getElementById('btnPianoPause').addEventListener('click', () => pauseTimer('已手动暂停计时'));
+    document.getElementById('btnViolinPause').addEventListener('click', () => pauseTimer('已手动暂停计时'));
+    document.getElementById('btnCornerListen').addEventListener('click', () => {
+      if (state.timerState === 'running' && state.current) playCurrentQuestionSound(true);
     });
-    document.getElementById('btnSkip').addEventListener('click', () => {
-      if (state.timerState === 'running') nextQuestion();
-      else startOrResumeTimer();
+    document.getElementById('btnViolinListen').addEventListener('click', () => {
+      if (state.timerState === 'running' && state.current) playCurrentQuestionSound(true);
     });
     document.getElementById('btnNext').addEventListener('click', () => {
       if (state.timerState === 'running') nextQuestion();
