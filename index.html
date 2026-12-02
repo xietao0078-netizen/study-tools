@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="五线谱训练" />
@@ -31,7 +31,7 @@
 
     body {
       margin: 0;
-      padding: 6px 10px calc(62px + env(safe-area-inset-bottom, 0px));
+      padding: 10px 10px calc(78px + max(14px, env(safe-area-inset-bottom, 0px)));
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       background: var(--bg);
       color: var(--ink);
@@ -44,7 +44,22 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      padding: 6px 10px calc(58px + env(safe-area-inset-bottom, 0px));
+      padding: 10px 10px calc(74px + max(14px, env(safe-area-inset-bottom, 0px)));
+    }
+
+    /* iOS 26 顶部状态栏边缘柔化/遮挡避让 */
+    @media (max-width: 640px) {
+      body,
+      body.lock-screen {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 34px);
+      }
+    }
+
+    @media (display-mode: standalone) {
+      body,
+      body.lock-screen {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 38px);
+      }
     }
 
     body.lock-screen .app {
@@ -167,7 +182,7 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px));
+      padding: 8px 12px max(16px, calc(10px + env(safe-area-inset-bottom, 0px)));
       box-shadow: 0 -4px 20px rgba(30, 35, 32, 0.06);
     }
 
@@ -176,7 +191,7 @@
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 8px;
     }
 
     .nav-btn {
@@ -184,21 +199,21 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      border-radius: 10px;
-      padding: 4px 4px;
+      border-radius: 12px;
+      padding: 7px 6px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1px;
-      font-size: 0.72rem;
+      gap: 3px;
+      font-size: 0.79rem;
       font-weight: 700;
       transition: all 0.15s ease;
     }
 
     .nav-btn .nav-ico {
-      font-size: 1.08rem;
-      line-height: 1.05;
+      font-size: 1.28rem;
+      line-height: 1.1;
     }
 
     .nav-btn.active {
@@ -1811,7 +1826,7 @@
   <div class="app">
     <header>
       <h1>五线谱识谱训练器</h1>
-      <span class="badge-ver">v2.0.3</span>
+      <span class="badge-ver">v2.0.4</span>
     </header>
 
     <!-- ==================== TAB 1: 训练模块 ==================== -->
