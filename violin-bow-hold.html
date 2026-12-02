@@ -8,70 +8,37 @@
   <title>古典小提琴右手握弓 · 3D 力学模型与纠偏对照</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0f172a;
-      --border: #334155;
-      --fg: #f1f5f9;
-      --muted: #94a3b8;
-      --code: #38bdf8;
-      --primary: #3b82f6;
-      --primary-fg: #ffffff;
-      --accent: #1e3a5f;
-      --link: #60a5fa;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --err: #ef4444;
-      --overlay: rgba(15, 23, 42, 0.88);
+      --bg: #0f172a; --card: #1e293b; --card-2: #0f172a; --border: #334155;
+      --fg: #f1f5f9; --muted: #94a3b8; --code: #38bdf8;
+      --primary: #3b82f6; --primary-fg: #ffffff; --accent: #1e3a5f;
+      --link: #60a5fa; --ok: #10b981; --warn: #f59e0b; --err: #ef4444;
+      --overlay: rgba(15, 23, 42, 0.86);
     }
     @media (prefers-color-scheme: light) {
       :root {
-        --bg: #f6f4ef;
-        --card: #ffffff;
-        --card-2: #f8fafc;
-        --border: #e2e8f0;
-        --fg: #0f172a;
-        --muted: #475569;
-        --code: #0284c7;
-        --primary: #2563eb;
-        --primary-fg: #ffffff;
-        --accent: #eff6ff;
-        --link: #2563eb;
-        --ok: #059669;
-        --warn: #d97706;
-        --err: #dc2626;
-        --overlay: rgba(255, 255, 255, 0.92);
+        --bg: #f6f4ef; --card: #ffffff; --card-2: #f8fafc; --border: #e2e8f0;
+        --fg: #0f172a; --muted: #475569; --code: #0284c7;
+        --primary: #2563eb; --primary-fg: #ffffff; --accent: #eff6ff;
+        --link: #2563eb; --ok: #059669; --warn: #d97706; --err: #dc2626;
+        --overlay: rgba(255, 255, 255, 0.90);
       }
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(24px + env(safe-area-inset-bottom, 0px));
-      background: var(--bg);
-      color: var(--fg);
+      background: var(--bg); color: var(--fg);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
+      font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
     }
     .container { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
-    }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     h1 { margin: 0; font-size: 19px; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     h2 { margin: 0; font-size: 14px; font-weight: 700; }
-    .pill {
-      font-size: 12px; font-weight: 400; padding: 2px 10px; border-radius: 999px;
-      background: var(--card); border: 1px solid var(--border); color: var(--muted);
-    }
+    .pill { font-size: 12px; font-weight: 400; padding: 2px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
     .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
     .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    button {
-      font-family: inherit; font-size: 12px; cursor: pointer; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--card); color: var(--fg);
-      padding: 6px 11px; transition: all 0.15s ease;
-    }
+    button { font-family: inherit; font-size: 12px; cursor: pointer; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--fg); padding: 6px 11px; transition: all 0.15s ease; }
     button:hover { border-color: var(--primary); }
     .mode-btn { font-weight: 500; padding: 7px 12px; }
     .mode-btn.active-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
@@ -80,86 +47,57 @@
     .preset-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
     .zone-btn { background: var(--card-2); padding: 5px 10px; border-radius: 6px; }
     .zone-btn.active { background: var(--accent); color: var(--fg); border-color: var(--primary); font-weight: 600; }
-    .link-btn {
-      background: transparent; border: none; color: var(--link); padding: 0; font-size: 12px;
-    }
+    .link-btn { background: transparent; border: none; color: var(--link); padding: 0; font-size: 12px; }
     .link-btn:hover { text-decoration: underline; border: none; }
 
     .grid-main { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
-    @media (min-width: 1024px) {
-      .grid-main { grid-template-columns: 7fr 5fr; }
-    }
+    @media (min-width: 1024px) { .grid-main { grid-template-columns: 7fr 5fr; } }
     .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 768px) {
-      .grid-3 { grid-template-columns: repeat(3, 1fr); }
-    }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
-    }
+    @media (min-width: 768px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
     .card-pad { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .bar {
-      padding: 10px 12px; border-bottom: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .bar-bottom { border-bottom: none; border-top: 1px solid var(--border); padding: 12px; }
+    .bar { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .bar-strip { padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--card-2); font-size: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .bar-top { border-bottom: none; border-top: 1px solid var(--border); }
 
-    .stage { position: relative; width: 100%; height: 430px; }
-    @media (max-width: 640px) { .stage { height: 360px; } }
+    .stage { position: relative; width: 100%; height: 450px; }
+    @media (max-width: 640px) { .stage { height: 370px; } }
     canvas { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
     canvas:active { cursor: grabbing; }
 
-    .badge-box {
-      position: absolute; top: 10px; left: 10px; right: 10px; max-width: 380px;
-      pointer-events: none; padding: 8px 11px; border-radius: 10px;
-      background: var(--overlay); border: 1px solid var(--border); font-size: 12px;
-    }
-    .badge-title { font-weight: 600; margin-bottom: 2px; }
+    .badge-title { font-weight: 600; }
     .badge-title.ok { color: var(--ok); }
     .badge-title.err { color: var(--err); }
-    .badge-desc { color: var(--muted); line-height: 1.4; }
+    .badge-desc { color: var(--muted); }
 
-    .zoom-ctrl {
-      position: absolute; bottom: 10px; right: 10px; display: flex; align-items: center; gap: 6px;
-    }
+    .zoom-ctrl { position: absolute; bottom: 10px; right: 10px; display: flex; align-items: center; gap: 6px; }
     .zoom-ctrl button { background: var(--overlay); padding: 5px 10px; border-radius: 7px; }
     .zoom-ctrl .sq { width: 30px; height: 30px; padding: 0; font-family: ui-monospace, monospace; font-size: 14px; }
 
-    .legend {
-      position: absolute; bottom: 10px; left: 10px; pointer-events: none;
-      display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px;
-      padding: 5px 9px; border-radius: 8px; background: var(--overlay); border: 1px solid var(--border);
-    }
+    .legend-strip { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 11.5px; align-items: center; }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
     .leg-item { display: inline-flex; align-items: center; gap: 4px; }
-
-    .checks { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
-    .checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .checks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); }
+    .checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
     .checks input { accent-color: var(--primary); }
 
     .sidebar { display: flex; flex-direction: column; gap: 14px; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .muted-sm { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.55; }
-
     .bars { display: flex; flex-direction: column; gap: 8px; }
     .bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
     .bar-track { height: 8px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
     .f-list { display: flex; flex-direction: column; gap: 8px; }
-    .finger-card {
-      padding: 10px 11px; border-radius: 10px; background: var(--card-2);
-      border: 1px solid var(--border); cursor: pointer; transition: all 0.15s ease; font-size: 12px;
-    }
+    .finger-card { padding: 10px 11px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); cursor: pointer; transition: all 0.15s ease; font-size: 12px; }
     .finger-card:hover { border-color: var(--primary); }
     .finger-card.selected { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
     .f-title { font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
     .f-contact { margin-top: 4px; color: var(--fg); font-size: 11.5px; }
     .f-role { margin-top: 2px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
 
-    .tip-box {
-      padding: 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border);
-      font-size: 12px; display: flex; flex-direction: column; gap: 6px;
-    }
+    .tip-box { padding: 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
     code { color: var(--code); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
     .err-txt { color: var(--err); }
   </style>
@@ -170,9 +108,9 @@
       <div>
         <h1>
           <span>🎻 右手握弓 3D 力学模型与纠偏对照</span>
-          <span class="pill">基于老师 4 角度示范照</span>
+          <span class="pill">默认：演奏者第一视角</span>
         </h1>
-        <p class="sub">单指 / 鼠标拖拽 360° 旋转 · 滚轮或 +/- 缩放 · 点击手指卡片可高亮并自动切换最佳观察视角</p>
+        <p class="sub">单指 / 鼠标正向拖拽 360° 旋转 · 滚轮或 +/- 缩放 · 点击模型上 ①～⑤ 圆点或右侧手指卡片可单指高亮</p>
       </div>
       <div class="btn-row">
         <button id="btn-pose-std" class="mode-btn active-ok">✓ 老师标准握弓</button>
@@ -187,7 +125,8 @@
         <div class="bar">
           <div class="btn-row">
             <span class="muted-sm">视角：</span>
-            <button data-view="front" class="preset-btn active">正面全景(图4)</button>
+            <button data-view="pov" class="preset-btn active">演奏者第一视角</button>
+            <button data-view="front" class="preset-btn">正面全景(图4)</button>
             <button data-view="axial" class="preset-btn">弓尾圆环(图3)</button>
             <button data-view="under" class="preset-btn">底侧拇指(图1)</button>
             <button data-view="rear" class="preset-btn">后仰掌心(图2)</button>
@@ -196,40 +135,48 @@
           </div>
         </div>
 
+        <!-- Pose Status Strip OUTSIDE canvas -->
+        <div class="bar-strip">
+          <span id="pose-banner-title" class="badge-title ok">✓ 老师标准握弓 · 杠杆平衡态</span>
+          <span id="pose-banner-desc" class="badge-desc">大拇指弯曲顶住马尾库喉口与皮套交界成通透圆环；小指距螺丝留余量呈微曲拱桥立于弓杆顶面。</span>
+        </div>
+
+        <!-- Clean 3D Canvas -->
         <div class="stage">
           <canvas id="scene"></canvas>
-
-          <div class="badge-box">
-            <div id="pose-banner-title" class="badge-title ok">✓ 老师标准握弓 · 杠杆平衡态</div>
-            <div id="pose-banner-desc" class="badge-desc">大拇指尖顶住马尾库喉口与皮套交界，与中指二关节成饱满圆环；小指立于弓杆顶面呈拱桥微曲。</div>
-          </div>
-
           <div class="zoom-ctrl">
             <button id="btn-autorot">⟳ 自动旋转</button>
             <button id="btn-zoom-in" class="sq">+</button>
             <button id="btn-zoom-out" class="sq">−</button>
           </div>
+        </div>
 
-          <div class="legend">
-            <span class="leg-item"><span class="dot" style="background:#ef4444"></span>食指传导压力</span>
-            <span class="leg-item"><span class="dot" style="background:#f59e0b"></span>拇指支点托力</span>
-            <span class="leg-item"><span class="dot" style="background:#3b82f6"></span>小指配重平衡</span>
-            <span class="leg-item"><span class="dot" style="background:#10b981"></span>中/无名指稳固</span>
+        <!-- Legend & Toggles OUTSIDE canvas -->
+        <div class="bar bar-top" style="background:var(--card-2)">
+          <div class="legend-strip">
+            <span class="leg-item"><span class="dot" style="background:#f59e0b"></span>① 大拇指(支点)</span>
+            <span class="leg-item"><span class="dot" style="background:#ef4444"></span>② 食指(传力)</span>
+            <span class="leg-item"><span class="dot" style="background:#10b981"></span>③ 中指(圆环)</span>
+            <span class="leg-item"><span class="dot" style="background:#14b8a6"></span>④ 无名指(抱库)</span>
+            <span class="leg-item"><span class="dot" style="background:#3b82f6"></span>⑤ 小指(配重)</span>
+          </div>
+          <div class="checks">
+            <label><input id="chk-forces" type="checkbox" checked /> 受力矢量</label>
+            <label><input id="chk-pins" type="checkbox" checked /> 编号圆点</label>
+            <label><input id="chk-all-labels" type="checkbox" /> 展开全部文字</label>
+            <label><input id="chk-ring" type="checkbox" checked /> 虎口圆环线</label>
           </div>
         </div>
 
-        <div class="bar bar-bottom">
+        <!-- Bow Zone Selector -->
+        <div class="bar bar-top">
           <div class="btn-row">
             <span class="muted-sm" style="font-weight:600">弓段动态受力：</span>
             <button data-zone="frog" class="zone-btn">下半弓（弓根）</button>
             <button data-zone="mid" class="zone-btn active">中弓（自然沉重）</button>
             <button data-zone="tip" class="zone-btn">上半弓（弓尖）</button>
           </div>
-          <div class="checks">
-            <label><input id="chk-forces" type="checkbox" checked /> 受力矢量</label>
-            <label><input id="chk-labels" type="checkbox" checked /> 接触点标注</label>
-            <label><input id="chk-ring" type="checkbox" checked /> 虎口圆环线</label>
-          </div>
+          <span class="muted-sm" style="font-size:11px">点击模型上 ①～⑤ 可单独展开该指标签</span>
         </div>
       </section>
 
@@ -248,8 +195,8 @@
 
         <div class="card card-pad">
           <div class="row-between">
-            <h2>🖐️ 五指精确落点与职责（点击定位）</h2>
-            <button id="btn-clear-sel" class="link-btn">重置高亮</button>
+            <h2>🖐️ 五指精确落点与职责（点击高亮定位）</h2>
+            <button id="btn-clear-sel" class="link-btn">取消选中</button>
           </div>
           <div id="finger-cards" class="f-list"></div>
         </div>
@@ -266,17 +213,17 @@
         <div class="tip-box">
           <div class="row-between">
             <strong>① 锁死「纵深锚点」防弓尖滑浅</strong>
-            <button class="link-btn" onclick="setPose('tip'); setView('front')">看3D对比 →</button>
+            <button class="link-btn" onclick="setPose('tip'); setView('pov')">第一视角对比 →</button>
           </div>
           <p class="muted-sm">
             <b>现状对照</b>：12-01 录像 <code>26:32</code> 推至弓尖时，手向弓尾滑浅、小指靠近螺丝。<br/>
-            <b>可视化锚点</b>：每次握弓先看小指——<b>小指尖必须站在马尾库正上方，与弓尾螺丝留出约 1 指宽（1～1.5cm）空隙</b>；无名指肚挂到马尾库侧面贝壳眼附近。
+            <b>可视化锚点</b>：每次握弓先低头看小指——<b>小指尖必须站在马尾库正上方，与弓尾螺丝留出约 1 指宽（1～1.5cm）空隙</b>；无名指肚挂到马尾库侧面贝壳眼附近。
           </p>
         </div>
         <div class="tip-box">
           <div class="row-between">
             <strong>② 弓尖「卸小指、沉食指」防拉平</strong>
-            <button class="link-btn" onclick="setPose('std'); setZone('tip'); setView('under')">看3D受力 →</button>
+            <button class="link-btn" onclick="setPose('std'); setZone('tip'); setView('pov')">看上半弓受力 →</button>
           </div>
           <p class="muted-sm">
             <b>现状对照</b>：中下半弓小指已能立弯，但极远弓尖偶有绷直拉平。<br/>
@@ -286,7 +233,7 @@
         <div class="tip-box">
           <div class="row-between">
             <strong>③ 降下 G 弦右肘，拉平手腕平面</strong>
-            <button class="link-btn" onclick="setPose('wrist'); setView('side')">看3D折腕 →</button>
+            <button class="link-btn" onclick="setPose('wrist'); setView('side')">看侧面折腕 →</button>
           </div>
           <p class="muted-sm">
             <b>现状对照</b>：12-01 录像 <code>26:30</code>、<code>46:10</code> G 弦右肘抬过肩高，迫使手腕向下折断。<br/>
@@ -302,45 +249,48 @@
   const canvas = document.getElementById('scene');
   const ctx = canvas.getContext('2d');
 
-  let state = {
-    yaw: 0.08, pitch: 0.14, zoom: 1.05,
-    targetYaw: 0.08, targetPitch: 0.14, targetZoom: 1.05,
-    pose: 'std', zone: 'mid', selectedFinger: null,
-    showForces: true, showLabels: true, showRing: true, autoRotate: false, t: 0
-  };
-
   const VIEWS = {
+    pov:   { yaw: 2.76,  pitch: 0.46, zoom: 1.04 },
     front: { yaw: 0.05,  pitch: 0.12, zoom: 1.08 },
     axial: { yaw: -1.52, pitch: 0.06, zoom: 1.22 },
     under: { yaw: 1.18,  pitch: -0.42, zoom: 1.15 },
     rear:  { yaw: -2.18, pitch: -0.32, zoom: 1.08 },
-    top:   { yaw: 0.05,  pitch: 1.25, zoom: 1.05 },
+    top:   { yaw: 3.08,  pitch: 1.25, zoom: 1.05 },
     side:  { yaw: -1.25, pitch: 0.14, zoom: 0.96 }
   };
 
+  let state = {
+    yaw: VIEWS.pov.yaw, pitch: VIEWS.pov.pitch, zoom: VIEWS.pov.zoom,
+    targetYaw: VIEWS.pov.yaw, targetPitch: VIEWS.pov.pitch, targetZoom: VIEWS.pov.zoom,
+    pose: 'std', zone: 'mid', selectedFinger: null,
+    showForces: true, showPins: true, showAllLabels: false, showRing: true,
+    autoRotate: false, t: 0
+  };
+  let hitPins = [];
+
   const FINGERS_INFO = [
     {
-      id: 'thumb', name: '大拇指（核心支点）', color: '#f59e0b', bestView: 'under',
+      id: 'thumb', num: '1', name: '① 大拇指（核心支点）', short: '① 大拇指支点', color: '#f59e0b', bestView: 'under',
       contact: '指端右上角肉垫 → 马尾库喉口凹槽与皮套交界底面',
       role: '整根弓唯一的下方承托支点（跷跷板支点）。第一关节必须向外弯曲成弧形，与中指第二关节正对形成弹性圆环，严禁顶直塌陷。'
     },
     {
-      id: 'index', name: '食指（传导大臂重量）', color: '#ef4444', bestView: 'front',
+      id: 'index', num: '2', name: '② 食指（传导大臂重量）', short: '② 食指传力点', color: '#ef4444', bestView: 'pov',
       contact: '第一、二关节折痕偏内侧 → 皮套与金色缠丝交界处',
       role: '上半弓与发音「粘连感」的主力传导通道。靠手臂自然内旋把大臂重力传到弓杆上，绝不靠手指肌肉死抠弓杆。'
     },
     {
-      id: 'middle', name: '中指（圆环对位 + 稳弓）', color: '#10b981', bestView: 'front',
+      id: 'middle', num: '3', name: '③ 中指（圆环对位 + 稳弓）', short: '③ 中指圆环位', color: '#10b981', bestView: 'front',
       contact: '第二关节搭弓杆，指尖垂盖马尾库金属箍/前沿侧面',
       role: '与大拇指形成「弹性圆环」的核心搭档，负责稳住弓杆不左右乱晃，同时保持松弛缓冲。'
     },
     {
-      id: 'ring', name: '无名指（防滚转抱持）', color: '#14b8a6', bestView: 'front',
+      id: 'ring', num: '4', name: '④ 无名指（防滚转抱持）', short: '④ 无名指抱库', color: '#14b8a6', bestView: 'front',
       contact: '自然垂挂覆盖马尾库侧面（贝壳眼附近）',
       role: '协助中指包裹马尾库，控制弓杆微外倾角度、防止运弓时弓杆打滑滚转。'
     },
     {
-      id: 'pinky', name: '小指（弓根配重杠杆）', color: '#3b82f6', bestView: 'axial',
+      id: 'pinky', num: '5', name: '⑤ 小指（弓根配重杠杆）', short: '⑤ 小指拱桥站杆', color: '#3b82f6', bestView: 'pov',
       contact: '指尖站立在马尾库正上方弓杆顶面（距螺丝约 1～1.5cm）',
       role: '下半弓/弓根时轻压弓杆抵消弓头下坠，防止弓根砸死琴弦；到上半弓时彻底放松卸载，全程保持微曲小拱桥。'
     }
@@ -349,45 +299,36 @@
   const FORCE_DATA = {
     frog: {
       badge: '当前：下半弓（弓根）',
-      explain: '弓根贴近手部、弓头力臂最长，弓身自带重量偏大。此时【小指】轻压弓杆顶面充当配重平衡，防止砸弦出噪音；【食指】几乎不加压，【大拇指】稳托支点。',
+      explain: '弓根贴近手部、弓头力臂最长，弓身自带重量偏大。此时【⑤小指】轻压弓杆顶面充当配重平衡，防止砸弦出噪音；【②食指】几乎不加压，【①大拇指】稳托支点。',
       values: { thumb: 70, index: 12, middle: 45, ring: 40, pinky: 78 },
-      vectors: {
-        thumb: [0, 1.35, 0.15], index: [0, -0.22, 0], middle: [0, -0.35, -0.3],
-        ring: [0, -0.30, -0.25], pinky: [0, -1.45, 0]
-      }
+      vectors: { thumb: [0, 1.35, 0.15], index: [0, -0.22, 0], middle: [0, -0.35, -0.3], ring: [0, -0.30, -0.25], pinky: [0, -1.45, 0] }
     },
     mid: {
       badge: '当前：中弓（自然沉重）',
       explain: '中弓处于天然平衡区。大臂重力通过平顺手腕自然沉入弓杆，产生饱满「粘连感」；大拇指居中承托，食指温和传导重量，小指轻立随时准备微调。',
       values: { thumb: 65, index: 45, middle: 50, ring: 45, pinky: 35 },
-      vectors: {
-        thumb: [0, 1.15, 0.12], index: [0, -0.85, -0.1], middle: [0, -0.50, -0.25],
-        ring: [0, -0.45, -0.20], pinky: [0, -0.60, 0]
-      }
+      vectors: { thumb: [0, 1.15, 0.12], index: [0, -0.85, -0.1], middle: [0, -0.50, -0.25], ring: [0, -0.45, -0.20], pinky: [0, -0.60, 0] }
     },
     tip: {
       badge: '当前：上半弓（弓尖防抖）',
-      explain: '拉到上半弓时弓杆变轻、最容易发虚抖弓！此时【小指】几乎完全卸力放松，依靠前臂自然微内旋，将大臂重力经由【食指】持续传导到弓杆上，维持扎实的弓弦粘连感。',
+      explain: '拉到上半弓时弓杆变轻、最容易发虚抖弓！此时【⑤小指】几乎完全卸力放松，依靠前臂自然微内旋，将大臂重力经由【②食指】持续传导到弓杆上，维持扎实的弓弦粘连感。',
       values: { thumb: 68, index: 88, middle: 48, ring: 35, pinky: 8 },
-      vectors: {
-        thumb: [0, 1.25, 0.18], index: [0, -1.65, -0.15], middle: [0, -0.55, -0.20],
-        ring: [0, -0.35, -0.15], pinky: [0, -0.15, 0]
-      }
+      vectors: { thumb: [0, 1.25, 0.18], index: [0, -1.65, -0.15], middle: [0, -0.55, -0.20], ring: [0, -0.35, -0.15], pinky: [0, -0.15, 0] }
     }
   };
 
   const POSE_BANNERS = {
     std: {
       title: '✓ 老师标准握弓 · 杠杆平衡态', cls: 'ok',
-      desc: '大拇指弯曲顶住马尾库喉口与皮套交界，与中指二关节成通透圆环；小指距螺丝留有余量、呈微曲拱桥立于弓杆顶面；手腕小臂平顺成一平面。'
+      desc: '大拇指弯曲顶住马尾库喉口与皮套交界成通透圆环；小指距螺丝留余量呈微曲拱桥立于弓杆顶面；手腕小臂平顺成一平面。'
     },
     tip: {
-      title: '⚠ 对比痛点：弓尖滑浅 + 小指绷直（对照 12-01 录像 26:32）', cls: 'err',
-      desc: '整只手向弓尾方向滑浅，小指退至螺丝边缘并僵直塌陷，大拇指发直导致圆环变扁——失去弹性缓冲，极易引发手部紧绷与上半弓抖弓！'
+      title: '⚠ 对比痛点：弓尖滑浅 + 小指绷直（12-01 录像 26:32）', cls: 'err',
+      desc: '整手向弓尾滑浅，小指退至螺丝边缘并僵直塌陷，大拇指发直导致圆环变扁——失去弹性缓冲，极易引发紧绷与抖弓。'
     },
     wrist: {
-      title: '⚠ 对比痛点：G 弦右肘过高引发折腕（对照 12-01 录像 26:30 / 46:10）', cls: 'err',
-      desc: '右肘与前臂抬得过高，迫使手腕向下急剧折弯（「折腕」），截断了大臂自然重力向食指传导的通路，导致弓毛易滑向指板、肩膀僵硬。'
+      title: '⚠ 对比痛点：G 弦右肘过高引发折腕（12-01 录像 26:30 / 46:10）', cls: 'err',
+      desc: '右肘与前臂抬过高迫使手腕向下折弯，截断大臂重力向食指的自然传导；请降肘与手腕拉成平顺斜平面。'
     }
   };
 
@@ -489,15 +430,14 @@
     prims.push({ type: 'sphere', center: c, radius: r, color, gloss: opts.gloss || 0.2, alpha: opts.alpha ?? 1 });
   }
 
-  function addArrow3D(prims, start, vec, color, label = '') {
+  function addArrow3D(prims, start, vec, color) {
     const len = vLen(vec);
-    if (len < 0.12) return;
+    if (len < 0.14) return;
     const dir = vNorm(vec);
-    const shaftEnd = vAdd(start, vMul(dir, Math.max(0.05, len - 0.36)));
+    const shaftEnd = vAdd(start, vMul(dir, Math.max(0.05, len - 0.34)));
     const tipEnd = vAdd(start, vec);
-    addCylinder(prims, start, shaftEnd, 0.085, 0.085, color, 8, { gloss: 0.35 });
-    addCylinder(prims, shaftEnd, tipEnd, 0.22, 0.01, color, 10, { gloss: 0.4, capA: true });
-    if (label) prims.push({ type: 'tag', pos: vAdd(tipEnd, vMul(dir, 0.28)), text: label, color });
+    addCylinder(prims, start, shaftEnd, 0.08, 0.08, color, 8, { gloss: 0.35 });
+    addCylinder(prims, shaftEnd, tipEnd, 0.21, 0.01, color, 10, { gloss: 0.4, capA: true });
   }
 
   function render() {
@@ -590,38 +530,33 @@
     }
 
     const contactPts = {
-      thumb:  { pos: hand.fingers.thumb[3], color: '#f59e0b', short: '大拇指支点' },
-      index:  { pos: vLerp(hand.fingers.index[1], hand.fingers.index[2], 0.35), color: '#ef4444', short: '食指传力点' },
-      middle: { pos: vLerp(hand.fingers.middle[1], hand.fingers.middle[2], 0.45), color: '#10b981', short: '中指圆环位' },
-      ring:   { pos: vLerp(hand.fingers.ring[2], hand.fingers.ring[3], 0.45), color: '#14b8a6', short: '无名指抱库' },
-      pinky:  { pos: hand.fingers.pinky[3], color: '#3b82f6', short: state.pose === 'tip' ? '小指滑近螺丝!' : '小指拱桥站杆' }
+      thumb:  { pos: hand.fingers.thumb[3], color: '#f59e0b', num: '1', short: '① 大拇指支点' },
+      index:  { pos: vLerp(hand.fingers.index[1], hand.fingers.index[2], 0.35), color: '#ef4444', num: '2', short: '② 食指传力点' },
+      middle: { pos: vLerp(hand.fingers.middle[1], hand.fingers.middle[2], 0.45), color: '#10b981', num: '3', short: '③ 中指圆环位' },
+      ring:   { pos: vLerp(hand.fingers.ring[2], hand.fingers.ring[3], 0.45), color: '#14b8a6', num: '4', short: '④ 无名指抱库' },
+      pinky:  { pos: hand.fingers.pinky[3], color: '#3b82f6', num: '5', short: state.pose === 'tip' ? '⑤ 小指滑近螺丝!' : '⑤ 小指拱桥站杆' }
     };
 
     const fData = FORCE_DATA[state.zone];
     for (const [fKey, cp] of Object.entries(contactPts)) {
       const pulse = 1 + 0.12 * Math.sin(state.t * 4 + fKey.length);
       const highlight = state.selectedFinger === fKey || (state.pose === 'tip' && fKey === 'pinky');
-      addSphere(prims, cp.pos, (highlight ? 0.24 : 0.16) * pulse, cp.color, { gloss: 0.5, alpha: 0.9 });
+      addSphere(prims, cp.pos, (highlight ? 0.22 : 0.14) * pulse, cp.color, { gloss: 0.5, alpha: 0.9 });
       if (state.showForces) {
         let vec = fData.vectors[fKey].slice();
         if (state.pose === 'tip' && fKey === 'pinky') vec = [0, -0.3, 0.45];
         if (state.pose === 'wrist' && fKey === 'index') vec = [0, -0.35, 0.3];
-        const label = fKey === 'thumb' ? '↑支点' : (fKey === 'index' && state.zone === 'tip') ? '↓大臂传力' : (fKey === 'pinky' && state.zone === 'frog') ? '↓配重压杆' : '';
-        addArrow3D(prims, cp.pos, vec, cp.color, label);
-      }
-      if (state.showLabels) {
-        const offset = fKey === 'thumb' ? [0.1, -0.55, -0.35] : fKey === 'pinky' ? [-0.35, 0.55, 0.1] : fKey === 'index' ? [0.55, 0.35, 0.35] : fKey === 'middle' ? [0.0, -0.55, 0.65] : [-0.4, -0.45, 0.65];
-        prims.push({ type: 'label', pos: vAdd(cp.pos, offset), anchor: cp.pos, text: cp.short, color: cp.color, bold: highlight });
+        addArrow3D(prims, cp.pos, vec, cp.color);
       }
     }
 
     if (state.pose === 'wrist') {
-      prims.push({ type: 'line3d', a: [-4.9, 1.55, -5.4], b: [-1.4, 1.85, -1.3], color: '#10b981', dashed: true, width: 2.5, label: '理想平顺平面(降肘)' });
-      prims.push({ type: 'line3d', a: hand.forearm[0], b: hand.wrist, color: '#ef4444', dashed: false, width: 3, label: '当前抬肘折腕!' });
-      addArrow3D(prims, [-4.3, 4.1, -4.4], [0, -1.7, 0], '#10b981', '↓ 降下右肘');
+      prims.push({ type: 'line3d', a: [-4.9, 1.55, -5.4], b: [-1.4, 1.85, -1.3], color: '#10b981', dashed: true, width: 2.4 });
+      prims.push({ type: 'line3d', a: hand.forearm[0], b: hand.wrist, color: '#ef4444', dashed: false, width: 2.8 });
+      addArrow3D(prims, [-4.3, 4.1, -4.4], [0, -1.65, 0], '#10b981');
     }
     if (state.pose === 'tip') {
-      addArrow3D(prims, [-4.45, 0.85, 0.05], [1.15, 0.15, 0], '#10b981', '→ 退回马尾库上方并立弯');
+      addArrow3D(prims, [-4.45, 0.85, 0.05], [1.15, 0.15, 0], '#10b981');
     }
 
     if (state.showRing) {
@@ -632,7 +567,7 @@
         const a = (i / 24) * Math.PI * 2;
         pts.push([rc[0], rc[1] + Math.sin(a) * ry, rc[2] + Math.cos(a) * rx]);
       }
-      prims.push({ type: 'curve3d', pts, color: state.pose === 'tip' ? '#ef4444' : '#38bdf8', dashed: true, width: 2.2 });
+      prims.push({ type: 'curve3d', pts, color: state.pose === 'tip' ? '#ef4444' : '#38bdf8', dashed: true, width: 2.0 });
     }
 
     const lightDir = vNorm([0.45, 0.80, 0.65]);
@@ -681,7 +616,6 @@
           ctx.save(); ctx.strokeStyle = p.color; ctx.lineWidth = p.width;
           if (p.dashed) ctx.setLineDash([6, 4]);
           ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
-          if (p.label) { ctx.setLineDash([]); ctx.font = 'bold 11px system-ui, sans-serif'; ctx.fillStyle = p.color; ctx.fillText(p.label, (pa.x+pb.x)/2 - 35, (pa.y+pb.y)/2 - 8); }
           ctx.restore();
         }});
       } else if (p.type === 'curve3d') {
@@ -693,47 +627,75 @@
           ctx.beginPath(); proj.forEach((q, idx) => idx === 0 ? ctx.moveTo(q.x, q.y) : ctx.lineTo(q.x, q.y)); ctx.stroke();
           ctx.restore();
         }});
-      } else if (p.type === 'tag') {
-        const pt = project(p.pos);
-        drawList.push({ z: pt.z + 5, draw: () => {
-          ctx.save(); ctx.font = 'bold 11px system-ui, sans-serif';
-          const tw = ctx.measureText(p.text).width;
-          ctx.fillStyle = isLight ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.88)';
-          ctx.strokeStyle = p.color; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.roundRect(pt.x - tw/2 - 5, pt.y - 10, tw + 10, 18, 5); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = p.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.text, pt.x, pt.y - 1);
-          ctx.restore();
-        }});
-      } else if (p.type === 'label') {
-        const pt = project(p.pos), an = project(p.anchor);
-        drawList.push({ z: pt.z + 6, draw: () => {
-          ctx.save();
-          ctx.strokeStyle = p.color; ctx.globalAlpha = 0.65; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(an.x, an.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
-          ctx.globalAlpha = 1; ctx.font = (p.bold ? 'bold 12px' : '11px') + ' system-ui, sans-serif';
-          const tw = ctx.measureText(p.text).width;
-          ctx.fillStyle = isLight ? 'rgba(255,255,255,0.94)' : 'rgba(15,23,42,0.88)';
-          ctx.strokeStyle = p.color; ctx.lineWidth = p.bold ? 1.8 : 1;
-          ctx.beginPath(); ctx.roundRect(pt.x - tw/2 - 6, pt.y - 10, tw + 12, 20, 6); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = fgCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.text, pt.x, pt.y);
-          ctx.restore();
-        }});
       }
     }
 
     drawList.sort((a, b) => a.z - b.z);
     for (const item of drawList) item.draw();
 
-    const pFrog = project([-5.2, -1.8, 0]), pTip = project([7.8, -1.8, 0]);
-    ctx.save(); ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = mutedCol; ctx.textAlign = 'center';
-    ctx.fillText('← 弓尾螺丝 / 马尾库', Math.max(70, Math.min(W-70, pFrog.x)), Math.min(H-42, Math.max(60, pFrog.y)));
-    ctx.fillText('弓尖方向 →', Math.max(55, Math.min(W-55, pTip.x)), Math.min(H-42, Math.max(60, pTip.y)));
+    // Non-occluding numbered pins pushed radially outward from hand center
+    hitPins = [];
+    const handCenter2D = project([-1.2, 0.6, -0.5]);
+    if (state.showPins || state.showAllLabels || state.selectedFinger) {
+      for (const [fKey, cp] of Object.entries(contactPts)) {
+        const an = project(cp.pos);
+        let dx = an.x - handCenter2D.x, dy = an.y - handCenter2D.y;
+        const dlen = Math.hypot(dx, dy) || 1;
+        dx /= dlen; dy /= dlen;
+        const dist = (state.showAllLabels || state.selectedFinger === fKey) ? 62 : 26;
+        const px = Math.max(24, Math.min(W - 24, an.x + dx * dist));
+        const py = Math.max(22, Math.min(H - 36, an.y + dy * dist));
+
+        const showFullText = state.showAllLabels || state.selectedFinger === fKey;
+        const isSel = state.selectedFinger === fKey;
+
+        ctx.save();
+        ctx.strokeStyle = cp.color;
+        ctx.globalAlpha = isSel ? 0.95 : 0.65;
+        ctx.lineWidth = isSel ? 1.8 : 1.1;
+        ctx.beginPath(); ctx.moveTo(an.x, an.y); ctx.lineTo(px, py); ctx.stroke();
+
+        if (showFullText) {
+          const pct = fData.values[fKey];
+          const text = `${cp.short} · ${pct}%`;
+          ctx.globalAlpha = 1;
+          ctx.font = (isSel ? 'bold 12px' : '11px') + ' system-ui, sans-serif';
+          const tw = ctx.measureText(text).width;
+          const bx = Math.max(8, Math.min(W - tw - 22, px - tw/2 - 7));
+          const by = Math.max(8, Math.min(H - 42, py - 11));
+          ctx.fillStyle = isLight ? 'rgba(255,255,255,0.95)' : 'rgba(15,23,42,0.92)';
+          ctx.strokeStyle = cp.color;
+          ctx.lineWidth = isSel ? 2 : 1.2;
+          ctx.beginPath(); ctx.roundRect(bx, by, tw + 14, 22, 11); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = fgCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(text, bx + (tw + 14)/2, by + 11);
+          hitPins.push({ fKey, x: bx + (tw+14)/2, y: by + 11, r: Math.max(16, (tw+14)/2) });
+        } else if (state.showPins) {
+          ctx.globalAlpha = 0.96;
+          ctx.beginPath(); ctx.arc(px, py, 9.5, 0, Math.PI * 2);
+          ctx.fillStyle = cp.color; ctx.fill();
+          ctx.strokeStyle = isLight ? '#ffffff' : '#0f172a';
+          ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(cp.num, px, py + 0.5);
+          hitPins.push({ fKey, x: px, y: py, r: 14 });
+        }
+        ctx.restore();
+      }
+    }
+
+    const pFrog = project([-5.2, -1.5, 0]), pTip = project([7.5, -1.5, 0]);
+    ctx.save(); ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = mutedCol; ctx.globalAlpha = 0.85; ctx.textAlign = 'center';
+    ctx.fillText('弓尾/马尾库', Math.max(46, Math.min(W - 95, pFrog.x)), Math.min(H - 14, Math.max(18, pFrog.y)));
+    ctx.fillText('弓尖方向', Math.max(42, Math.min(W - 95, pTip.x)), Math.min(H - 14, Math.max(18, pTip.y)));
     ctx.restore();
   }
 
   function tick() {
     state.t += 0.016;
-    if (state.autoRotate) state.targetYaw += 0.006;
+    if (state.autoRotate) state.targetYaw -= 0.006;
     state.yaw   += (state.targetYaw - state.yaw) * 0.14;
     state.pitch += (state.targetPitch - state.pitch) * 0.14;
     state.zoom  += (state.targetZoom - state.zoom) * 0.14;
@@ -741,20 +703,32 @@
     requestAnimationFrame(tick);
   }
 
-  let dragging = false, lastX = 0, lastY = 0;
+  let dragging = false, moved = 0, lastX = 0, lastY = 0;
   canvas.addEventListener('pointerdown', (e) => {
-    dragging = true; state.autoRotate = false;
+    dragging = true; moved = 0; state.autoRotate = false;
     lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    moved += Math.hypot(dx, dy);
     lastX = e.clientX; lastY = e.clientY;
-    state.targetYaw += dx * 0.0085;
+    state.targetYaw -= dx * 0.0085;
     state.targetPitch = Math.max(-1.35, Math.min(1.40, state.targetPitch + dy * 0.0085));
     document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
   });
-  canvas.addEventListener('pointerup', () => dragging = false);
+  canvas.addEventListener('pointerup', (e) => {
+    dragging = false;
+    if (moved < 6) {
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+      const hit = hitPins.find(p => Math.hypot(p.x - cx, p.y - cy) <= p.r + 4);
+      if (hit) {
+        state.selectedFinger = (state.selectedFinger === hit.fKey) ? null : hit.fKey;
+        renderFingerCards();
+      }
+    }
+  });
   canvas.addEventListener('pointercancel', () => dragging = false);
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -782,7 +756,7 @@
       <div data-finger="${f.id}" class="finger-card ${state.selectedFinger === f.id ? 'selected' : ''}">
         <div class="row-between">
           <span class="f-title"><span class="dot" style="background:${f.color}"></span>${f.name}</span>
-          <span style="font-size:11px;color:var(--muted)">点击切视角</span>
+          <span style="font-size:11px;color:var(--muted)">${state.selectedFinger === f.id ? '已高亮' : '点击定位'}</span>
         </div>
         <div class="f-contact"><b>落点：</b>${f.contact}</div>
         <div class="f-role">${f.role}</div>
@@ -827,7 +801,7 @@
   document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
   document.querySelectorAll('.zone-btn').forEach(b => b.addEventListener('click', () => setZone(b.dataset.zone)));
   document.getElementById('btn-pose-std').addEventListener('click', () => setPose('std'));
-  document.getElementById('btn-pose-tip').addEventListener('click', () => { setPose('tip'); setView('front'); });
+  document.getElementById('btn-pose-tip').addEventListener('click', () => { setPose('tip'); setView('pov'); });
   document.getElementById('btn-pose-wrist').addEventListener('click', () => { setPose('wrist'); setView('side'); });
   document.getElementById('btn-autorot').addEventListener('click', (e) => {
     state.autoRotate = !state.autoRotate;
@@ -837,7 +811,8 @@
   document.getElementById('btn-zoom-out').addEventListener('click', () => state.targetZoom = Math.max(0.65, state.targetZoom * 0.87));
   document.getElementById('btn-clear-sel').addEventListener('click', () => { state.selectedFinger = null; renderFingerCards(); });
   document.getElementById('chk-forces').addEventListener('change', e => state.showForces = e.target.checked);
-  document.getElementById('chk-labels').addEventListener('change', e => state.showLabels = e.target.checked);
+  document.getElementById('chk-pins').addEventListener('change', e => state.showPins = e.target.checked);
+  document.getElementById('chk-all-labels').addEventListener('change', e => state.showAllLabels = e.target.checked);
   document.getElementById('chk-ring').addEventListener('change', e => state.showRing = e.target.checked);
 
   updateForcePanel();
