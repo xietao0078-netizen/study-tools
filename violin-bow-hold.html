@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="握弓3D模型" />
-  <title>古典小提琴右手握弓 · 3D 力学模型与纠偏对照</title>
+  <title>古典小提琴右手握弓 · 写实 3D 力学模型与纠偏对照</title>
   <style>
     :root {
       --bg: #0f172a; --card: #1e293b; --card-2: #0f172a; --border: #334155;
@@ -60,17 +60,28 @@
     .bar-strip { padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--card-2); font-size: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
     .bar-top { border-bottom: none; border-top: 1px solid var(--border); }
 
-    .stage { position: relative; width: 100%; height: 450px; }
-    @media (max-width: 640px) { .stage { height: 370px; } }
-    canvas { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
-    canvas:active { cursor: grabbing; }
+    .stage {
+      position: relative; width: 100%; height: 470px;
+      background: radial-gradient(circle at 50% 44%, #202838 0%, #0d111a 100%);
+    }
+    @media (prefers-color-scheme: light) {
+      .stage { background: radial-gradient(circle at 50% 44%, #ffffff 0%, #e5ecf4 100%); }
+    }
+    @media (max-width: 640px) { .stage { height: 390px; } }
+    .stage canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    #gl-canvas { z-index: 1; }
+    #hud-canvas { z-index: 2; cursor: grab; }
+    #hud-canvas:active { cursor: grabbing; }
 
     .badge-title { font-weight: 600; }
     .badge-title.ok { color: var(--ok); }
     .badge-title.err { color: var(--err); }
     .badge-desc { color: var(--muted); }
 
-    .zoom-ctrl { position: absolute; bottom: 10px; right: 10px; display: flex; align-items: center; gap: 6px; }
+    .zoom-ctrl { position: absolute; bottom: 10px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 6px; }
     .zoom-ctrl button { background: var(--overlay); padding: 5px 10px; border-radius: 7px; }
     .zoom-ctrl .sq { width: 30px; height: 30px; padding: 0; font-family: ui-monospace, monospace; font-size: 14px; }
 
@@ -107,10 +118,10 @@
     <header>
       <div>
         <h1>
-          <span>🎻 右手握弓 3D 力学模型与纠偏对照</span>
-          <span class="pill">默认：演奏者第一视角</span>
+          <span>🎻 右手握弓 · 写实 3D 力学模型与纠偏对照</span>
+          <span class="pill">WebGL 平滑曲面建模 · 演奏者第一视角</span>
         </h1>
-        <p class="sub">单指 / 鼠标正向拖拽 360° 旋转 · 滚轮或 +/- 缩放 · 点击模型上 ①～⑤ 圆点或右侧手指卡片可单指高亮</p>
+        <p class="sub">单指 / 鼠标正向拖拽 360° 旋转 · 滚轮或 +/- 缩放 · 点击画布 ①～⑤ 圆点或右侧手指卡片可单指高亮</p>
       </div>
       <div class="btn-row">
         <button id="btn-pose-std" class="mode-btn active-ok">✓ 老师标准握弓</button>
@@ -135,15 +146,14 @@
           </div>
         </div>
 
-        <!-- Pose Status Strip OUTSIDE canvas -->
         <div class="bar-strip">
           <span id="pose-banner-title" class="badge-title ok">✓ 老师标准握弓 · 杠杆平衡态</span>
           <span id="pose-banner-desc" class="badge-desc">大拇指弯曲顶住马尾库喉口与皮套交界成通透圆环；小指距螺丝留余量呈微曲拱桥立于弓杆顶面。</span>
         </div>
 
-        <!-- Clean 3D Canvas -->
         <div class="stage">
-          <canvas id="scene"></canvas>
+          <canvas id="gl-canvas"></canvas>
+          <canvas id="hud-canvas"></canvas>
           <div class="zoom-ctrl">
             <button id="btn-autorot">⟳ 自动旋转</button>
             <button id="btn-zoom-in" class="sq">+</button>
@@ -151,7 +161,6 @@
           </div>
         </div>
 
-        <!-- Legend & Toggles OUTSIDE canvas -->
         <div class="bar bar-top" style="background:var(--card-2)">
           <div class="legend-strip">
             <span class="leg-item"><span class="dot" style="background:#f59e0b"></span>① 大拇指(支点)</span>
@@ -168,7 +177,6 @@
           </div>
         </div>
 
-        <!-- Bow Zone Selector -->
         <div class="bar bar-top">
           <div class="btn-row">
             <span class="muted-sm" style="font-weight:600">弓段动态受力：</span>
@@ -187,9 +195,7 @@
             <h2>⚖️ 跷跷板杠杆力学实时监控</h2>
             <span id="zone-badge" class="pill">当前：中弓平衡态</span>
           </div>
-          <p id="zone-explain" class="muted-sm">
-            中弓处弓身重量自然平衡，大臂重力经手腕-掌背均匀沉入琴弦形成「粘连感」。拇指承托、中/无名指稳定弓杆不滚转，食指与小指轻触微调。
-          </p>
+          <p id="zone-explain" class="muted-sm"></p>
           <div id="force-bars" class="bars"></div>
         </div>
 
@@ -203,7 +209,6 @@
       </aside>
     </div>
 
-    <!-- Bottom Personalized Guide -->
     <section class="card card-pad">
       <div class="row-between" style="flex-wrap:wrap">
         <h2>🎯 结合你 2026-12-01 琴房录像的 3 步可视化纠偏动作</h2>
@@ -246,17 +251,20 @@
 
 <script>
 (() => {
-  const canvas = document.getElementById('scene');
-  const ctx = canvas.getContext('2d');
+  const glCanvas = document.getElementById('gl-canvas');
+  const hudCanvas = document.getElementById('hud-canvas');
+  const hud = hudCanvas.getContext('2d');
+  const gl = glCanvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false }) ||
+             glCanvas.getContext('experimental-webgl', { antialias: true, alpha: true });
 
   const VIEWS = {
-    pov:   { yaw: 2.76,  pitch: 0.46, zoom: 1.04 },
-    front: { yaw: 0.05,  pitch: 0.12, zoom: 1.08 },
-    axial: { yaw: -1.52, pitch: 0.06, zoom: 1.22 },
-    under: { yaw: 1.18,  pitch: -0.42, zoom: 1.15 },
-    rear:  { yaw: -2.18, pitch: -0.32, zoom: 1.08 },
-    top:   { yaw: 3.08,  pitch: 1.25, zoom: 1.05 },
-    side:  { yaw: -1.25, pitch: 0.14, zoom: 0.96 }
+    pov:   { yaw: 2.52,  pitch: 0.56, zoom: 1.04 }, // Player 1st-person POV (sees back of hand, thumb ring, & pinky standing!)
+    front: { yaw: 0.04,  pitch: 0.10, zoom: 1.08 }, // Photo 4
+    axial: { yaw: -1.52, pitch: 0.06, zoom: 1.24 }, // Photo 3
+    under: { yaw: 1.15,  pitch: -0.44, zoom: 1.16 }, // Photo 1
+    rear:  { yaw: -2.18, pitch: -0.30, zoom: 1.08 }, // Photo 2
+    top:   { yaw: 3.06,  pitch: 1.25, zoom: 1.05 }, // Top-down
+    side:  { yaw: -1.24, pitch: 0.14, zoom: 0.96 }  // Side profile
   };
 
   let state = {
@@ -269,31 +277,21 @@
   let hitPins = [];
 
   const FINGERS_INFO = [
-    {
-      id: 'thumb', num: '1', name: '① 大拇指（核心支点）', short: '① 大拇指支点', color: '#f59e0b', bestView: 'under',
+    { id: 'thumb', num: '1', name: '① 大拇指（核心支点）', short: '① 大拇指支点', color: '#f59e0b', rgb: [0.96,0.62,0.04], bestView: 'under',
       contact: '指端右上角肉垫 → 马尾库喉口凹槽与皮套交界底面',
-      role: '整根弓唯一的下方承托支点（跷跷板支点）。第一关节必须向外弯曲成弧形，与中指第二关节正对形成弹性圆环，严禁顶直塌陷。'
-    },
-    {
-      id: 'index', num: '2', name: '② 食指（传导大臂重量）', short: '② 食指传力点', color: '#ef4444', bestView: 'pov',
+      role: '整根弓唯一的下方承托支点（跷跷板支点）。第一关节必须向外弯曲成弧形，与中指第二关节正对形成弹性圆环，严禁顶直塌陷。' },
+    { id: 'index', num: '2', name: '② 食指（传导大臂重量）', short: '② 食指传力点', color: '#ef4444', rgb: [0.94,0.27,0.27], bestView: 'pov',
       contact: '第一、二关节折痕偏内侧 → 皮套与金色缠丝交界处',
-      role: '上半弓与发音「粘连感」的主力传导通道。靠手臂自然内旋把大臂重力传到弓杆上，绝不靠手指肌肉死抠弓杆。'
-    },
-    {
-      id: 'middle', num: '3', name: '③ 中指（圆环对位 + 稳弓）', short: '③ 中指圆环位', color: '#10b981', bestView: 'front',
+      role: '上半弓与发音「粘连感」的主力传导通道。靠手臂自然内旋把大臂重力传到弓杆上，绝不靠手指肌肉死抠弓杆。' },
+    { id: 'middle', num: '3', name: '③ 中指（圆环对位 + 稳弓）', short: '③ 中指圆环位', color: '#10b981', rgb: [0.06,0.73,0.51], bestView: 'front',
       contact: '第二关节搭弓杆，指尖垂盖马尾库金属箍/前沿侧面',
-      role: '与大拇指形成「弹性圆环」的核心搭档，负责稳住弓杆不左右乱晃，同时保持松弛缓冲。'
-    },
-    {
-      id: 'ring', num: '4', name: '④ 无名指（防滚转抱持）', short: '④ 无名指抱库', color: '#14b8a6', bestView: 'front',
+      role: '与大拇指形成「弹性圆环」的核心搭档，负责稳住弓杆不左右乱晃，同时保持松弛缓冲。' },
+    { id: 'ring', num: '4', name: '④ 无名指（防滚转抱持）', short: '④ 无名指抱库', color: '#14b8a6', rgb: [0.08,0.72,0.65], bestView: 'front',
       contact: '自然垂挂覆盖马尾库侧面（贝壳眼附近）',
-      role: '协助中指包裹马尾库，控制弓杆微外倾角度、防止运弓时弓杆打滑滚转。'
-    },
-    {
-      id: 'pinky', num: '5', name: '⑤ 小指（弓根配重杠杆）', short: '⑤ 小指拱桥站杆', color: '#3b82f6', bestView: 'pov',
+      role: '协助中指包裹马尾库，控制弓杆微外倾角度、防止运弓时弓杆打滑滚转。' },
+    { id: 'pinky', num: '5', name: '⑤ 小指（弓根配重杠杆）', short: '⑤ 小指拱桥站杆', color: '#3b82f6', rgb: [0.23,0.51,0.96], bestView: 'pov',
       contact: '指尖站立在马尾库正上方弓杆顶面（距螺丝约 1～1.5cm）',
-      role: '下半弓/弓根时轻压弓杆抵消弓头下坠，防止弓根砸死琴弦；到上半弓时彻底放松卸载，全程保持微曲小拱桥。'
-    }
+      role: '下半弓/弓根时轻压弓杆抵消弓头下坠，防止弓根砸死琴弦；到上半弓时彻底放松卸载，全程保持微曲小拱桥。' }
   ];
 
   const FORCE_DATA = {
@@ -301,37 +299,32 @@
       badge: '当前：下半弓（弓根）',
       explain: '弓根贴近手部、弓头力臂最长，弓身自带重量偏大。此时【⑤小指】轻压弓杆顶面充当配重平衡，防止砸弦出噪音；【②食指】几乎不加压，【①大拇指】稳托支点。',
       values: { thumb: 70, index: 12, middle: 45, ring: 40, pinky: 78 },
-      vectors: { thumb: [0, 1.35, 0.15], index: [0, -0.22, 0], middle: [0, -0.35, -0.3], ring: [0, -0.30, -0.25], pinky: [0, -1.45, 0] }
+      vectors: { thumb: [0, 1.32, 0.14], index: [0, -0.22, 0], middle: [0, -0.35, -0.28], ring: [0, -0.30, -0.24], pinky: [0, -1.42, 0] }
     },
     mid: {
       badge: '当前：中弓（自然沉重）',
       explain: '中弓处于天然平衡区。大臂重力通过平顺手腕自然沉入弓杆，产生饱满「粘连感」；大拇指居中承托，食指温和传导重量，小指轻立随时准备微调。',
       values: { thumb: 65, index: 45, middle: 50, ring: 45, pinky: 35 },
-      vectors: { thumb: [0, 1.15, 0.12], index: [0, -0.85, -0.1], middle: [0, -0.50, -0.25], ring: [0, -0.45, -0.20], pinky: [0, -0.60, 0] }
+      vectors: { thumb: [0, 1.12, 0.12], index: [0, -0.82, -0.10], middle: [0, -0.48, -0.24], ring: [0, -0.42, -0.20], pinky: [0, -0.58, 0] }
     },
     tip: {
       badge: '当前：上半弓（弓尖防抖）',
       explain: '拉到上半弓时弓杆变轻、最容易发虚抖弓！此时【⑤小指】几乎完全卸力放松，依靠前臂自然微内旋，将大臂重力经由【②食指】持续传导到弓杆上，维持扎实的弓弦粘连感。',
       values: { thumb: 68, index: 88, middle: 48, ring: 35, pinky: 8 },
-      vectors: { thumb: [0, 1.25, 0.18], index: [0, -1.65, -0.15], middle: [0, -0.55, -0.20], ring: [0, -0.35, -0.15], pinky: [0, -0.15, 0] }
+      vectors: { thumb: [0, 1.22, 0.18], index: [0, -1.62, -0.14], middle: [0, -0.52, -0.20], ring: [0, -0.34, -0.15], pinky: [0, -0.14, 0] }
     }
   };
 
   const POSE_BANNERS = {
-    std: {
-      title: '✓ 老师标准握弓 · 杠杆平衡态', cls: 'ok',
-      desc: '大拇指弯曲顶住马尾库喉口与皮套交界成通透圆环；小指距螺丝留余量呈微曲拱桥立于弓杆顶面；手腕小臂平顺成一平面。'
-    },
-    tip: {
-      title: '⚠ 对比痛点：弓尖滑浅 + 小指绷直（12-01 录像 26:32）', cls: 'err',
-      desc: '整手向弓尾滑浅，小指退至螺丝边缘并僵直塌陷，大拇指发直导致圆环变扁——失去弹性缓冲，极易引发紧绷与抖弓。'
-    },
-    wrist: {
-      title: '⚠ 对比痛点：G 弦右肘过高引发折腕（12-01 录像 26:30 / 46:10）', cls: 'err',
-      desc: '右肘与前臂抬过高迫使手腕向下折弯，截断大臂重力向食指的自然传导；请降肘与手腕拉成平顺斜平面。'
-    }
+    std: { title: '✓ 老师标准握弓 · 杠杆平衡态', cls: 'ok',
+      desc: '大拇指弯曲顶住马尾库喉口与皮套交界成通透圆环；小指距螺丝留余量呈微曲拱桥立于弓杆顶面；手腕小臂平顺成一平面。' },
+    tip: { title: '⚠ 对比痛点：弓尖滑浅 + 小指绷直（12-01 录像 26:32）', cls: 'err',
+      desc: '整手向弓尾滑浅，小指退至螺丝边缘并僵直塌陷，大拇指发直导致圆环变扁——失去弹性缓冲，极易引发紧绷与抖弓。' },
+    wrist: { title: '⚠ 对比痛点：G 弦右肘过高引发折腕（12-01 录像 26:30 / 46:10）', cls: 'err',
+      desc: '右肘与前臂抬过高迫使手腕向下折弯，截断大臂重力向食指的自然传导；请降肘与手腕拉成平顺斜平面。' }
   };
 
+  // --- Vector & Matrix Utilities ---
   const vAdd = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
   const vSub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
   const vMul = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
@@ -341,356 +334,776 @@
   const vNorm = (a) => vMul(a, 1 / vLen(a));
   const vLerp = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
 
-  function rotatePoint(p, yaw, pitch) {
-    const cy = Math.cos(yaw), sy = Math.sin(yaw);
-    const x1 = p[0] * cy - p[2] * sy;
-    const z1 = p[0] * sy + p[2] * cy;
-    const y1 = p[1];
-    const cp = Math.cos(pitch), sp = Math.sin(pitch);
-    return [x1, y1 * cp - z1 * sp, y1 * sp + z1 * cp];
+  function catmullRom(pts, t) {
+    const n = pts.length - 1;
+    const u = Math.max(0, Math.min(1, t)) * n;
+    const i = Math.min(n - 1, Math.floor(u));
+    const f = u - i;
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[Math.min(n, i + 1)];
+    const p3 = pts[Math.min(n, i + 2)];
+    const f2 = f * f, f3 = f2 * f;
+    return [0, 1, 2].map(k => 0.5 * (
+      (2 * p1[k]) +
+      (-p0[k] + p2[k]) * f +
+      (2*p0[k] - 5*p1[k] + 4*p2[k] - p3[k]) * f2 +
+      (-p0[k] + 3*p1[k] - 3*p2[k] + p3[k]) * f3
+    ));
   }
 
+  function mat4Perspective(fovRad, aspect, near, far) {
+    const f = 1.0 / Math.tan(fovRad / 2);
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, 2 * far * near * nf, 0
+    ]);
+  }
+  function mat4LookAt(eye, target, up) {
+    const z = vNorm(vSub(eye, target));
+    const x = vNorm(vCross(up, z));
+    const y = vCross(z, x);
+    return new Float32Array([
+      x[0], y[0], z[0], 0,
+      x[1], y[1], z[1], 0,
+      x[2], y[2], z[2], 0,
+      -vDot(x, eye), -vDot(y, eye), -vDot(z, eye), 1
+    ]);
+  }
+  function mat4Mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        o[c*4 + r] = a[0*4+r]*b[c*4+0] + a[1*4+r]*b[c*4+1] + a[2*4+r]*b[c*4+2] + a[3*4+r]*b[c*4+3];
+      }
+    }
+    return o;
+  }
+
+  // --- WebGL Shaders with Subsurface Scattering Skin + Glossy Wood/Metal ---
+  const VS_SRC = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute vec3 aCol;
+    attribute float aMat;
+    uniform mat4 uMVP;
+    varying vec3 vPos;
+    varying vec3 vNorm;
+    varying vec3 vCol;
+    varying float vMat;
+    void main() {
+      vPos = aPos;
+      vNorm = normalize(aNorm);
+      vCol = aCol;
+      vMat = aMat;
+      gl_Position = uMVP * vec4(aPos, 1.0);
+    }
+  `;
+  const FS_SRC = `
+    precision mediump float;
+    uniform vec3 uCamPos;
+    varying vec3 vPos;
+    varying vec3 vNorm;
+    varying vec3 vCol;
+    varying float vMat;
+    void main() {
+      vec3 N = normalize(vNorm);
+      if (!gl_FrontFacing) N = -N;
+      vec3 V = normalize(uCamPos - vPos);
+
+      // 3-point soft studio lighting
+      vec3 L1 = normalize(vec3(0.45, 0.82, 0.55));
+      vec3 L2 = normalize(vec3(-0.75, 0.35, -0.55));
+      vec3 L3 = normalize(vec3(0.15, -0.65, 0.60));
+
+      float ndl1 = dot(N, L1);
+      float ndl2 = dot(N, L2);
+      float ndl3 = dot(N, L3);
+      float fresnel = pow(1.0 - max(0.0, dot(N, V)), 2.8);
+
+      vec3 col = vCol;
+      // mat 0: human skin (warm subsurface scattering wrap lighting + soft peach bounce)
+      if (vMat < 0.5) {
+        float wrap1 = max(0.0, (ndl1 + 0.45) / 1.45);
+        float wrap2 = max(0.0, (ndl2 + 0.40) / 1.40) * 0.42;
+        float wrap3 = max(0.0, (ndl3 + 0.30) / 1.30) * 0.20;
+        // Subtle reddish-warm subsurface scatter right across the shadow terminator
+        float sss = smoothstep(-0.35, 0.25, ndl1) * (1.0 - smoothstep(0.15, 0.75, ndl1)) * 0.16;
+        vec3 sssTint = vec3(0.95, 0.38, 0.25) * sss;
+        vec3 H1 = normalize(L1 + V);
+        float spec = pow(max(0.0, dot(N, H1)), 22.0) * 0.11;
+        vec3 rim = vec3(1.0, 0.88, 0.80) * fresnel * 0.18;
+        col = col * (0.30 + 0.72 * wrap1 + wrap2 + wrap3) + sssTint + vec3(spec) + rim;
+      }
+      // mat 1: fingernail (smooth translucent pink-ivory gloss)
+      else if (vMat < 1.5) {
+        float d1 = max(0.0, (ndl1 + 0.35) / 1.35);
+        float d2 = max(0.0, (ndl2 + 0.25) / 1.25) * 0.42;
+        vec3 H1 = normalize(L1 + V);
+        float spec = pow(max(0.0, dot(N, H1)), 48.0) * 0.34;
+        col = col * (0.50 + 0.56 * d1 + d2) + vec3(1.0, 0.96, 0.94) * spec + vec3(0.10) * fresnel;
+      }
+      // mat 2: polished wood / ebony / leather
+      else if (vMat < 2.5) {
+        float d1 = max(0.0, ndl1);
+        float d2 = max(0.0, ndl2) * 0.35;
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+        float spec = pow(max(0.0, dot(N, H1)), 42.0) * 0.38 + pow(max(0.0, dot(N, H2)), 28.0) * 0.15;
+        col = col * (0.28 + 0.76 * d1 + d2) + vec3(1.0, 0.95, 0.90) * spec + vec3(0.14) * fresnel;
+      }
+      // mat 3: brushed gold / silver metal + subtle helical wire texture
+      else if (vMat < 3.5) {
+        float wire = 0.92 + 0.08 * sin(vPos.x * 46.0);
+        float d1 = max(0.0, ndl1);
+        float d2 = max(0.0, ndl2) * 0.45;
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+        float spec = pow(max(0.0, dot(N, H1)), 64.0) * 0.75 + pow(max(0.0, dot(N, H2)), 32.0) * 0.32;
+        col = col * wire * (0.34 + 0.70 * d1 + d2) + mix(col, vec3(1.0), 0.65) * spec + vec3(0.22) * fresnel;
+      }
+      // mat 4: soft matte fabric / horsehair
+      else if (vMat < 4.5) {
+        float d1 = max(0.0, (ndl1 + 0.30) / 1.30);
+        float d2 = max(0.0, ndl2) * 0.35;
+        col = col * (0.32 + 0.70 * d1 + d2) + vec3(0.08) * fresnel;
+      }
+      // mat 5: bright glowing vector arrows & indicators
+      else {
+        float d1 = max(0.0, (ndl1 + 0.35) / 1.35);
+        vec3 H1 = normalize(L1 + V);
+        float spec = pow(max(0.0, dot(N, H1)), 32.0) * 0.35;
+        col = col * (0.62 + 0.48 * d1) + vec3(spec) + col * fresnel * 0.28;
+      }
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  `;
+
+  function compileShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+
+  let prog, aPos, aNorm, aCol, aMat, uMVP, uCamPos;
+  let posBuf, normBuf, colBuf, matBuf, idxBuf, idxCount = 0;
+
+  if (gl) {
+    prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    aPos = gl.getAttribLocation(prog, 'aPos');
+    aNorm = gl.getAttribLocation(prog, 'aNorm');
+    aCol = gl.getAttribLocation(prog, 'aCol');
+    aMat = gl.getAttribLocation(prog, 'aMat');
+    uMVP = gl.getUniformLocation(prog, 'uMVP');
+    uCamPos = gl.getUniformLocation(prog, 'uCamPos');
+    posBuf = gl.createBuffer();
+    normBuf = gl.createBuffer();
+    colBuf = gl.createBuffer();
+    matBuf = gl.createBuffer();
+    idxBuf = gl.createBuffer();
+  }
+
+  // --- High-Resolution Smooth Mesh Builder ---
+  class MeshBuilder {
+    constructor() {
+      this.pos = []; this.norm = []; this.col = []; this.mat = []; this.idx = [];
+    }
+    // Add a smooth lofted grid of rings (rings[r][s] = [x,y,z]) with auto area-weighted smooth normals!
+    addGrid(rings, closedU, color, mat, capStart = false, capEnd = false) {
+      const R = rings.length, S = rings[0].length;
+      const base = this.pos.length / 3;
+      const vertNorms = Array.from({ length: R * S }, () => [0, 0, 0]);
+      const tris = [];
+
+      for (let r = 0; r < R; r++) {
+        for (let s = 0; s < S; s++) {
+          const p = rings[r][s];
+          this.pos.push(p[0], p[1], p[2]);
+          this.col.push(color[0], color[1], color[2]);
+          this.mat.push(mat);
+        }
+      }
+      const addTri = (i0, i1, i2) => {
+        tris.push(i0, i1, i2);
+        const p0 = [this.pos[(base+i0)*3], this.pos[(base+i0)*3+1], this.pos[(base+i0)*3+2]];
+        const p1 = [this.pos[(base+i1)*3], this.pos[(base+i1)*3+1], this.pos[(base+i1)*3+2]];
+        const p2 = [this.pos[(base+i2)*3], this.pos[(base+i2)*3+1], this.pos[(base+i2)*3+2]];
+        const fn = vCross(vSub(p1, p0), vSub(p2, p0));
+        for (const k of [i0, i1, i2]) {
+          vertNorms[k][0] += fn[0]; vertNorms[k][1] += fn[1]; vertNorms[k][2] += fn[2];
+        }
+      };
+
+      const sMax = closedU ? S : S - 1;
+      for (let r = 0; r < R - 1; r++) {
+        for (let s = 0; s < sMax; s++) {
+          const sn = (s + 1) % S;
+          const i00 = r * S + s, i01 = r * S + sn;
+          const i10 = (r + 1) * S + s, i11 = (r + 1) * S + sn;
+          addTri(i00, i01, i11);
+          addTri(i00, i11, i10);
+        }
+      }
+
+      // Normalize vertex normals
+      for (let k = 0; k < R * S; k++) {
+        const n = vNorm(vertNorms[k]);
+        this.norm.push(n[0], n[1], n[2]);
+      }
+      for (let k = 0; k < tris.length; k++) this.idx.push(base + tris[k]);
+
+      // Optional flat/dome end caps
+      if (capStart) {
+        const c = rings[0].reduce((a, p) => vAdd(a, p), [0,0,0]).map(v => v / S);
+        const ci = this.pos.length / 3;
+        const n0 = vNorm(vCross(vSub(rings[0][1], c), vSub(rings[0][0], c)));
+        this.pos.push(c[0], c[1], c[2]); this.norm.push(n0[0], n0[1], n0[2]);
+        this.col.push(color[0], color[1], color[2]); this.mat.push(mat);
+        for (let s = 0; s < S; s++) this.idx.push(ci, base + ((s + 1) % S), base + s);
+      }
+      if (capEnd) {
+        const last = R - 1, lb = base + last * S;
+        const c = rings[last].reduce((a, p) => vAdd(a, p), [0,0,0]).map(v => v / S);
+        const ci = this.pos.length / 3;
+        const n1 = vNorm(vCross(vSub(rings[last][0], c), vSub(rings[last][1], c)));
+        this.pos.push(c[0], c[1], c[2]); this.norm.push(n1[0], n1[1], n1[2]);
+        this.col.push(color[0], color[1], color[2]); this.mat.push(mat);
+        for (let s = 0; s < S; s++) this.idx.push(ci, lb + s, lb + ((s + 1) % S));
+      }
+    }
+
+    // Smooth UV Sphere
+    addSphere(center, rx, ry, rz, color, mat, stacks = 14, slices = 20) {
+      const rings = [];
+      for (let i = 0; i <= stacks; i++) {
+        const phi = (i / stacks) * Math.PI;
+        const sp = Math.sin(phi), cp = Math.cos(phi);
+        const ring = [];
+        for (let j = 0; j < slices; j++) {
+          const th = (j / slices) * Math.PI * 2;
+          ring.push([
+            center[0] + rx * sp * Math.cos(th),
+            center[1] + ry * cp,
+            center[2] + rz * sp * Math.sin(th)
+          ]);
+        }
+        rings.push(ring);
+      }
+      this.addGrid(rings, true, color, mat, false, false);
+    }
+
+    // Smooth Tapered Cylinder (high segment count)
+    addTube(a, b, rA, rB, color, mat, segs = 22, capA = false, capB = false) {
+      const axis = vSub(b, a);
+      if (vLen(axis) < 1e-4) return;
+      const T = vNorm(axis);
+      const up = Math.abs(T[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      const N = vNorm(vCross(up, T));
+      const B = vCross(T, N);
+      const rings = [[], []];
+      for (let j = 0; j < segs; j++) {
+        const ang = (j / segs) * Math.PI * 2;
+        const dir = vAdd(vMul(N, Math.cos(ang)), vMul(B, Math.sin(ang)));
+        rings[0].push(vAdd(a, vMul(dir, rA)));
+        rings[1].push(vAdd(b, vMul(dir, rB)));
+      }
+      this.addGrid(rings, true, color, mat, capA, capB);
+    }
+
+    // Organic Catmull-Rom Spline Finger with Parallel-Transport (Bishop) Frame + Anatomical Profile + Fingernail!
+    addOrganicFinger(ctrlPts, baseR, tipR, initDorsal, color, mat, addNail = true) {
+      const steps = 28, segs = 20;
+      const samples = [];
+      for (let i = 0; i <= steps; i++) samples.push(catmullRom(ctrlPts, i / steps));
+
+      // Compute Bishop parallel-transport frame (zero twisting!)
+      const Ts = [], Ns = [], Bs = [];
+      for (let i = 0; i <= steps; i++) {
+        const prev = samples[Math.max(0, i - 1)];
+        const next = samples[Math.min(steps, i + 1)];
+        const T = vNorm(vSub(next, prev));
+        Ts.push(T);
+        if (i === 0) {
+          let N = vSub(initDorsal, vMul(T, vDot(initDorsal, T)));
+          N = vLen(N) > 1e-3 ? vNorm(N) : vNorm(vCross(T, [1, 0, 0]));
+          Ns.push(N);
+          Bs.push(vCross(T, N));
+        } else {
+          let N = vSub(Ns[i - 1], vMul(T, vDot(Ns[i - 1], T)));
+          N = vNorm(N);
+          Ns.push(N);
+          Bs.push(vCross(T, N));
+        }
+      }
+
+      const rings = [];
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        // Anatomical radius profile: smooth taper + subtle joint fullness + soft rounded fingertip dome!
+        let r = baseR * (1 - u) + tipR * u;
+        // Subtle anatomical fullness at PIP (~0.36) and DIP (~0.68) joints
+        r *= 1.0 + 0.055 * Math.exp(-Math.pow((u - 0.36) / 0.09, 2))
+                 + 0.045 * Math.exp(-Math.pow((u - 0.68) / 0.08, 2));
+        // Rounded hemispherical fingertip dome over final 12%
+        let tipDome = 1.0;
+        if (u > 0.87) {
+          const f = (u - 0.87) / 0.13;
+          tipDome = Math.sqrt(Math.max(0.015, 1.0 - f * f));
+        }
+        // Slight root flare into palm webbing
+        if (u < 0.08) r *= 1.0 + 0.14 * (1 - u / 0.08);
+
+        const rDorsal = r * 0.94 * tipDome; // front-back slightly slimmer
+        const rSide   = r * 1.06 * tipDome; // side-to-side slightly wider like real human fingers!
+        const c = samples[i];
+        const N = Ns[i], B = Bs[i];
+        const ring = [];
+        for (let j = 0; j < segs; j++) {
+          const ang = (j / segs) * Math.PI * 2;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          // Slight soft palmar pad fullness on underside (ca < 0) near tip
+          const padBoost = (ca < 0 && u > 0.70 && u < 0.93) ? 1.08 : 1.0;
+          const off = vAdd(vMul(N, ca * rDorsal * padBoost), vMul(B, sa * rSide));
+          ring.push(vAdd(c, off));
+        }
+        rings.push(ring);
+      }
+      this.addGrid(rings, true, color, mat, true, true);
+
+      // Sculpted Curved Fingernail on Dorsal Tip!
+      if (addNail) {
+        const nailCol = [0.98, 0.88, 0.84];
+        const nailRings = [];
+        const iStart = Math.floor(steps * 0.77), iEnd = Math.floor(steps * 0.96);
+        const nSegs = 9;
+        for (let i = iStart; i <= iEnd; i++) {
+          const u = i / steps;
+          const nf = (i - iStart) / Math.max(1, iEnd - iStart);
+          const archWidth = Math.sin(nf * Math.PI * 0.85 + 0.18);
+          const halfAng = 0.68 * archWidth;
+          let r = baseR * (1 - u) + tipR * u;
+          let tipDome = u > 0.87 ? Math.sqrt(Math.max(0.06, 1 - Math.pow((u - 0.87) / 0.13, 2))) : 1.0;
+          const rD = r * 0.97 * tipDome + 0.022;
+          const rS = r * 1.05 * tipDome + 0.012;
+          const ring = [];
+          for (let j = 0; j <= nSegs; j++) {
+            const ang = -halfAng + (2 * halfAng * j / nSegs);
+            const off = vAdd(vMul(Ns[i], Math.cos(ang) * rD), vMul(Bs[i], Math.sin(ang) * rS));
+            ring.push(vAdd(samples[i], off));
+          }
+          nailRings.push(ring);
+        }
+        this.addGrid(nailRings, false, nailCol, 1.0, false, false);
+      }
+    }
+
+    // Smooth 3D Arrow for Force Vectors
+    addArrow(start, vec, color) {
+      const len = vLen(vec);
+      if (len < 0.14) return;
+      const dir = vNorm(vec);
+      const shaftEnd = vAdd(start, vMul(dir, Math.max(0.05, len - 0.34)));
+      const tipEnd = vAdd(start, vec);
+      this.addTube(start, shaftEnd, 0.068, 0.068, color, 5.0, 14, true, false);
+      this.addTube(shaftEnd, tipEnd, 0.18, 0.008, color, 5.0, 16, true, false);
+    }
+
+    // Smooth Sculpted Ebony Frog with True Curved Throat Cutout!
+    addEbonyFrog(color) {
+      // 2D contour in XY plane (from heel x=-3.68 to throat x=-0.78, top y=-0.20, bottom y=-1.52)
+      const contour = [
+        [-3.68, -0.22], [-1.25, -0.22],
+        [-1.30, -0.45], [-1.32, -0.72], [-1.22, -0.95], [-1.02, -1.12], [-0.78, -1.18],
+        [-0.78, -1.52], [-3.68, -1.52]
+      ];
+      const zs = [-0.21, -0.17, 0.17, 0.21];
+      const scales = [0.92, 1.0, 1.0, 0.92];
+      const cx = -2.2, cy = -0.88;
+      const rings = zs.map((z, idx) => contour.map(([x, y]) => [
+        cx + (x - cx) * scales[idx],
+        cy + (y - cy) * scales[idx],
+        z
+      ]));
+      this.addGrid(rings, true, color, 2.0, true, true);
+    }
+
+    // Smooth Continuous Sculpted Forearm + Wrist + Cupped Palm + Knuckle Dome!
+    addOrganicPalmAndForearm(hand, skinCol) {
+      const { forearm, wrist, mcps, fingers } = hand;
+      // 1. Smooth Forearm -> Wrist -> Sleeve/Cuff (aligned behind middle/ring metacarpals like a real hand!)
+      const armDir = vNorm(vSub(forearm[0], wrist));
+      const pCuff0 = vAdd(wrist, vMul(armDir, 0.72));
+      const pCuff1 = vAdd(wrist, vMul(armDir, 2.25));
+      const pSleeve = vAdd(wrist, vMul(armDir, 4.6));
+
+      const addLoftElliptical = (pts, rXs, rYs, col, mat, cap0, cap1) => {
+        const rings = [], segs = 28;
+        for (let i = 0; i < pts.length; i++) {
+          const prev = pts[Math.max(0, i-1)], next = pts[Math.min(pts.length-1, i+1)];
+          const T = vNorm(vSub(next, prev));
+          const up = [0, 1, 0];
+          const N = vNorm(vSub(up, vMul(T, vDot(up, T))));
+          const B = vCross(T, N);
+          const ring = [];
+          for (let j = 0; j < segs; j++) {
+            const a = (j / segs) * Math.PI * 2;
+            ring.push(vAdd(pts[i], vAdd(vMul(N, Math.cos(a) * rYs[i]), vMul(B, Math.sin(a) * rXs[i]))));
+          }
+          rings.push(ring);
+        }
+        this.addGrid(rings, true, col, mat, cap0, cap1);
+      };
+      addLoftElliptical([pSleeve, vLerp(pSleeve, pCuff1, 0.5), pCuff1], [1.28, 1.15, 1.04], [1.08, 0.96, 0.86], [0.24, 0.30, 0.21], 4.0, true, false);
+      addLoftElliptical([pCuff1, vLerp(pCuff1, pCuff0, 0.5), pCuff0],   [1.02, 0.98, 0.94], [0.84, 0.80, 0.76], [0.95, 0.96, 0.98], 4.0, true, true);
+
+      // 2. Continuous Sculpted Wrist -> Cupped Palm -> Knuckle Ridge (26x32 organic surface!)
+      const mList = [mcps.pinky, mcps.ring, mcps.middle, mcps.index];
+      const knuckleMid = vLerp(mcps.pinky, mcps.index, 0.50);
+      const knuckleSpan = vLen(vSub(mcps.index, mcps.pinky)) * 0.5; // exact half-span from pinky to index!
+      const knuckleAxis = vNorm(vSub(mcps.index, mcps.pinky));       // pinky -> index (+X)
+      const wristToKnuckle = vNorm(vSub(knuckleMid, wrist));         // wrist -> knuckles (+Z)
+      const palmUp = vNorm(vCross(wristToKnuckle, knuckleAxis));     // +Y dorsal (back of hand)
+      const palmSide = vNorm(vSub(knuckleAxis, vMul(palmUp, vDot(knuckleAxis, palmUp))));
+
+      const spineCtrl = [
+        vAdd(wrist, vMul(armDir, 1.15)),                             // deep inside cuff -> zero seam
+        wrist,
+        vAdd(vLerp(wrist, knuckleMid, 0.50), vMul(palmUp, 0.04)),
+        vAdd(knuckleMid, vMul(palmUp, -0.05)),
+        vAdd(knuckleMid, vAdd(vMul(wristToKnuckle, 0.34), vMul(palmUp, -0.16)))
+      ];
+
+      const U_STEPS = 26, S_SEGS = 32;
+      const palmRings = [];
+      for (let i = 0; i <= U_STEPS; i++) {
+        const u = i / U_STEPS;
+        const center = catmullRom(spineCtrl, u);
+        // Smooth anatomical width matching exact knuckleSpan at u=0.84
+        const halfW = u < 0.28
+          ? 0.84 + 0.12 * (u / 0.28)
+          : (u < 0.84
+            ? 0.96 + (knuckleSpan + 0.14 - 0.96) * Math.sin(((u - 0.28) / 0.56) * Math.PI * 0.5)
+            : (knuckleSpan + 0.14) * Math.sqrt(Math.max(0.02, 1 - Math.pow((u - 0.84) / 0.16, 2))));
+        const halfT = u < 0.28
+          ? 0.64 - 0.09 * (u / 0.28)
+          : (u < 0.84
+            ? 0.55 - 0.12 * ((u - 0.28) / 0.56)
+            : 0.43 * Math.sqrt(Math.max(0.02, 1 - Math.pow((u - 0.84) / 0.16, 2))));
+
+        const ring = [];
+        for (let j = 0; j < S_SEGS; j++) {
+          const ang = (j / S_SEGS) * Math.PI * 2;
+          const ca = Math.cos(ang); // +1 = dorsal (back of hand), -1 = palmar (underside)
+          const sa = Math.sin(ang); // -1 = pinky side, +1 = index/thumb side
+
+          const cupFactor = Math.max(0, Math.sin(Math.min(1, Math.max(0, (u - 0.24) / 0.72)) * Math.PI));
+          const archOffset = -0.24 * cupFactor * (sa * sa - 0.42);
+
+          let pad = 0;
+          if (ca < 0 && u > 0.20 && u < 0.82) {
+            const thenar = Math.exp(-Math.pow((u - 0.46) / 0.18, 2) - Math.pow((sa - 0.62) / 0.36, 2)) * 0.42;
+            const hypo   = Math.exp(-Math.pow((u - 0.48) / 0.20, 2) - Math.pow((sa + 0.72) / 0.32, 2)) * 0.18;
+            const hollow = Math.exp(-Math.pow((u - 0.56) / 0.22, 2) - Math.pow(sa / 0.35, 2)) * (-0.10);
+            pad = (thenar + hypo + hollow) * (-ca);
+          }
+
+          let knuckleBump = 0;
+          if (ca > 0.2 && u > 0.70 && u < 0.94) {
+            knuckleBump = 0.05 * Math.exp(-Math.pow((u - 0.82) / 0.08, 2)) * Math.pow(Math.cos(sa * 4.5), 2) * ca;
+          }
+
+          const sideCoord = sa * halfW;
+          const upCoord = ca * halfT + archOffset - pad + knuckleBump;
+          ring.push(vAdd(center, vAdd(vMul(palmSide, sideCoord), vMul(palmUp, upCoord))));
+        }
+        palmRings.push(ring);
+      }
+      this.addGrid(palmRings, true, skinCol, 0.0, true, true);
+
+      // 3. Soft Thumb-Index Webbing (虎口软组织) smoothly tucked between thumb base and index MCP
+      const webCenter = vLerp(vLerp(fingers.thumb[0], fingers.thumb[1], 0.65), mcps.index, 0.45);
+      this.addSphere(webCenter, 0.42, 0.26, 0.38, skinCol, 0.0, 14, 18);
+    }
+  }
+
+  // --- Pose Geometry Definition (Anatomically Aligned with Teacher's 4 Photos) ---
   function getHandPose(poseKey) {
     let sx = (poseKey === 'tip') ? -0.78 : 0;
     let forearm = (poseKey === 'wrist')
-      ? [[-4.6, 4.35, -4.7], [-2.35, 2.75, -2.95]]
-      : [[-4.9 + sx, 1.55, -5.4], [-2.5 + sx, 1.68, -3.2]];
+      ? [[-3.1, 4.40, -5.2], [-1.35, 2.70, -3.20]]
+      : [[-2.6 + sx, 1.48, -5.8], [-1.30 + sx, 1.62, -3.35]];
     const wrist = forearm[1];
-    const wy = (poseKey === 'wrist') ? 0.25 : 0;
+    const wy = (poseKey === 'wrist') ? 0.24 : 0;
 
+    // 4 MCP knuckles forming a gentle natural arch (middle & ring closer as a cozy central pair, matching Photo 4!)
     const mcps = {
-      index:  [ 1.25 + sx, 1.85 + wy, -0.82],
-      middle: [-0.45 + sx, 2.05 + wy, -1.08],
-      ring:   [-1.82 + sx, 2.00 + wy, -1.18],
-      pinky:  [-3.02 + sx, 1.82 + wy, -1.25]
+      index:  [ 1.18 + sx, 1.74 + wy, -0.82],
+      middle: [-0.42 + sx, 1.92 + wy, -1.00],
+      ring:   [-1.50 + sx, 1.88 + wy, -1.08],
+      pinky:  [-2.80 + sx, 1.72 + wy, -1.18]
     };
 
+    const rootOf = (m, dz = -0.45, dy = -0.08) => [m[0], m[1] + dy, m[2] + dz];
     let fingers = {
       thumb: [
-        [-1.65 + sx, 0.95 + wy * 0.5, -2.55],
-        [-1.30 + sx, -0.45, -1.95],
-        [-0.88 + sx, -1.02, -1.05],
-        [-0.75 + sx, -0.33, -0.18]
+        [-0.45 + sx, 1.18 + wy * 0.4, -2.55],
+        [-0.38 + sx, 0.42 + wy * 0.2, -2.02],
+        [-0.52 + sx, -0.46, -1.58],
+        [-0.70 + sx, -0.98, -0.92],
+        [-0.70 + sx, -0.30, -0.14]
       ],
-      index:  [mcps.index,  [1.62 + sx, 0.85, 0.20], [1.82 + sx, -0.05, 0.56], [1.66 + sx, -0.60, 0.30]],
-      middle: [mcps.middle, [-0.48 + sx, 0.86, 0.18], [-0.58 + sx, -0.38, 0.54], [-0.78 + sx, -1.24, 0.31]],
-      ring:   [mcps.ring,   [-1.88 + sx, 0.86, 0.16], [-1.96 + sx, -0.36, 0.53], [-2.06 + sx, -1.18, 0.30]],
-      pinky:  [mcps.pinky,  [-3.25 + sx, 1.44, -0.48], [-3.36 + sx, 0.90, -0.14], [-3.32 + sx, 0.34, 0.02]]
+      index:  [rootOf(mcps.index),  mcps.index,  [1.52 + sx, 1.04, 0.04],  [1.70 + sx, 0.16, 0.44],  [1.64 + sx, -0.40, 0.32], [1.54 + sx, -0.62, 0.14]],
+      middle: [rootOf(mcps.middle), mcps.middle, [-0.50 + sx, 1.06, 0.04], [-0.62 + sx, -0.18, 0.47], [-0.74 + sx, -0.90, 0.37], [-0.84 + sx, -1.24, 0.24]],
+      ring:   [rootOf(mcps.ring),   mcps.ring,   [-1.58 + sx, 1.04, 0.04], [-1.68 + sx, -0.18, 0.45], [-1.76 + sx, -0.86, 0.36], [-1.84 + sx, -1.16, 0.24]],
+      pinky:  [rootOf(mcps.pinky),  mcps.pinky,  [-3.05 + sx, 1.44, -0.54], [-3.18 + sx, 0.98, -0.18], [-3.20 + sx, 0.54, -0.02], [-3.16 + sx, 0.30, 0.02]]
     };
 
     if (poseKey === 'tip') {
-      fingers.pinky = [mcps.pinky, [-3.95, 1.32, -0.78], [-4.22, 0.80, -0.36], [-4.45, 0.34, -0.02]];
-      fingers.thumb = [[-1.65 + sx, 0.92, -2.45], [-1.42 + sx, 0.12, -1.65], [-1.18 + sx, -0.30, -0.88], [-0.95 + sx, -0.34, -0.18]];
-      fingers.middle[2] = [-0.58 + sx, -0.10, 0.55];
-      fingers.middle[3] = [-0.72 + sx, -0.78, 0.42];
-      fingers.ring[2]   = [-1.96 + sx, -0.08, 0.55];
-      fingers.ring[3]   = [-2.05 + sx, -0.74, 0.42];
+      fingers.pinky = [rootOf(mcps.pinky), mcps.pinky, [-3.52, 1.40, -0.82], [-3.88, 0.98, -0.44], [-4.16, 0.58, -0.16], [-4.38, 0.31, -0.02]];
+      fingers.thumb = [
+        [-0.45 + sx, 1.15, -2.50],
+        [-0.55 + sx, 0.50, -1.92],
+        [-0.72 + sx, 0.02, -1.35],
+        [-0.86 + sx, -0.26, -0.74],
+        [-0.92 + sx, -0.31, -0.14]
+      ];
+      fingers.middle[4] = [-0.70 + sx, -0.52, 0.45];
+      fingers.middle[5] = [-0.78 + sx, -0.78, 0.38];
+      fingers.ring[4]   = [-1.74 + sx, -0.50, 0.44];
+      fingers.ring[5]   = [-1.80 + sx, -0.75, 0.36];
     }
     return { forearm, wrist, mcps, fingers };
   }
 
-  function shadeColor(hex, factor, spec = 0) {
-    const c = parseInt(hex.slice(1), 16);
-    const r = Math.min(255, Math.max(0, Math.round(((c >> 16) & 255) * factor + 255 * spec)));
-    const g = Math.min(255, Math.max(0, Math.round(((c >> 8) & 255) * factor + 255 * spec)));
-    const b = Math.min(255, Math.max(0, Math.round((c & 255) * factor + 255 * spec)));
-    return `rgb(${r},${g},${b})`;
-  }
+  let currentContactPts = {};
 
-  function addCylinder(prims, a, b, rA, rB, color, segs = 12, opts = {}) {
-    const axis = vSub(b, a);
-    if (vLen(axis) < 1e-4) return;
-    const w = vNorm(axis);
-    const up = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
-    const u = vNorm(vCross(up, w));
-    const v = vCross(w, u);
-    const ringA = [], ringB = [];
-    for (let i = 0; i < segs; i++) {
-      const ang = (i / segs) * Math.PI * 2;
-      const dir = vAdd(vMul(u, Math.cos(ang)), vMul(v, Math.sin(ang)));
-      ringA.push(vAdd(a, vMul(dir, rA)));
-      ringB.push(vAdd(b, vMul(dir, rB)));
+  function rebuildSceneMesh() {
+    if (!gl) return;
+    const mb = new MeshBuilder();
+    const hand = getHandPose(state.pose);
+
+    // 1. Violin Bow (smooth high-res Pernambuco, ebony frog, silver ferrule, leather, shimmering gold wire, horsehair)
+    mb.addTube([-5.18, 0, 0], [-4.86, 0, 0], 0.27, 0.27, [0.82, 0.85, 0.88], 3.0, 24, true, false);
+    mb.addTube([-4.86, 0, 0], [-4.50, 0, 0], 0.27, 0.27, [0.12, 0.13, 0.15], 2.0, 24);
+    mb.addTube([-4.50, 0, 0], [-4.22, 0, 0], 0.27, 0.25, [0.82, 0.85, 0.88], 3.0, 24);
+    mb.addSphere([-5.18, 0, 0], 0.04, 0.18, 0.18, [0.95, 0.96, 0.98], 1.0, 10, 16); // pearl end dot
+    mb.addTube([-4.22, 0, 0], [-0.58, 0, 0], 0.235, 0.235, [0.43, 0.14, 0.10], 2.0, 24); // Pernambuco
+    mb.addTube([-0.58, 0, 0], [1.35, 0, 0], 0.268, 0.268, [0.24, 0.14, 0.11], 2.0, 24);  // Leather thumb grip
+    mb.addTube([1.35, 0, 0], [3.55, 0, 0], 0.258, 0.252, [0.85, 0.67, 0.20], 3.0, 24);   // Gold wire winding
+    mb.addTube([3.55, 0, 0], [9.6, 0.04, 0], 0.225, 0.155, [0.43, 0.14, 0.10], 2.0, 20, false, true);
+
+    mb.addEbonyFrog([0.11, 0.11, 0.13]);
+    mb.addTube([-1.10, -1.35, 0], [-0.68, -1.35, 0], 0.22, 0.21, [0.84, 0.87, 0.90], 3.0, 18, true, true); // Ferrule
+    // Parisian pearl eye on both sides of frog
+    mb.addSphere([-2.42, -0.90,  0.20], 0.19, 0.19, 0.04, [0.88, 0.72, 0.26], 3.0, 10, 16);
+    mb.addSphere([-2.42, -0.90,  0.22], 0.11, 0.11, 0.04, [0.95, 0.96, 0.98], 1.0, 10, 16);
+    mb.addSphere([-2.42, -0.90, -0.20], 0.19, 0.19, 0.04, [0.88, 0.72, 0.26], 3.0, 10, 16);
+    mb.addSphere([-2.42, -0.90, -0.22], 0.11, 0.11, 0.04, [0.95, 0.96, 0.98], 1.0, 10, 16);
+    // Horsehair ribbon (smooth flattened oval ribbon)
+    mb.addTube([-0.72, -1.36, 0], [9.5, -1.36, 0], 0.14, 0.13, [0.95, 0.92, 0.84], 4.0, 12, false, true);
+
+    // 2. Sculpted Realistic Human Hand
+    const skinCol = [0.91, 0.73, 0.62];
+    const errCol  = [0.94, 0.44, 0.42];
+    mb.addOrganicPalmAndForearm(hand, skinCol);
+
+    const fingerSpecs = {
+      thumb:  { baseR: 0.39, tipR: 0.26, dorsal: [-0.35, -0.35, -0.85] },
+      index:  { baseR: 0.34, tipR: 0.21, dorsal: [0.15, 0.75, 0.65] },
+      middle: { baseR: 0.35, tipR: 0.22, dorsal: [0.00, 0.70, 0.72] },
+      ring:   { baseR: 0.33, tipR: 0.20, dorsal: [-0.08, 0.70, 0.72] },
+      pinky:  { baseR: 0.29, tipR: 0.18, dorsal: [-0.20, 0.82, 0.55] }
+    };
+
+    for (const f of FINGERS_INFO) {
+      const spec = fingerSpecs[f.id];
+      const isSel = state.selectedFinger === f.id;
+      const isErr = (state.pose === 'tip' && (f.id === 'pinky' || f.id === 'thumb'));
+      const col = isErr ? errCol : (isSel ? vLerp(skinCol, f.rgb, 0.52) : skinCol);
+      mb.addOrganicFinger(hand.fingers[f.id], spec.baseR, spec.tipR, spec.dorsal, col, 0.0, true);
     }
-    for (let i = 0; i < segs; i++) {
-      const j = (i + 1) % segs;
-      prims.push({ type: 'quad', pts: [ringA[i], ringA[j], ringB[j], ringB[i]], color, gloss: opts.gloss || 0.16, alpha: opts.alpha ?? 1 });
+
+    // 3. Contact Points + Glowing 3D Force Vectors (matching updated finger control indices!)
+    currentContactPts = {
+      thumb:  { pos: hand.fingers.thumb[4], color: '#f59e0b', rgb: [0.96,0.62,0.04], num: '1', short: '① 大拇指支点' },
+      index:  { pos: vLerp(hand.fingers.index[2], hand.fingers.index[3], 0.42), color: '#ef4444', rgb: [0.94,0.27,0.27], num: '2', short: '② 食指传力点' },
+      middle: { pos: vLerp(hand.fingers.middle[2], hand.fingers.middle[3], 0.45), color: '#10b981', rgb: [0.06,0.73,0.51], num: '3', short: '③ 中指圆环位' },
+      ring:   { pos: vLerp(hand.fingers.ring[3], hand.fingers.ring[4], 0.45), color: '#14b8a6', rgb: [0.08,0.72,0.65], num: '4', short: '④ 无名指抱库' },
+      pinky:  { pos: hand.fingers.pinky[5], color: '#3b82f6', rgb: [0.23,0.51,0.96], num: '5', short: state.pose === 'tip' ? '⑤ 小指滑近螺丝!' : '⑤ 小指拱桥站杆' }
+    };
+
+    const fData = FORCE_DATA[state.zone];
+    for (const [fKey, cp] of Object.entries(currentContactPts)) {
+      const isHi = state.selectedFinger === fKey || (state.pose === 'tip' && fKey === 'pinky');
+      const r = isHi ? 0.19 : 0.13;
+      mb.addSphere(cp.pos, r, r, r, cp.rgb, 5.0, 10, 14);
+      if (state.showForces) {
+        let vec = fData.vectors[fKey].slice();
+        if (state.pose === 'tip' && fKey === 'pinky') vec = [0, -0.30, 0.45];
+        if (state.pose === 'wrist' && fKey === 'index') vec = [0, -0.35, 0.30];
+        mb.addArrow(cp.pos, vec, cp.rgb);
+      }
     }
-    if (opts.capA) prims.push({ type: 'poly', pts: ringA.slice().reverse(), color: opts.capAColor || color, gloss: opts.gloss || 0.15 });
-    if (opts.capB) prims.push({ type: 'poly', pts: ringB, color: opts.capBColor || color, gloss: opts.gloss || 0.15 });
-  }
 
-  function addBox(prims, x0, x1, y0, y1, z0, z1, color, opts = {}) {
-    const v = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
-    for (const f of [[0,3,2,1],[4,5,6,7],[0,1,5,4],[3,7,6,2],[0,4,7,3],[1,2,6,5]]) {
-      prims.push({ type: 'quad', pts: f.map(i => v[i]), color, gloss: opts.gloss || 0.22, alpha: opts.alpha ?? 1 });
+    // 4. Error Pose 3D Correction Arrows
+    if (state.pose === 'wrist') {
+      mb.addArrow([-4.1, 4.15, -4.2], [0, -1.75, 0], [0.06, 0.78, 0.51]); // drop elbow arrow
     }
-  }
+    if (state.pose === 'tip') {
+      mb.addArrow([-4.42, 0.82, 0.05], [1.20, 0.15, 0], [0.06, 0.78, 0.51]); // shift back onto frog
+    }
 
-  function addSphere(prims, c, r, color, opts = {}) {
-    prims.push({ type: 'sphere', center: c, radius: r, color, gloss: opts.gloss || 0.2, alpha: opts.alpha ?? 1 });
-  }
+    // 5. Smooth 3D O-Ring Torus Guide (虎口圆环)
+    if (state.showRing) {
+      const rc = state.pose === 'tip' ? [-1.52, 0.28, -0.95] : [-0.78, 0.16, -0.92];
+      const rx = state.pose === 'tip' ? 0.55 : 0.88, ry = state.pose === 'tip' ? 0.34 : 0.84;
+      const ringCol = state.pose === 'tip' ? [0.94, 0.27, 0.27] : [0.22, 0.74, 0.97];
+      const segs = 32;
+      for (let i = 0; i < segs; i += 2) {
+        const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1.15) / segs) * Math.PI * 2;
+        const p0 = [rc[0], rc[1] + Math.sin(a0)*ry, rc[2] + Math.cos(a0)*rx];
+        const p1 = [rc[0], rc[1] + Math.sin(a1)*ry, rc[2] + Math.cos(a1)*rx];
+        mb.addTube(p0, p1, 0.042, 0.042, ringCol, 5.0, 8, true, true);
+      }
+    }
 
-  function addArrow3D(prims, start, vec, color) {
-    const len = vLen(vec);
-    if (len < 0.14) return;
-    const dir = vNorm(vec);
-    const shaftEnd = vAdd(start, vMul(dir, Math.max(0.05, len - 0.34)));
-    const tipEnd = vAdd(start, vec);
-    addCylinder(prims, start, shaftEnd, 0.08, 0.08, color, 8, { gloss: 0.35 });
-    addCylinder(prims, shaftEnd, tipEnd, 0.21, 0.01, color, 10, { gloss: 0.4, capA: true });
+    // Upload buffers to GPU
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.pos), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, normBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.norm), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, colBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.col), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, matBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.mat), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(mb.idx), gl.STATIC_DRAW);
+    idxCount = mb.idx.length;
   }
 
   function render() {
     const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const rect = glCanvas.getBoundingClientRect();
     const W = rect.width, H = rect.height;
+    const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (glCanvas.width !== pw || glCanvas.height !== ph) {
+      glCanvas.width = pw; glCanvas.height = ph;
+      hudCanvas.width = pw; hudCanvas.height = ph;
+    }
+
+    const center = [-0.65, 0.35, -0.55];
+    const dist = 16.5 / state.zoom;
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    const eye = [
+      center[0] + dist * Math.sin(state.yaw) * cp,
+      center[1] + dist * sp,
+      center[2] + dist * Math.cos(state.yaw) * cp
+    ];
+
+    const proj = mat4Perspective(34 * Math.PI / 180, W / Math.max(1, H), 0.5, 100.0);
+    const view = mat4LookAt(eye, center, [0, 1, 0]);
+    const mvp = mat4Mul(proj, view);
+
+    // 1. Render WebGL 3D Scene
+    if (gl && idxCount > 0) {
+      gl.viewport(0, 0, pw, ph);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.useProgram(prog);
+      gl.uniformMatrix4fv(uMVP, false, mvp);
+      gl.uniform3fv(uCamPos, new Float32Array(eye));
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf); gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, colBuf); gl.enableVertexAttribArray(aCol); gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, matBuf); gl.enableVertexAttribArray(aMat); gl.vertexAttribPointer(aMat, 1, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.drawElements(gl.TRIANGLES, idxCount, gl.UNSIGNED_SHORT, 0);
+    }
+
+    // 2. Render Clean Non-Occluding 2D HUD Overlay
+    hud.setTransform(dpr, 0, 0, dpr, 0, 0);
+    hud.clearRect(0, 0, W, H);
     const isLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
     const fgCol = isLight ? '#0f172a' : '#f1f5f9';
     const mutedCol = isLight ? '#64748b' : '#94a3b8';
 
-    ctx.clearRect(0, 0, W, H);
-    const grad = ctx.createRadialGradient(W*0.5, H*0.46, 20, W*0.5, H*0.5, Math.max(W, H)*0.72);
-    if (isLight) { grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#e8eef5'); }
-    else { grad.addColorStop(0, '#1e2433'); grad.addColorStop(1, '#0d111a'); }
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    const center = [-0.6, 0.35, -0.55];
-    const camDist = 23.0;
-    const fov = Math.min(W, H) * 1.48 * state.zoom;
-    function project(pt) {
-      const r = rotatePoint(vSub(pt, center), state.yaw, state.pitch);
-      const scale = fov / Math.max(2.5, camDist - r[2]);
-      return { x: W * 0.5 + r[0] * scale, y: H * 0.52 - r[1] * scale, z: r[2], scale };
+    function project2D(p) {
+      const x = mvp[0]*p[0] + mvp[4]*p[1] + mvp[8]*p[2] + mvp[12];
+      const y = mvp[1]*p[0] + mvp[5]*p[1] + mvp[9]*p[2] + mvp[13];
+      const w = mvp[3]*p[0] + mvp[7]*p[1] + mvp[11]*p[2] + mvp[15];
+      return { x: (x / w * 0.5 + 0.5) * W, y: (0.5 - y / w * 0.5) * H };
     }
 
-    const prims = [];
-    // Bow
-    addCylinder(prims, [-5.15, 0, 0], [-4.85, 0, 0], 0.27, 0.27, '#cbd5e1', 12, { gloss: 0.55, capA: true, capAColor: '#f8fafc' });
-    addCylinder(prims, [-4.85, 0, 0], [-4.50, 0, 0], 0.27, 0.27, '#1f2937', 12, { gloss: 0.3 });
-    addCylinder(prims, [-4.50, 0, 0], [-4.22, 0, 0], 0.27, 0.26, '#cbd5e1', 12, { gloss: 0.55 });
-    addCylinder(prims, [-4.22, 0, 0], [-0.58, 0, 0], 0.24, 0.24, '#6b231b', 12, { gloss: 0.38 });
-    addCylinder(prims, [-0.58, 0, 0], [1.35, 0, 0], 0.275, 0.275, '#4a2c22', 12, { gloss: 0.18 });
-    addCylinder(prims, [1.35, 0, 0], [3.55, 0, 0], 0.26, 0.255, '#d4a72c', 12, { gloss: 0.65 });
-    addCylinder(prims, [3.55, 0, 0], [9.4, 0.04, 0], 0.23, 0.16, '#6b231b', 10, { gloss: 0.38 });
-    addBox(prims, -3.68, -1.18, -1.52, -0.22, -0.21, 0.21, '#18181b', { gloss: 0.28 });
-    addBox(prims, -1.18, -0.78, -1.52, -0.95, -0.20, 0.20, '#18181b', { gloss: 0.25 });
-    addBox(prims, -1.08, -0.68, -1.56, -1.18, -0.22, 0.22, '#cbd5e1', { gloss: 0.6 });
-    addSphere(prims, [-2.42, -0.92, 0.22], 0.17, '#e5c158', { gloss: 0.6 });
-    addSphere(prims, [-2.42, -0.92, -0.22], 0.17, '#e5c158', { gloss: 0.6 });
-    addBox(prims, -0.75, 9.3, -1.48, -1.26, -0.17, 0.17, '#f3ebd8', { gloss: 0.12 });
-
-    // Hand
-    const hand = getHandPose(state.pose);
-    const skinBase = '#e8bca0', skinJoint = '#dfa98a';
-    const sleeveDir = vNorm(vSub(hand.forearm[0], hand.forearm[1]));
-    const cuffStart = vAdd(hand.forearm[1], vMul(sleeveDir, 0.55));
-    const cuffEnd   = vAdd(hand.forearm[1], vMul(sleeveDir, 2.05));
-    const sleeveEnd = vAdd(hand.forearm[1], vMul(sleeveDir, 4.1));
-    addCylinder(prims, cuffEnd, sleeveEnd, 1.05, 1.25, '#3b4932', 14, { gloss: 0.06, capB: true });
-    addCylinder(prims, cuffStart, cuffEnd, 0.92, 1.02, '#f1f5f9', 14, { gloss: 0.1, capA: true });
-    addCylinder(prims, hand.forearm[1], cuffStart, 0.72, 0.84, skinBase, 14, { gloss: 0.12 });
-    addSphere(prims, hand.wrist, 0.72, skinBase, { gloss: 0.12 });
-
-    const mcpList = [hand.mcps.index, hand.mcps.middle, hand.mcps.ring, hand.mcps.pinky];
-    const palmRadii = [0.44, 0.46, 0.44, 0.38];
-    mcpList.forEach((m, idx) => {
-      const wAnchor = vLerp(hand.wrist, m, 0.18);
-      wAnchor[0] += (1.5 - idx) * 0.35;
-      addCylinder(prims, wAnchor, m, 0.52, palmRadii[idx], skinBase, 10, { gloss: 0.12 });
-      addSphere(prims, m, palmRadii[idx] * 0.98, skinJoint, { gloss: 0.15 });
-    });
-    for (let i = 0; i < mcpList.length - 1; i++) addCylinder(prims, mcpList[i], mcpList[i+1], 0.40, 0.40, skinBase, 8, { gloss: 0.12 });
-    addCylinder(prims, hand.wrist, hand.fingers.thumb[0], 0.62, 0.56, skinBase, 10, { gloss: 0.12 });
-    addSphere(prims, hand.fingers.thumb[0], 0.52, skinBase, { gloss: 0.12 });
-    addCylinder(prims, hand.fingers.thumb[0], vLerp(hand.wrist, hand.fingers.thumb[1], 0.55), 0.48, 0.42, skinBase, 10, { gloss: 0.12 });
-
-    const fingerSpec = {
-      thumb:  { radii: [0.40, 0.34, 0.29, 0.24], accent: '#f59e0b' },
-      index:  { radii: [0.35, 0.30, 0.25, 0.20], accent: '#ef4444' },
-      middle: { radii: [0.36, 0.31, 0.26, 0.21], accent: '#10b981' },
-      ring:   { radii: [0.34, 0.29, 0.24, 0.19], accent: '#14b8a6' },
-      pinky:  { radii: [0.30, 0.25, 0.21, 0.17], accent: '#3b82f6' }
-    };
-    for (const [fKey, pts] of Object.entries(hand.fingers)) {
-      const spec = fingerSpec[fKey];
-      const isSelected = state.selectedFinger === fKey;
-      const isErr = (state.pose === 'tip' && (fKey === 'pinky' || fKey === 'thumb'));
-      const segCol = isErr ? '#f87171' : (isSelected ? spec.accent : skinBase);
-      const jntCol = isErr ? '#ef4444' : (isSelected ? spec.accent : skinJoint);
-      for (let i = 0; i < pts.length - 1; i++) {
-        addCylinder(prims, pts[i], pts[i+1], spec.radii[i], spec.radii[i+1], segCol, 10, { gloss: isSelected ? 0.35 : 0.16 });
-        addSphere(prims, pts[i+1], spec.radii[i+1] * 0.99, i === pts.length - 2 ? segCol : jntCol, { gloss: 0.18 });
-      }
-    }
-
-    const contactPts = {
-      thumb:  { pos: hand.fingers.thumb[3], color: '#f59e0b', num: '1', short: '① 大拇指支点' },
-      index:  { pos: vLerp(hand.fingers.index[1], hand.fingers.index[2], 0.35), color: '#ef4444', num: '2', short: '② 食指传力点' },
-      middle: { pos: vLerp(hand.fingers.middle[1], hand.fingers.middle[2], 0.45), color: '#10b981', num: '3', short: '③ 中指圆环位' },
-      ring:   { pos: vLerp(hand.fingers.ring[2], hand.fingers.ring[3], 0.45), color: '#14b8a6', num: '4', short: '④ 无名指抱库' },
-      pinky:  { pos: hand.fingers.pinky[3], color: '#3b82f6', num: '5', short: state.pose === 'tip' ? '⑤ 小指滑近螺丝!' : '⑤ 小指拱桥站杆' }
-    };
-
-    const fData = FORCE_DATA[state.zone];
-    for (const [fKey, cp] of Object.entries(contactPts)) {
-      const pulse = 1 + 0.12 * Math.sin(state.t * 4 + fKey.length);
-      const highlight = state.selectedFinger === fKey || (state.pose === 'tip' && fKey === 'pinky');
-      addSphere(prims, cp.pos, (highlight ? 0.22 : 0.14) * pulse, cp.color, { gloss: 0.5, alpha: 0.9 });
-      if (state.showForces) {
-        let vec = fData.vectors[fKey].slice();
-        if (state.pose === 'tip' && fKey === 'pinky') vec = [0, -0.3, 0.45];
-        if (state.pose === 'wrist' && fKey === 'index') vec = [0, -0.35, 0.3];
-        addArrow3D(prims, cp.pos, vec, cp.color);
-      }
-    }
-
+    // Error guide dashed line for wrist plane
     if (state.pose === 'wrist') {
-      prims.push({ type: 'line3d', a: [-4.9, 1.55, -5.4], b: [-1.4, 1.85, -1.3], color: '#10b981', dashed: true, width: 2.4 });
-      prims.push({ type: 'line3d', a: hand.forearm[0], b: hand.wrist, color: '#ef4444', dashed: false, width: 2.8 });
-      addArrow3D(prims, [-4.3, 4.1, -4.4], [0, -1.65, 0], '#10b981');
-    }
-    if (state.pose === 'tip') {
-      addArrow3D(prims, [-4.45, 0.85, 0.05], [1.15, 0.15, 0], '#10b981');
-    }
-
-    if (state.showRing) {
-      const rc = state.pose === 'tip' ? [-1.55, 0.30, -0.95] : [-0.82, 0.18, -0.92];
-      const rx = state.pose === 'tip' ? 0.58 : 0.92, ry = state.pose === 'tip' ? 0.36 : 0.88;
-      const pts = [];
-      for (let i = 0; i <= 24; i++) {
-        const a = (i / 24) * Math.PI * 2;
-        pts.push([rc[0], rc[1] + Math.sin(a) * ry, rc[2] + Math.cos(a) * rx]);
-      }
-      prims.push({ type: 'curve3d', pts, color: state.pose === 'tip' ? '#ef4444' : '#38bdf8', dashed: true, width: 2.0 });
+      const pa = project2D([-4.9, 1.50, -5.4]), pb = project2D([-1.2, 1.80, -1.2]);
+      hud.save();
+      hud.strokeStyle = '#10b981'; hud.lineWidth = 2.2; hud.setLineDash([6, 4]);
+      hud.beginPath(); hud.moveTo(pa.x, pa.y); hud.lineTo(pb.x, pb.y); hud.stroke();
+      hud.restore();
     }
 
-    const lightDir = vNorm([0.45, 0.80, 0.65]);
-    const rimDir = vNorm([-0.6, 0.3, -0.7]);
-    const drawList = [];
-
-    for (const p of prims) {
-      if (p.type === 'quad' || p.type === 'poly') {
-        const proj = p.pts.map(project);
-        const zAvg = proj.reduce((s, q) => s + q.z, 0) / proj.length;
-        const nWorld = vNorm(vCross(vSub(p.pts[1], p.pts[0]), vSub(p.pts[2], p.pts[0])));
-        const nCam = rotatePoint(nWorld, state.yaw, state.pitch);
-        const diff = Math.max(0, vDot(nWorld, lightDir));
-        const lit = 0.36 + 0.62 * diff + Math.max(0, vDot(nWorld, rimDir)) * 0.25;
-        const spec = Math.pow(Math.max(0, nCam[2] * 0.6 + diff * 0.5), 14) * (p.gloss || 0.15);
-        drawList.push({ z: zAvg, draw: () => {
-          ctx.save();
-          if (p.alpha < 1) ctx.globalAlpha = p.alpha;
-          ctx.beginPath();
-          ctx.moveTo(proj[0].x, proj[0].y);
-          for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].x, proj[i].y);
-          ctx.closePath();
-          ctx.fillStyle = shadeColor(p.color, lit, spec);
-          ctx.fill();
-          ctx.strokeStyle = shadeColor(p.color, lit * 0.92, 0);
-          ctx.lineWidth = 0.45;
-          ctx.stroke();
-          ctx.restore();
-        }});
-      } else if (p.type === 'sphere') {
-        const c = project(p.center);
-        const rad = Math.max(1.5, p.radius * c.scale);
-        drawList.push({ z: c.z, draw: () => {
-          ctx.save();
-          if (p.alpha < 1) ctx.globalAlpha = p.alpha;
-          const sg = ctx.createRadialGradient(c.x - rad*0.32, c.y - rad*0.34, rad*0.08, c.x, c.y, rad);
-          sg.addColorStop(0, shadeColor(p.color, 1.18, p.gloss || 0.22));
-          sg.addColorStop(0.65, shadeColor(p.color, 0.88, 0));
-          sg.addColorStop(1, shadeColor(p.color, 0.48, 0));
-          ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, Math.PI * 2); ctx.fillStyle = sg; ctx.fill();
-          ctx.restore();
-        }});
-      } else if (p.type === 'line3d') {
-        const pa = project(p.a), pb = project(p.b);
-        drawList.push({ z: (pa.z + pb.z)/2 + 0.8, draw: () => {
-          ctx.save(); ctx.strokeStyle = p.color; ctx.lineWidth = p.width;
-          if (p.dashed) ctx.setLineDash([6, 4]);
-          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
-          ctx.restore();
-        }});
-      } else if (p.type === 'curve3d') {
-        const proj = p.pts.map(project);
-        const zAvg = proj.reduce((s, q) => s + q.z, 0) / proj.length;
-        drawList.push({ z: zAvg + 0.2, draw: () => {
-          ctx.save(); ctx.strokeStyle = p.color; ctx.lineWidth = p.width;
-          if (p.dashed) ctx.setLineDash([5, 4]);
-          ctx.beginPath(); proj.forEach((q, idx) => idx === 0 ? ctx.moveTo(q.x, q.y) : ctx.lineTo(q.x, q.y)); ctx.stroke();
-          ctx.restore();
-        }});
-      }
-    }
-
-    drawList.sort((a, b) => a.z - b.z);
-    for (const item of drawList) item.draw();
-
-    // Non-occluding numbered pins pushed radially outward from hand center
     hitPins = [];
-    const handCenter2D = project([-1.2, 0.6, -0.5]);
+    const handCenter2D = project2D([-1.2, 0.55, -0.5]);
+    const fData = FORCE_DATA[state.zone];
     if (state.showPins || state.showAllLabels || state.selectedFinger) {
-      for (const [fKey, cp] of Object.entries(contactPts)) {
-        const an = project(cp.pos);
+      for (const [fKey, cp] of Object.entries(currentContactPts)) {
+        const an = project2D(cp.pos);
         let dx = an.x - handCenter2D.x, dy = an.y - handCenter2D.y;
         const dlen = Math.hypot(dx, dy) || 1;
         dx /= dlen; dy /= dlen;
-        const dist = (state.showAllLabels || state.selectedFinger === fKey) ? 62 : 26;
-        const px = Math.max(24, Math.min(W - 24, an.x + dx * dist));
-        const py = Math.max(22, Math.min(H - 36, an.y + dy * dist));
-
         const showFullText = state.showAllLabels || state.selectedFinger === fKey;
+        const dist2D = showFullText ? 68 : 30;
+        const px = Math.max(24, Math.min(W - 24, an.x + dx * dist2D));
+        const py = Math.max(22, Math.min(H - 36, an.y + dy * dist2D));
         const isSel = state.selectedFinger === fKey;
 
-        ctx.save();
-        ctx.strokeStyle = cp.color;
-        ctx.globalAlpha = isSel ? 0.95 : 0.65;
-        ctx.lineWidth = isSel ? 1.8 : 1.1;
-        ctx.beginPath(); ctx.moveTo(an.x, an.y); ctx.lineTo(px, py); ctx.stroke();
+        hud.save();
+        hud.strokeStyle = cp.color;
+        hud.globalAlpha = isSel ? 0.95 : 0.65;
+        hud.lineWidth = isSel ? 1.8 : 1.1;
+        hud.beginPath(); hud.moveTo(an.x, an.y); hud.lineTo(px, py); hud.stroke();
 
         if (showFullText) {
-          const pct = fData.values[fKey];
-          const text = `${cp.short} · ${pct}%`;
-          ctx.globalAlpha = 1;
-          ctx.font = (isSel ? 'bold 12px' : '11px') + ' system-ui, sans-serif';
-          const tw = ctx.measureText(text).width;
+          const text = `${cp.short} · ${fData.values[fKey]}%`;
+          hud.globalAlpha = 1;
+          hud.font = (isSel ? 'bold 12px' : '11px') + ' system-ui, sans-serif';
+          const tw = hud.measureText(text).width;
           const bx = Math.max(8, Math.min(W - tw - 22, px - tw/2 - 7));
           const by = Math.max(8, Math.min(H - 42, py - 11));
-          ctx.fillStyle = isLight ? 'rgba(255,255,255,0.95)' : 'rgba(15,23,42,0.92)';
-          ctx.strokeStyle = cp.color;
-          ctx.lineWidth = isSel ? 2 : 1.2;
-          ctx.beginPath(); ctx.roundRect(bx, by, tw + 14, 22, 11); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = fgCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(text, bx + (tw + 14)/2, by + 11);
+          hud.fillStyle = isLight ? 'rgba(255,255,255,0.94)' : 'rgba(15,23,42,0.92)';
+          hud.strokeStyle = cp.color; hud.lineWidth = isSel ? 2 : 1.2;
+          hud.beginPath(); hud.roundRect(bx, by, tw + 14, 22, 11); hud.fill(); hud.stroke();
+          hud.fillStyle = fgCol; hud.textAlign = 'center'; hud.textBaseline = 'middle';
+          hud.fillText(text, bx + (tw + 14)/2, by + 11);
           hitPins.push({ fKey, x: bx + (tw+14)/2, y: by + 11, r: Math.max(16, (tw+14)/2) });
         } else if (state.showPins) {
-          ctx.globalAlpha = 0.96;
-          ctx.beginPath(); ctx.arc(px, py, 9.5, 0, Math.PI * 2);
-          ctx.fillStyle = cp.color; ctx.fill();
-          ctx.strokeStyle = isLight ? '#ffffff' : '#0f172a';
-          ctx.lineWidth = 1.6; ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 10.5px system-ui, sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(cp.num, px, py + 0.5);
+          hud.globalAlpha = 0.96;
+          hud.beginPath(); hud.arc(px, py, 9.5, 0, Math.PI * 2);
+          hud.fillStyle = cp.color; hud.fill();
+          hud.strokeStyle = isLight ? '#ffffff' : '#0f172a';
+          hud.lineWidth = 1.6; hud.stroke();
+          hud.fillStyle = '#ffffff'; hud.font = 'bold 10.5px system-ui, sans-serif';
+          hud.textAlign = 'center'; hud.textBaseline = 'middle';
+          hud.fillText(cp.num, px, py + 0.5);
           hitPins.push({ fKey, x: px, y: py, r: 14 });
         }
-        ctx.restore();
+        hud.restore();
       }
     }
 
-    const pFrog = project([-5.2, -1.5, 0]), pTip = project([7.5, -1.5, 0]);
-    ctx.save(); ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = mutedCol; ctx.globalAlpha = 0.85; ctx.textAlign = 'center';
-    ctx.fillText('弓尾/马尾库', Math.max(46, Math.min(W - 95, pFrog.x)), Math.min(H - 14, Math.max(18, pFrog.y)));
-    ctx.fillText('弓尖方向', Math.max(42, Math.min(W - 95, pTip.x)), Math.min(H - 14, Math.max(18, pTip.y)));
-    ctx.restore();
+    const pFrog = project2D([-5.2, -2.3, 0]), pTip = project2D([7.5, -2.3, 0]);
+    hud.save(); hud.font = '11px system-ui, sans-serif'; hud.fillStyle = mutedCol; hud.globalAlpha = 0.80; hud.textAlign = 'center';
+    hud.fillText('弓尾/马尾库', Math.max(46, Math.min(W - 95, pFrog.x)), H - 14);
+    hud.fillText('弓尖方向', Math.max(42, Math.min(W - 95, pTip.x)), H - 14);
+    hud.restore();
   }
 
   function tick() {
@@ -703,12 +1116,13 @@
     requestAnimationFrame(tick);
   }
 
+  // Forward 1:1 Orbit Drag + Click Pin
   let dragging = false, moved = 0, lastX = 0, lastY = 0;
-  canvas.addEventListener('pointerdown', (e) => {
+  hudCanvas.addEventListener('pointerdown', (e) => {
     dragging = true; moved = 0; state.autoRotate = false;
-    lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId);
+    lastX = e.clientX; lastY = e.clientY; hudCanvas.setPointerCapture(e.pointerId);
   });
-  canvas.addEventListener('pointermove', (e) => {
+  hudCanvas.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
     moved += Math.hypot(dx, dy);
@@ -717,20 +1131,21 @@
     state.targetPitch = Math.max(-1.35, Math.min(1.40, state.targetPitch + dy * 0.0085));
     document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
   });
-  canvas.addEventListener('pointerup', (e) => {
+  hudCanvas.addEventListener('pointerup', (e) => {
     dragging = false;
     if (moved < 6) {
-      const rect = canvas.getBoundingClientRect();
+      const rect = hudCanvas.getBoundingClientRect();
       const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
       const hit = hitPins.find(p => Math.hypot(p.x - cx, p.y - cy) <= p.r + 4);
       if (hit) {
         state.selectedFinger = (state.selectedFinger === hit.fKey) ? null : hit.fKey;
+        rebuildSceneMesh();
         renderFingerCards();
       }
     }
   });
-  canvas.addEventListener('pointercancel', () => dragging = false);
-  canvas.addEventListener('wheel', (e) => {
+  hudCanvas.addEventListener('pointercancel', () => dragging = false);
+  hudCanvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     state.targetZoom = Math.max(0.65, Math.min(1.9, state.targetZoom * (e.deltaY > 0 ? 0.92 : 1.08)));
   }, { passive: false });
@@ -767,6 +1182,7 @@
         const fid = el.dataset.finger;
         state.selectedFinger = (state.selectedFinger === fid) ? null : fid;
         if (state.selectedFinger) setView(FINGERS_INFO.find(x => x.id === fid).bestView);
+        rebuildSceneMesh();
         renderFingerCards();
       });
     });
@@ -790,11 +1206,13 @@
       btn.classList.remove('active-ok', 'active-warn');
       if (k === poseKey) btn.classList.add(k === 'std' ? 'active-ok' : 'active-warn');
     });
+    rebuildSceneMesh();
     updateForcePanel();
   };
   window.setZone = function(zKey) {
     state.zone = zKey;
     document.querySelectorAll('.zone-btn').forEach(b => b.classList.toggle('active', b.dataset.zone === zKey));
+    rebuildSceneMesh();
     updateForcePanel();
   };
 
@@ -809,12 +1227,20 @@
   });
   document.getElementById('btn-zoom-in').addEventListener('click', () => state.targetZoom = Math.min(1.9, state.targetZoom * 1.15));
   document.getElementById('btn-zoom-out').addEventListener('click', () => state.targetZoom = Math.max(0.65, state.targetZoom * 0.87));
-  document.getElementById('btn-clear-sel').addEventListener('click', () => { state.selectedFinger = null; renderFingerCards(); });
-  document.getElementById('chk-forces').addEventListener('change', e => state.showForces = e.target.checked);
+  document.getElementById('btn-clear-sel').addEventListener('click', () => { state.selectedFinger = null; rebuildSceneMesh(); renderFingerCards(); });
+  document.getElementById('chk-forces').addEventListener('change', e => { state.showForces = e.target.checked; rebuildSceneMesh(); });
   document.getElementById('chk-pins').addEventListener('change', e => state.showPins = e.target.checked);
   document.getElementById('chk-all-labels').addEventListener('change', e => state.showAllLabels = e.target.checked);
-  document.getElementById('chk-ring').addEventListener('change', e => state.showRing = e.target.checked);
+  document.getElementById('chk-ring').addEventListener('change', e => { state.showRing = e.target.checked; rebuildSceneMesh(); });
 
+  const qView = new URLSearchParams(location.search).get('view');
+  if (qView && VIEWS[qView]) {
+    state.yaw = state.targetYaw = VIEWS[qView].yaw;
+    state.pitch = state.targetPitch = VIEWS[qView].pitch;
+    state.zoom = state.targetZoom = VIEWS[qView].zoom;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.view === qView));
+  }
+  rebuildSceneMesh();
   updateForcePanel();
   renderFingerCards();
   tick();
