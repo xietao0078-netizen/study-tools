@@ -665,37 +665,47 @@
     return k0 * (k0 - 1.0) / k1;
   }
 
-  function createHandSDF(skel, poseKey) {
+  function createHandSDF(skel) {
     const { forearm, wrist, mcps, joints } = skel;
     const armDir = vNorm(vSub(forearm[0], wrist));
-    const cuffIn = vAdd(wrist, vMul(armDir, 1.35));
+    const cuffIn = vAdd(wrist, vMul(armDir, 1.45));
 
-    // Precompute anatomical metacarpal & palm muscle anchors for ultra-fast scalar evaluation
-    const wRad = [wrist[0] + 0.48, wrist[1] - 0.04, wrist[2] + 0.15];
-    const wMid = [wrist[0] + 0.05, wrist[1] + 0.04, wrist[2] + 0.10];
-    const wUln = [wrist[0] - 0.50, wrist[1] - 0.06, wrist[2] + 0.02];
+    // Anatomical wrist anchor span (radial -> center -> ulnar)
+    const wRad = [wrist[0] + 0.56, wrist[1] - 0.04, wrist[2] + 0.18];
+    const wMid = [wrist[0] + 0.04, wrist[1] + 0.02, wrist[2] + 0.12];
+    const wUln = [wrist[0] - 0.58, wrist[1] - 0.06, wrist[2] + 0.02];
 
-    // Slim, graceful real human finger radii [MCP, PIP, DIP, TIP]
+    // Healthy, fleshy real-human finger radii [MCP, PIP, DIP, TIP] (matching teacher's real hand fullness!)
     const fRad = {
-      thumb:  [0.36, 0.30, 0.25, 0.21],
-      index:  [0.30, 0.24, 0.20, 0.165],
-      middle: [0.31, 0.25, 0.21, 0.175],
-      ring:   [0.29, 0.235, 0.195, 0.165],
-      pinky:  [0.245, 0.20, 0.165, 0.14]
+      thumb:  [0.45, 0.39, 0.33, 0.27],
+      index:  [0.37, 0.305, 0.255, 0.215],
+      middle: [0.38, 0.315, 0.265, 0.225],
+      ring:   [0.355, 0.295, 0.25, 0.215],
+      pinky:  [0.305, 0.255, 0.215, 0.185]
     };
 
-    // Palmar hollow ellipsoid center (carves a gentle concave egg-holding cup under the palm!)
-    const hollowC = vAdd(vLerp(wrist, vLerp(mcps.middle, mcps.ring, 0.5), 0.56), [0, -0.68, 0.10]);
-    // Thenar eminence (大鱼际) & Hypothenar (小鱼际) soft muscle pads
-    const thenarA = [wrist[0] + 0.52, wrist[1] - 0.22, wrist[2] + 0.30];
-    const thenarB = vLerp(joints.thumb[0], joints.thumb[1], 0.72);
-    const hypoA   = [wrist[0] - 0.55, wrist[1] - 0.18, wrist[2] + 0.15];
-    const hypoB   = [mcps.pinky[0] - 0.08, mcps.pinky[1] - 0.22, mcps.pinky[2] - 0.45];
-    // Thumb-index web saddle (虎口软膜)
-    const webA    = vLerp(joints.thumb[0], joints.thumb[1], 0.80);
-    const webB    = [mcps.index[0] - 0.25, mcps.index[1] - 0.18, mcps.index[2] - 0.28];
+    // Central palm core & subtle gentle palmar hollow (NEVER punches through palm or web!)
+    const palmMid = vLerp(wrist, vLerp(mcps.middle, mcps.ring, 0.45), 0.52);
+    const hollowC = vAdd(palmMid, [0.05, -0.92, 0.12]);
 
-    // Pre-unpack arrays for zero-allocation inner loop!
+    // Rich Muscular Pads:
+    // 1) Thenar eminence (大鱼际: thick fleshy tear-drop pad at base of thumb)
+    const thenarA = [wrist[0] + 0.62, wrist[1] - 0.18, wrist[2] + 0.25];
+    const thenarB = vLerp(joints.thumb[0], joints.thumb[1], 0.85);
+    // 2) First dorsal interosseous + Adductor pollicis (虎口合谷厚实三角肌群 -> 彻底填实绝无空洞!)
+    const webCore = [
+      (wRad[0] + joints.thumb[1][0] + mcps.index[0]) / 3,
+      (wRad[1] + joints.thumb[1][1] + mcps.index[1]) / 3 - 0.05,
+      (wRad[2] + joints.thumb[1][2] + mcps.index[2]) / 3
+    ];
+    const webEdgeA = vLerp(joints.thumb[0], joints.thumb[1], 0.92);
+    const webEdgeB = [mcps.index[0] - 0.22, mcps.index[1] - 0.12, mcps.index[2] - 0.26];
+    const webInnerA = joints.thumb[0];
+    const webInnerB = vLerp(wRad, mcps.index, 0.58);
+    // 3) Hypothenar eminence (小鱼际: plump muscle cushion along pinky border)
+    const hypoA = [wrist[0] - 0.64, wrist[1] - 0.14, wrist[2] + 0.16];
+    const hypoB = [mcps.pinky[0] - 0.06, mcps.pinky[1] - 0.14, mcps.pinky[2] - 0.35];
+
     const fKeys = ['thumb', 'index', 'middle', 'ring', 'pinky'];
     const fSegs = fKeys.map(k => {
       const j = joints[k], r = fRad[k];
@@ -709,51 +719,58 @@
     function evalFinger(idx, px, py, pz) {
       const s = fSegs[idx];
       let d = sdRoundCone(px,py,pz, s[0][0],s[0][1],s[0][2], s[0][3],s[0][4],s[0][5], s[0][6],s[0][7]);
-      d = smin(d, sdRoundCone(px,py,pz, s[1][0],s[1][1],s[1][2], s[1][3],s[1][4],s[1][5], s[1][6],s[1][7]), 0.09);
-      d = smin(d, sdRoundCone(px,py,pz, s[2][0],s[2][1],s[2][2], s[2][3],s[2][4],s[2][5], s[2][6],s[2][7]), 0.08);
+      // Soft fleshy joint blend (k=0.13/0.11 -> natural soft tissue instead of bony kink)
+      d = smin(d, sdRoundCone(px,py,pz, s[1][0],s[1][1],s[1][2], s[1][3],s[1][4],s[1][5], s[1][6],s[1][7]), 0.13);
+      d = smin(d, sdRoundCone(px,py,pz, s[2][0],s[2][1],s[2][2], s[2][3],s[2][4],s[2][5], s[2][6],s[2][7]), 0.11);
       return d;
     }
 
     function evalSDF(px, py, pz) {
-      // 1. Forearm & Wrist (smooth elliptical real human wrist extending cleanly inside cuff)
-      let dPalm = sdRoundCone(px,py,pz, cuffIn[0],cuffIn[1],cuffIn[2], wrist[0],wrist[1],wrist[2], 0.80, 0.66);
-      // 4 articulated metacarpal beams forming a healthy, realistic anatomical palm sheet
-      const m1 = sdRoundCone(px,py,pz, wRad[0],wRad[1],wRad[2], mcps.index[0],mcps.index[1]-0.04,mcps.index[2], 0.48, 0.37);
-      const m2 = sdRoundCone(px,py,pz, wMid[0],wMid[1],wMid[2], mcps.middle[0],mcps.middle[1]-0.04,mcps.middle[2], 0.50, 0.38);
-      const m3 = sdRoundCone(px,py,pz, wMid[0]-0.28,wMid[1],wMid[2], mcps.ring[0],mcps.ring[1]-0.04,mcps.ring[2], 0.48, 0.37);
-      const m4 = sdRoundCone(px,py,pz, wUln[0],wUln[1],wUln[2], mcps.pinky[0],mcps.pinky[1]-0.05,mcps.pinky[2], 0.42, 0.32);
-      // Transverse knuckle bridge (palm-to-finger seamless web arch!)
-      const kb1 = sdRoundCone(px,py,pz, mcps.index[0],mcps.index[1]-0.07,mcps.index[2]-0.15, mcps.middle[0],mcps.middle[1]-0.07,mcps.middle[2]-0.15, 0.34, 0.35);
-      const kb2 = sdRoundCone(px,py,pz, mcps.middle[0],mcps.middle[1]-0.07,mcps.middle[2]-0.15, mcps.ring[0],mcps.ring[1]-0.07,mcps.ring[2]-0.15, 0.35, 0.34);
-      const kb3 = sdRoundCone(px,py,pz, mcps.ring[0],mcps.ring[1]-0.07,mcps.ring[2]-0.15, mcps.pinky[0],mcps.pinky[1]-0.07,mcps.pinky[2]-0.15, 0.33, 0.29);
+      // 1. Full, smooth anatomical forearm & wrist
+      let dPalm = sdRoundCone(px,py,pz, cuffIn[0],cuffIn[1],cuffIn[2], wrist[0],wrist[1],wrist[2], 0.88, 0.74);
 
-      let dMet = smin(m1, m2, 0.52);
-      dMet = smin(dMet, m3, 0.52);
-      dMet = smin(dMet, m4, 0.48);
-      dMet = smin(dMet, kb1, 0.34);
-      dMet = smin(dMet, kb2, 0.34);
-      dMet = smin(dMet, kb3, 0.32);
-      dPalm = smin(dPalm, dMet, 0.52);
+      // 2. Solid fleshy palm core (4 plump metacarpal beds + central palm volume -> ZERO gaunt bone grooves!)
+      const m1 = sdRoundCone(px,py,pz, wRad[0],wRad[1],wRad[2], mcps.index[0],mcps.index[1]-0.04,mcps.index[2], 0.58, 0.44);
+      const m2 = sdRoundCone(px,py,pz, wMid[0],wMid[1],wMid[2], mcps.middle[0],mcps.middle[1]-0.04,mcps.middle[2], 0.60, 0.45);
+      const m3 = sdRoundCone(px,py,pz, wMid[0]-0.30,wMid[1],wMid[2], mcps.ring[0],mcps.ring[1]-0.04,mcps.ring[2], 0.58, 0.44);
+      const m4 = sdRoundCone(px,py,pz, wUln[0],wUln[1],wUln[2], mcps.pinky[0],mcps.pinky[1]-0.05,mcps.pinky[2], 0.52, 0.39);
+      // Central solid palm body pillow bridging the full width smoothly
+      const dCore = sdEllipsoid(px,py,pz, palmMid[0], palmMid[1] - 0.04, palmMid[2] + 0.06, 1.88, 0.56, 1.38);
 
-      // Soft Thenar (大鱼际), Hypothenar (小鱼际), and Thumb Web (虎口)
-      const dThenar = sdRoundCone(px,py,pz, thenarA[0],thenarA[1],thenarA[2], thenarB[0],thenarB[1],thenarB[2], 0.46, 0.36);
-      const dHypo   = sdRoundCone(px,py,pz, hypoA[0],hypoA[1],hypoA[2], hypoB[0],hypoB[1],hypoB[2], 0.34, 0.25);
-      const dWeb    = sdRoundCone(px,py,pz, webA[0],webA[1],webA[2], webB[0],webB[1],webB[2], 0.24, 0.20);
-      dPalm = smin(dPalm, dThenar, 0.36);
-      dPalm = smin(dPalm, dHypo, 0.32);
-      dPalm = smin(dPalm, dWeb, 0.28);
+      // Distal palmar fleshy ridge (掌远端肉垫与指蹼过渡带)
+      const kb1 = sdRoundCone(px,py,pz, mcps.index[0],mcps.index[1]-0.08,mcps.index[2]-0.14, mcps.middle[0],mcps.middle[1]-0.08,mcps.middle[2]-0.14, 0.42, 0.43);
+      const kb2 = sdRoundCone(px,py,pz, mcps.middle[0],mcps.middle[1]-0.08,mcps.middle[2]-0.14, mcps.ring[0],mcps.ring[1]-0.08,mcps.ring[2]-0.14, 0.43, 0.42);
+      const kb3 = sdRoundCone(px,py,pz, mcps.ring[0],mcps.ring[1]-0.08,mcps.ring[2]-0.14, mcps.pinky[0],mcps.pinky[1]-0.08,mcps.pinky[2]-0.14, 0.41, 0.37);
 
-      // Carve subtle natural palmar cup hollow underneath!
-      const dHollow = sdEllipsoid(px,py,pz, hollowC[0],hollowC[1],hollowC[2], 1.25, 0.62, 0.95);
-      dPalm = smax(dPalm, -dHollow, 0.30);
+      let dMet = smin(smin(smin(m1, m2, 0.62), m3, 0.62), m4, 0.58);
+      dMet = smin(dMet, dCore, 0.55);
+      dMet = smin(smin(smin(dMet, kb1, 0.40), kb2, 0.40), kb3, 0.38);
+      dPalm = smin(dPalm, dMet, 0.58);
 
-      // 2. Smooth-blend all 5 articulated fingers seamlessly into the palm (creates real human webbing!)
+      // 3. Rich Muscular Pads: Thenar (大鱼际) + Full Solid Thumb Web (虎口三角肌群) + Hypothenar (小鱼际)
+      const dThenar   = sdRoundCone(px,py,pz, thenarA[0],thenarA[1],thenarA[2], thenarB[0],thenarB[1],thenarB[2], 0.60, 0.48);
+      const dWebEdge  = sdRoundCone(px,py,pz, webEdgeA[0],webEdgeA[1],webEdgeA[2], webEdgeB[0],webEdgeB[1],webEdgeB[2], 0.44, 0.36);
+      const dWebInner = sdRoundCone(px,py,pz, webInnerA[0],webInnerA[1],webInnerA[2], webInnerB[0],webInnerB[1],webInnerB[2], 0.50, 0.44);
+      const dWebPad   = sdEllipsoid(px,py,pz, webCore[0], webCore[1], webCore[2], 0.72, 0.52, 0.72);
+      const dHypo     = sdRoundCone(px,py,pz, hypoA[0],hypoA[1],hypoA[2], hypoB[0],hypoB[1],hypoB[2], 0.50, 0.38);
+
+      dPalm = smin(dPalm, dThenar, 0.48);
+      dPalm = smin(dPalm, dWebInner, 0.45);
+      dPalm = smin(dPalm, dWebPad, 0.45);
+      dPalm = smin(dPalm, dWebEdge, 0.38);
+      dPalm = smin(dPalm, dHypo, 0.44);
+
+      // Subtle, shallow natural palmar cup contour (gentle indentation, NEVER punches holes!)
+      const dHollow = sdEllipsoid(px,py,pz, hollowC[0],hollowC[1],hollowC[2], 1.05, 0.46, 0.85);
+      dPalm = smax(dPalm, -dHollow, 0.32);
+
+      // 4. Smoothly blend all 5 fleshy articulated fingers into the palm (plump realistic webbing!)
       let d = dPalm;
-      d = smin(d, evalFinger(0, px,py,pz), 0.24); // thumb
-      d = smin(d, evalFinger(1, px,py,pz), 0.20); // index
-      d = smin(d, evalFinger(2, px,py,pz), 0.18); // middle
-      d = smin(d, evalFinger(3, px,py,pz), 0.18); // ring
-      d = smin(d, evalFinger(4, px,py,pz), 0.19); // pinky
+      d = smin(d, evalFinger(0, px,py,pz), 0.36); // thumb -> seamless muscular thenar merge!
+      d = smin(d, evalFinger(1, px,py,pz), 0.28); // index
+      d = smin(d, evalFinger(2, px,py,pz), 0.26); // middle
+      d = smin(d, evalFinger(3, px,py,pz), 0.26); // ring
+      d = smin(d, evalFinger(4, px,py,pz), 0.27); // pinky
       return d;
     }
 
@@ -974,8 +991,8 @@
       }
       mb.addGrid(rings, true, col, 4.0, cap0, cap1);
     };
-    addEllipSleeve([pSleeve, vLerp(pSleeve, pCuff1, 0.5), pCuff1], [1.30, 1.18, 1.08], [1.10, 0.98, 0.90], [0.24,0.30,0.21], true, false);
-    addEllipSleeve([pCuff1, vLerp(pCuff1, pCuff0, 0.5), pCuff0],   [1.06, 1.02, 0.98], [0.89, 0.86, 0.83], [0.95,0.96,0.98], true, true);
+    addEllipSleeve([pSleeve, vLerp(pSleeve, pCuff1, 0.5), pCuff1], [1.34, 1.22, 1.12], [1.14, 1.04, 0.96], [0.24,0.30,0.21], true, false);
+    addEllipSleeve([pCuff1, vLerp(pCuff1, pCuff0, 0.5), pCuff0],   [1.12, 1.08, 1.04], [0.96, 0.93, 0.90], [0.95,0.96,0.98], true, true);
 
     return { mb, skel };
   }
