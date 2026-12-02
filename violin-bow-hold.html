@@ -387,48 +387,76 @@
       desc: '右肘与前臂抬过高迫使手腕向下折弯，截断大臂重力向食指的自然传导；请降肘与手腕拉成平顺斜平面。' }
   };
 
-  // --- GLSL Shaders (Realistic Subsurface Scattering Skin + Knuckle Blush + Wood/Gold/Nail) ---
+  // --- GLSL Shaders (Real-Time PBR Skin with Baked 3D SDF Ambient Occlusion + Warm Cavity Bounce + Multi-Zone Nails) ---
   const VS_SRC = `
-    attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol; attribute float aMat;
+    attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol; attribute float aMat; attribute float aAO;
     uniform mat4 uMVP;
-    varying vec3 vPos; varying vec3 vNorm; varying vec3 vCol; varying float vMat;
-    void main() { vPos = aPos; vNorm = normalize(aNorm); vCol = aCol; vMat = aMat; gl_Position = uMVP * vec4(aPos, 1.0); }
+    varying vec3 vPos; varying vec3 vNorm; varying vec3 vCol; varying float vMat; varying float vAO;
+    void main() {
+      vPos = aPos; vNorm = normalize(aNorm); vCol = aCol; vMat = aMat; vAO = aAO;
+      gl_Position = uMVP * vec4(aPos, 1.0);
+    }
   `;
   const FS_SRC = `
     precision mediump float;
     uniform vec3 uCamPos;
-    varying vec3 vPos; varying vec3 vNorm; varying vec3 vCol; varying float vMat;
+    varying vec3 vPos; varying vec3 vNorm; varying vec3 vCol; varying float vMat; varying float vAO;
+
+    float hash31(vec3 p) {
+      p = fract(p * 0.1031);
+      p += dot(p, p.yzx + 33.33);
+      return fract((p.x + p.y) * p.z);
+    }
+    float skinNoise(vec3 p) {
+      vec3 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      float n000 = hash31(i), n100 = hash31(i + vec3(1,0,0));
+      float n010 = hash31(i + vec3(0,1,0)), n110 = hash31(i + vec3(1,1,0));
+      float n001 = hash31(i + vec3(0,0,1)), n101 = hash31(i + vec3(1,0,1));
+      float n011 = hash31(i + vec3(0,1,1)), n111 = hash31(i + vec3(1,1,1));
+      return mix(mix(mix(n000,n100,f.x), mix(n010,n110,f.x), f.y),
+                 mix(mix(n001,n101,f.x), mix(n011,n111,f.x), f.y), f.z);
+    }
+
     void main() {
       vec3 N = normalize(vNorm);
-      // Only flip normals for thin open shells (like fingernails vMat==1); closed SDF skin normals are already exact outward gradients!
       if (vMat > 0.5 && !gl_FrontFacing) N = -N;
       vec3 V = normalize(uCamPos - vPos);
-      vec3 L1 = normalize(vec3(0.45, 0.85, 0.50));
+      vec3 L1 = normalize(vec3(0.42, 0.86, 0.52));
       vec3 L2 = normalize(vec3(-0.78, 0.35, -0.52));
       vec3 L3 = normalize(vec3(0.10, -0.70, 0.65));
       float ndl1 = dot(N, L1), ndl2 = dot(N, L2), ndl3 = dot(N, L3);
-      float fresnel = pow(1.0 - max(0.0, dot(N, V)), 2.9);
+      float fresnel = pow(1.0 - max(0.0, dot(N, V)), 3.0);
+      float ao = clamp(vAO, 0.22, 1.0);
       vec3 col = vCol;
+
       if (vMat < 0.5) {
-        // Real human skin: dual-lobe subsurface wrap + peach-rose terminator + subtle pore sheen
-        float wrap1 = max(0.0, (ndl1 + 0.48) / 1.48);
-        float wrap2 = max(0.0, (ndl2 + 0.42) / 1.42) * 0.40;
-        float wrap3 = max(0.0, (ndl3 + 0.32) / 1.32) * 0.22;
-        float sss = smoothstep(-0.40, 0.25, ndl1) * (1.0 - smoothstep(0.12, 0.72, ndl1)) * 0.17;
+        // Fine organic skin micro-variation (breaks up plastic uniformity!)
+        float grain = (skinNoise(vPos * 14.0) - 0.5) * 0.032 + (skinNoise(vPos * 32.0) - 0.5) * 0.018;
+        vec3 baseSkin = col + vec3(grain, grain * 0.72, grain * 0.55);
+        // Real human skin cavities (palmar cup, finger gaps, bow contact) shift toward warm deep rose-terracotta, NOT grey!
+        vec3 aoColor = mix(vec3(0.56, 0.25, 0.19), vec3(1.0), pow(ao, 0.85));
+        float wrap1 = max(0.0, (ndl1 + 0.42) / 1.42);
+        float wrap2 = max(0.0, (ndl2 + 0.38) / 1.38) * 0.34;
+        float wrap3 = max(0.0, (ndl3 + 0.28) / 1.28) * 0.18;
+        // Subsurface translucent scatter across shadow terminator
+        float sss = smoothstep(-0.36, 0.22, ndl1) * (1.0 - smoothstep(0.10, 0.68, ndl1)) * 0.19 * ao;
         vec3 H1 = normalize(L1 + V);
-        float spec = pow(max(0.0, dot(N, H1)), 26.0) * 0.095;
-        vec3 rim = vec3(1.0, 0.89, 0.82) * fresnel * 0.18;
-        col = col * (0.28 + 0.74 * wrap1 + wrap2 + wrap3) + vec3(0.95, 0.36, 0.24) * sss + vec3(spec) + rim;
+        float spec = pow(max(0.0, dot(N, H1)), 34.0) * 0.085 * ao;
+        // Soft natural skin sheen at grazing angles
+        vec3 rim = vec3(1.0, 0.88, 0.80) * fresnel * 0.14 * ao;
+        col = baseSkin * aoColor * (0.24 + 0.76 * wrap1 + wrap2 + wrap3) + vec3(0.92, 0.32, 0.20) * sss + vec3(spec) + rim;
       } else if (vMat < 1.5) {
-        float d1 = max(0.0, (ndl1 + 0.35) / 1.35), d2 = max(0.0, (ndl2 + 0.25) / 1.25) * 0.42;
+        // Natural glossy fingernail (pink bed -> ivory free edge encoded via vCol)
+        float d1 = max(0.0, (ndl1 + 0.30) / 1.30), d2 = max(0.0, (ndl2 + 0.20) / 1.20) * 0.35;
         vec3 H1 = normalize(L1 + V);
-        float spec = pow(max(0.0, dot(N, H1)), 54.0) * 0.38;
-        col = col * (0.50 + 0.56 * d1 + d2) + vec3(1.0, 0.96, 0.94) * spec + vec3(0.10) * fresnel;
+        float spec = pow(max(0.0, dot(N, H1)), 64.0) * 0.44;
+        col = col * (0.48 + 0.54 * d1 + d2) * mix(0.65, 1.0, ao) + vec3(1.0, 0.98, 0.96) * spec + vec3(0.10) * fresnel;
       } else if (vMat < 2.5) {
         float d1 = max(0.0, ndl1), d2 = max(0.0, ndl2) * 0.35;
         vec3 H1 = normalize(L1 + V), H2 = normalize(L2 + V);
-        float spec = pow(max(0.0, dot(N, H1)), 44.0) * 0.38 + pow(max(0.0, dot(N, H2)), 28.0) * 0.15;
-        col = col * (0.28 + 0.76 * d1 + d2) + vec3(1.0, 0.95, 0.90) * spec + vec3(0.14) * fresnel;
+        float spec = pow(max(0.0, dot(N, H1)), 48.0) * 0.40 + pow(max(0.0, dot(N, H2)), 28.0) * 0.15;
+        col = col * (0.26 + 0.76 * d1 + d2) * mix(0.55, 1.0, ao) + vec3(1.0, 0.95, 0.90) * spec + vec3(0.14) * fresnel;
       } else if (vMat < 3.5) {
         float wire = 0.92 + 0.08 * sin(vPos.x * 46.0);
         float d1 = max(0.0, ndl1), d2 = max(0.0, ndl2) * 0.45;
@@ -437,7 +465,7 @@
         col = col * wire * (0.34 + 0.70 * d1 + d2) + mix(col, vec3(1.0), 0.65) * spec + vec3(0.22) * fresnel;
       } else if (vMat < 4.5) {
         float d1 = max(0.0, (ndl1 + 0.30) / 1.30), d2 = max(0.0, ndl2) * 0.35;
-        col = col * (0.32 + 0.70 * d1 + d2) + vec3(0.08) * fresnel;
+        col = col * (0.30 + 0.70 * d1 + d2) * mix(0.68, 1.0, ao) + vec3(0.06) * fresnel;
       } else {
         float d1 = max(0.0, (ndl1 + 0.35) / 1.35);
         vec3 H1 = normalize(L1 + V);
@@ -454,7 +482,7 @@
     return s;
   }
 
-  let prog, aPos, aNorm, aCol, aMat, uMVP, uCamPos;
+  let prog, aPos, aNorm, aCol, aMat, aAO, uMVP, uCamPos;
   let handBufs = {}, propBufs = {};
   if (gl) {
     prog = gl.createProgram();
@@ -463,19 +491,21 @@
     gl.linkProgram(prog); gl.useProgram(prog);
     aPos = gl.getAttribLocation(prog, 'aPos'); aNorm = gl.getAttribLocation(prog, 'aNorm');
     aCol = gl.getAttribLocation(prog, 'aCol'); aMat = gl.getAttribLocation(prog, 'aMat');
+    aAO  = gl.getAttribLocation(prog, 'aAO');
     uMVP = gl.getUniformLocation(prog, 'uMVP'); uCamPos = gl.getUniformLocation(prog, 'uCamPos');
   }
 
   function uploadMeshToGL(mb) {
     const useU32 = extUint && (mb.pos.length / 3) > 65000;
     const b = {
-      pos: gl.createBuffer(), norm: gl.createBuffer(), col: gl.createBuffer(), mat: gl.createBuffer(), idx: gl.createBuffer(),
+      pos: gl.createBuffer(), norm: gl.createBuffer(), col: gl.createBuffer(), mat: gl.createBuffer(), ao: gl.createBuffer(), idx: gl.createBuffer(),
       count: mb.idx.length, idxType: useU32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT
     };
     gl.bindBuffer(gl.ARRAY_BUFFER, b.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.pos), gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, b.norm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.norm), gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, b.col); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.col), gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, b.mat); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.mat), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.ao); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.ao), gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.idx);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, useU32 ? new Uint32Array(mb.idx) : new Uint16Array(mb.idx), gl.STATIC_DRAW);
     return b;
@@ -487,20 +517,22 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, b.norm); gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, b.col); gl.enableVertexAttribArray(aCol); gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, b.mat); gl.enableVertexAttribArray(aMat); gl.vertexAttribPointer(aMat, 1, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.ao); gl.enableVertexAttribArray(aAO); gl.vertexAttribPointer(aAO, 1, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.idx);
     gl.drawElements(gl.TRIANGLES, b.count, b.idxType, 0);
   }
 
   // --- Parametric Mesh Builder (for Bow, Cuff, Fingernails, Arrows, Ring) ---
   class MeshBuilder {
-    constructor() { this.pos = []; this.norm = []; this.col = []; this.mat = []; this.idx = []; }
-    addGrid(rings, closedU, color, mat, capStart = false, capEnd = false) {
+    constructor() { this.pos = []; this.norm = []; this.col = []; this.mat = []; this.ao = []; this.idx = []; }
+    addGrid(rings, closedU, color, mat, capStart = false, capEnd = false, colFn = null) {
       const R = rings.length, S = rings[0].length, base = this.pos.length / 3;
       const vertNorms = Array.from({ length: R * S }, () => [0, 0, 0]);
       const tris = [];
       for (let r = 0; r < R; r++) for (let s = 0; s < S; s++) {
         const p = rings[r][s];
-        this.pos.push(p[0], p[1], p[2]); this.col.push(color[0], color[1], color[2]); this.mat.push(mat);
+        const c = colFn ? colFn(r / Math.max(1, R - 1), s / Math.max(1, S - 1)) : color;
+        this.pos.push(p[0], p[1], p[2]); this.col.push(c[0], c[1], c[2]); this.mat.push(mat); this.ao.push(1.0);
       }
       const addTri = (i0, i1, i2) => {
         tris.push(i0, i1, i2);
@@ -521,13 +553,13 @@
       if (capStart) {
         const c = rings[0].reduce((a, p) => vAdd(a, p), [0,0,0]).map(v => v / S), ci = this.pos.length / 3;
         const n0 = vNorm(vCross(vSub(rings[0][1], c), vSub(rings[0][0], c)));
-        this.pos.push(c[0], c[1], c[2]); this.norm.push(n0[0], n0[1], n0[2]); this.col.push(color[0], color[1], color[2]); this.mat.push(mat);
+        this.pos.push(c[0], c[1], c[2]); this.norm.push(n0[0], n0[1], n0[2]); this.col.push(color[0], color[1], color[2]); this.mat.push(mat); this.ao.push(1.0);
         for (let s = 0; s < S; s++) this.idx.push(ci, base + ((s + 1) % S), base + s);
       }
       if (capEnd) {
         const last = R - 1, lb = base + last * S, c = rings[last].reduce((a, p) => vAdd(a, p), [0,0,0]).map(v => v / S), ci = this.pos.length / 3;
         const n1 = vNorm(vCross(vSub(rings[last][0], c), vSub(rings[last][1], c)));
-        this.pos.push(c[0], c[1], c[2]); this.norm.push(n1[0], n1[1], n1[2]); this.col.push(color[0], color[1], color[2]); this.mat.push(mat);
+        this.pos.push(c[0], c[1], c[2]); this.norm.push(n1[0], n1[1], n1[2]); this.col.push(color[0], color[1], color[2]); this.mat.push(mat); this.ao.push(1.0);
         for (let s = 0; s < S; s++) this.idx.push(ci, lb + s, lb + ((s + 1) % S));
       }
     }
@@ -569,73 +601,76 @@
       let N = vSub(dorsalHint, vMul(T, vDot(dorsalHint, T)));
       N = vNorm(N);
       const B = vCross(T, N);
-      const nailCol = [0.98, 0.87, 0.83];
-      const rings = [], uSteps = 7, vSteps = 8;
+      const bedCol = [0.95, 0.77, 0.72], freeEdgeCol = [0.98, 0.94, 0.90], moonCol = [0.97, 0.89, 0.85];
+      const rings = [], uSteps = 8, vSteps = 9;
       for (let i = 0; i <= uSteps; i++) {
         const u = i / uSteps;
-        const pos = vLerp(dip, tip, 0.30 + u * 0.66);
+        const pos = vLerp(dip, tip, 0.34 + u * 0.62);
         const rBase = rDip * (1 - u) + rTip * u;
-        const dome = u > 0.72 ? Math.sqrt(Math.max(0.15, 1 - Math.pow((u - 0.72) / 0.28, 2))) : 1.0;
-        const arch = Math.sin(u * Math.PI * 0.85 + 0.18);
-        const halfA = 0.64 * arch;
-        const r = rBase * dome + 0.022;
+        const dome = u > 0.70 ? Math.sqrt(Math.max(0.22, 1 - Math.pow((u - 0.70) / 0.30, 2))) : 1.0;
+        const arch = Math.sin(u * Math.PI * 0.88 + 0.14);
+        const halfA = 0.58 * arch;
+        // Recessed almost flush into the dorsal fingertip (no floating sticker look!)
+        const r = rBase * dome + 0.010;
         const ring = [];
         for (let j = 0; j <= vSteps; j++) {
           const a = -halfA + 2 * halfA * (j / vSteps);
-          ring.push(vAdd(pos, vAdd(vMul(N, Math.cos(a) * r), vMul(B, Math.sin(a) * r * 1.05))));
+          ring.push(vAdd(pos, vAdd(vMul(N, Math.cos(a) * r), vMul(B, Math.sin(a) * r * 1.02))));
         }
         rings.push(ring);
       }
-      this.addGrid(rings, false, nailCol, 1.0, false, false);
+      this.addGrid(rings, false, bedCol, 1.0, false, false, (u) => {
+        if (u < 0.22) return vLerp(moonCol, bedCol, u / 0.22);
+        if (u > 0.76) return vLerp(bedCol, freeEdgeCol, (u - 0.76) / 0.24);
+        return bedCol;
+      });
     }
   }
 
-  // --- REAL HUMAN HAND ANATOMY: Articulated Skeleton + Signed Distance Field (SDF) + Marching Tetrahedra! ---
+  // --- REAL HUMAN HAND ANATOMY: Compact Natural Teacher Proportions (Photo 4 Matched!) ---
   function getHandSkeleton(poseKey) {
     const sx = (poseKey === 'tip') ? -0.78 : 0;
     const isW = poseKey === 'wrist';
     const wy = isW ? 0.22 : 0;
-    // Wrist aligned naturally behind middle/ring metacarpals
     const forearm = isW
       ? [[-3.1, 4.45, -5.2], [-1.32, 2.65, -3.22]]
-      : [[-2.45 + sx, 1.48, -5.8], [-1.25 + sx, 1.62, -3.32]];
+      : [[-2.40 + sx, 1.48, -5.8], [-1.30 + sx, 1.60, -3.32]];
     const wrist = forearm[1];
 
-    // 4 realistic anatomical MCP knuckle joints (gently arched across the hand, middle highest, pinky slightly lower/recessed)
+    // Compact, relaxed human MCP spacing matching teacher's Photo 4 (NOT wide spider-claw!)
+    // Middle & Ring close as a relaxed central pair; Index slightly leaning right; Pinky tucked cleanly beside Ring
     const mcps = {
-      index:  [ 1.12 + sx, 1.68 + wy, -0.82],
-      middle: [-0.36 + sx, 1.88 + wy, -0.96],
-      ring:   [-1.42 + sx, 1.84 + wy, -1.04],
-      pinky:  [-2.62 + sx, 1.66 + wy, -1.16]
+      index:  [ 0.86 + sx, 1.66 + wy, -0.82],
+      middle: [-0.36 + sx, 1.84 + wy, -0.94],
+      ring:   [-1.26 + sx, 1.80 + wy, -1.02],
+      pinky:  [-2.32 + sx, 1.64 + wy, -1.14]
     };
 
-    // Real 3-phalanx articulated joints: [MCP, PIP, DIP, TIP] (straighter bone segments bending cleanly at real joints!)
     let joints = {
       thumb: [
-        [-0.36 + sx, 1.12 + wy * 0.35, -2.50], // CMC (radial wrist base)
-        [-0.32 + sx, 0.28 + wy * 0.15, -1.96], // MCP
-        [-0.64 + sx, -0.90, -1.02],            // IP (clean outward bend forming O-ring!)
-        [-0.68 + sx, -0.32, -0.16]             // TIP kissing frog throat / leather junction
+        [-0.45 + sx, 1.12 + wy * 0.35, -2.50],
+        [-0.42 + sx, 0.26 + wy * 0.15, -1.96],
+        [-0.72 + sx, -0.90, -1.02],
+        [-0.70 + sx, -0.32, -0.16]
       ],
-      index:  [mcps.index,  [1.48 + sx, 0.96, 0.08],  [1.68 + sx, 0.12, 0.44],  [1.56 + sx, -0.56, 0.20]],
-      middle: [mcps.middle, [-0.46 + sx, 1.00, 0.06], [-0.62 + sx, -0.26, 0.48], [-0.78 + sx, -1.18, 0.28]],
-      ring:   [mcps.ring,   [-1.52 + sx, 0.98, 0.06], [-1.68 + sx, -0.24, 0.46], [-1.80 + sx, -1.12, 0.28]],
-      pinky:  [mcps.pinky,  [-2.94 + sx, 1.38, -0.54],[-3.14 + sx, 0.88, -0.14], [-3.16 + sx, 0.31, 0.02]]
+      index:  [mcps.index,  [1.30 + sx, 0.96, 0.08],  [1.56 + sx, 0.16, 0.42],  [1.46 + sx, -0.52, 0.20]],
+      middle: [mcps.middle, [-0.46 + sx, 0.98, 0.08], [-0.62 + sx, -0.24, 0.46], [-0.76 + sx, -1.16, 0.26]],
+      ring:   [mcps.ring,   [-1.40 + sx, 0.96, 0.08], [-1.54 + sx, -0.22, 0.45], [-1.68 + sx, -1.10, 0.26]],
+      pinky:  [mcps.pinky,  [-2.74 + sx, 1.38, -0.52],[-3.00 + sx, 0.88, -0.12], [-3.08 + sx, 0.32, 0.02]]
     };
 
     if (poseKey === 'tip') {
-      // Slides toward screw + pinky locks straight + thumb flattens
-      joints.pinky = [mcps.pinky, [-3.46, 1.32, -0.80], [-3.94, 0.82, -0.38], [-4.38, 0.32, -0.02]];
+      joints.pinky = [mcps.pinky, [-3.30, 1.30, -0.78], [-3.86, 0.80, -0.36], [-4.38, 0.32, -0.02]];
       joints.thumb = [
-        [-0.36 + sx, 1.10, -2.45],
-        [-0.56 + sx, 0.36, -1.78],
-        [-0.82 + sx, -0.20, -0.90],
-        [-0.90 + sx, -0.32, -0.16]
+        [-0.45 + sx, 1.10, -2.45],
+        [-0.64 + sx, 0.34, -1.78],
+        [-0.86 + sx, -0.20, -0.90],
+        [-0.92 + sx, -0.32, -0.16]
       ];
       joints.middle[2] = [-0.60 + sx, -0.04, 0.46];
       joints.middle[3] = [-0.72 + sx, -0.78, 0.36];
-      joints.ring[2]   = [-1.66 + sx, -0.02, 0.45];
-      joints.ring[3]   = [-1.76 + sx, -0.74, 0.35];
+      joints.ring[2]   = [-1.52 + sx, -0.02, 0.45];
+      joints.ring[3]   = [-1.64 + sx, -0.74, 0.35];
     }
     return { forearm, wrist, mcps, joints };
   }
@@ -734,8 +769,8 @@
       const m2 = sdRoundCone(px,py,pz, wMid[0],wMid[1],wMid[2], mcps.middle[0],mcps.middle[1]-0.04,mcps.middle[2], 0.60, 0.45);
       const m3 = sdRoundCone(px,py,pz, wMid[0]-0.30,wMid[1],wMid[2], mcps.ring[0],mcps.ring[1]-0.04,mcps.ring[2], 0.58, 0.44);
       const m4 = sdRoundCone(px,py,pz, wUln[0],wUln[1],wUln[2], mcps.pinky[0],mcps.pinky[1]-0.05,mcps.pinky[2], 0.52, 0.39);
-      // Central solid palm body pillow bridging the full width smoothly
-      const dCore = sdEllipsoid(px,py,pz, palmMid[0], palmMid[1] - 0.04, palmMid[2] + 0.06, 1.88, 0.56, 1.38);
+      // Central solid palm body pillow bridging the compact realistic width smoothly
+      const dCore = sdEllipsoid(px,py,pz, palmMid[0], palmMid[1] - 0.04, palmMid[2] + 0.06, 1.56, 0.56, 1.36);
 
       // Distal palmar fleshy ridge (掌远端肉垫与指蹼过渡带)
       const kb1 = sdRoundCone(px,py,pz, mcps.index[0],mcps.index[1]-0.08,mcps.index[2]-0.14, mcps.middle[0],mcps.middle[1]-0.08,mcps.middle[2]-0.14, 0.42, 0.43);
@@ -869,6 +904,36 @@
     const selRgb   = selIdx >= 0 ? FINGERS_INFO[selIdx].rgb : null;
     const eps = 0.035;
 
+    // Approximate Bow SDF (stick + frog) so we bake REAL dark contact shadows where fingers touch the bow!
+    function sdBow(px, py, pz) {
+      const dStick = sdRoundCone(px,py,pz, -5.2,0,0, 9.6,0,0, 0.26, 0.24);
+      const bx = Math.max(-3.68, Math.min(-0.85, px));
+      const by = Math.max(-1.52, Math.min(-0.22, py));
+      const bz = Math.max(-0.21, Math.min( 0.21, pz));
+      const dFrog = Math.hypot(px - bx, py - by, pz - bz);
+      return Math.min(dStick, dFrog);
+    }
+
+    function computeAO(px, py, pz, nx, ny, nz) {
+      // 5-tap analytical SDF ambient occlusion (palmar cup, finger crevices, AND bow contact shadows!)
+      let occ = 0.0, weight = 0.95;
+      const steps = [0.09, 0.20, 0.38, 0.65, 1.00];
+      for (let i = 0; i < 5; i++) {
+        const s = steps[i];
+        const qx = px + nx * s, qy = py + ny * s, qz = pz + nz * s;
+        const d = Math.min(evalSDF(qx, qy, qz), sdBow(qx, qy, qz));
+        occ += Math.max(0, s - d) * weight;
+        weight *= 0.56;
+      }
+      return Math.max(0.24, Math.min(1.0, 1.0 - occ * 0.85));
+    }
+
+    // Joint centers for realistic skin crease shading around PIP & DIP joints!
+    const creasePts = [];
+    for (const k of ['thumb','index','middle','ring','pinky']) {
+      creasePts.push(skel.joints[k][1], skel.joints[k][2]);
+    }
+
     function getEdgeVert(iA, jA, kA, vA, iB, jB, kB, vB) {
       let id1 = idx3(iA, jA, kA), id2 = idx3(iB, jB, kB);
       if (id1 > id2) { const tmp = id1; id1 = id2; id2 = tmp; }
@@ -887,13 +952,25 @@
       const gz = evalSDF(px, py, pz + eps) - evalSDF(px, py, pz - eps);
       const n = vNorm([gx, gy, gz]);
 
-      // Natural human skin tone micro-variation (subtle warm pink blush on fingertips & knuckles!)
+      // Real 3D Baked Ambient Occlusion + Bow Contact Shadow!
+      let ao = computeAO(px, py, pz, n[0], n[1], n[2]);
+
+      // Anatomical skin tone map: fairer dorsum (+Y), warmer/rosier palmar side (-Y) & fingertips, subtle PIP/DIP joint creases!
       const [fIdx, fDist] = evalFingerWeights(px, py, pz);
-      let col = skinBase;
-      if (fDist < 0.14) {
-        // Subtle warm fingertip/joint blush
-        const blush = Math.max(0, 1 - fDist / 0.14) * 0.16;
-        col = vLerp(skinBase, blushCol, blush);
+      const palmarFactor = Math.max(0, Math.min(1, (-n[1] + 0.25) * 0.65));
+      let col = vLerp(skinBase, [0.94, 0.70, 0.60], palmarFactor * 0.45);
+      if (fDist < 0.16) {
+        const blush = Math.max(0, 1 - fDist / 0.16) * 0.22;
+        col = vLerp(col, blushCol, blush);
+      }
+      // Subtle warm joint crease shading near PIP/DIP bends
+      for (let c = 0; c < creasePts.length; c++) {
+        const cp = creasePts[c];
+        const dc = Math.hypot(px - cp[0], py - cp[1], pz - cp[2]);
+        if (dc < 0.36) {
+          const cf = Math.exp(-Math.pow((dc - 0.22) / 0.08, 2)) * 0.10;
+          ao *= (1.0 - cf);
+        }
       }
       if (poseKey === 'tip' && (fIdx === 4 || fIdx === 0) && fDist < 0.08) {
         col = vLerp(col, errCol, Math.max(0, 1 - fDist / 0.08));
@@ -906,6 +983,7 @@
       mb.norm.push(n[0], n[1], n[2]);
       mb.col.push(col[0], col[1], col[2]);
       mb.mat.push(0.0);
+      mb.ao.push(ao);
       edgeCache.set(key, vi);
       return vi;
     }
