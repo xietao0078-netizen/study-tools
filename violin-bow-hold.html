@@ -4,1382 +4,1076 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="握弓3D模型" />
-  <title>古典小提琴右手握弓 · 真人写实 3D 力学模型与纠偏对照</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="右手握弓" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f3ec" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141210" />
+  <script>try { var _t = localStorage.getItem('bow_hold_theme'); if (_t === 'light' || _t === 'dark') document.documentElement.dataset.theme = _t; } catch (e) {}</script>
+  <title>小提琴右手握弓 · 3D 力学模型</title>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --card-2: #0f172a; --border: #334155;
-      --fg: #f1f5f9; --muted: #94a3b8; --code: #38bdf8;
-      --primary: #3b82f6; --primary-fg: #ffffff; --accent: #1e3a5f;
-      --link: #60a5fa; --ok: #10b981; --warn: #f59e0b; --err: #ef4444;
-      --overlay: rgba(15, 23, 42, 0.86);
+      --bg: #f6f3ec; --card: #fffdf8; --raise-2: #fffdf8; --fill: rgba(30, 27, 24, 0.055);
+      --ink: #1e1b18; --ink-2: #4b443a; --muted: #756d61; --faint: #a59d90; --border: rgba(30, 27, 24, 0.11);
+      --accent: #1e1b18; --on-accent: #fffdf8; --accent-soft: rgba(30, 27, 24, 0.07);
+      --ok: #23794f; --ok-soft: #dff0e5; --ok-solid: #2f8f60; --on-ok: #fff;
+      --err: #c53c33; --err-soft: #f9e1dd; --err-solid: #cf4a40; --on-err: #fff;
+      --seg-on-shadow: 0 0 0 1px rgba(30, 27, 24, 0.08), 0 2px 5px -1px rgba(60, 45, 20, 0.18);
+      --sheet: #fffdf8; --card-ring: 0 0 0 1px rgba(30, 27, 24, 0.11);
+      --num: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --serif: ui-serif, "New York", "Iowan Old Style", "Songti SC", Georgia, serif;
+      /* 五根手指的颜色，和 3D 里的圆点、箭头一致（脚本里 FINGERS_INFO 的 color 要跟着改） */
+      --f1: #f59e0b; --f2: #ef4444; --f3: #10b981; --f4: #8b6fd6; --f5: #3b82f6;
+      color-scheme: light;
     }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f6f4ef; --card: #ffffff; --card-2: #f8fafc; --border: #e2e8f0;
-        --fg: #0f172a; --muted: #475569; --code: #0284c7;
-        --primary: #2563eb; --primary-fg: #ffffff; --accent: #eff6ff;
-        --link: #2563eb; --ok: #059669; --warn: #d97706; --err: #dc2626;
-        --overlay: rgba(255, 255, 255, 0.92);
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #141210; --card: #1e1b18; --raise-2: #39342e; --fill: rgba(255, 244, 230, 0.06);
+        --ink: #f2ebe1; --ink-2: #d6cdc0; --muted: #a0978b; --faint: #6f675e; --border: rgba(255, 244, 230, 0.10);
+        --accent: #f2ebe1; --on-accent: #1e1b18; --accent-soft: rgba(255, 244, 230, 0.10);
+        --ok: #63c594; --ok-soft: rgba(99, 197, 148, 0.16); --ok-solid: #63c594; --on-ok: #0c2a1b;
+        --err: #f0705f; --err-soft: rgba(240, 112, 95, 0.16); --err-solid: #f0705f; --on-err: #36100a;
+        --seg-on-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 4px 10px -4px rgba(0, 0, 0, 0.6);
+        --sheet: #26221e; --card-ring: none;
+        color-scheme: dark;
       }
     }
+    :root[data-theme="dark"] {
+      --bg: #141210; --card: #1e1b18; --raise-2: #39342e; --fill: rgba(255, 244, 230, 0.06);
+      --ink: #f2ebe1; --ink-2: #d6cdc0; --muted: #a0978b; --faint: #6f675e; --border: rgba(255, 244, 230, 0.10);
+      --accent: #f2ebe1; --on-accent: #1e1b18; --accent-soft: rgba(255, 244, 230, 0.10);
+      --ok: #63c594; --ok-soft: rgba(99, 197, 148, 0.16); --ok-solid: #63c594; --on-ok: #0c2a1b;
+      --err: #f0705f; --err-soft: rgba(240, 112, 95, 0.16); --err-solid: #f0705f; --on-err: #36100a;
+      --seg-on-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 4px 10px -4px rgba(0, 0, 0, 0.6);
+      --sheet: #26221e; --card-ring: none;
+      color-scheme: dark;
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { background: var(--bg); }
     body {
-      margin: 0;
-      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(24px + env(safe-area-inset-bottom, 0px));
-      background: var(--bg); color: var(--fg);
+      margin: 0; height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); line-height: 1.45;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+      -webkit-font-smoothing: antialiased;
+      padding: calc(max(env(safe-area-inset-top, 0px), 10px) + 4px) 12px max(12px, env(safe-area-inset-bottom, 0px));
     }
-    .container { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    h1 { margin: 0; font-size: 19px; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    h2 { margin: 0; font-size: 14px; font-weight: 700; }
-    .pill { font-size: 12px; font-weight: 400; padding: 2px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
-    .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
-    .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    button { font-family: inherit; font-size: 12px; cursor: pointer; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--fg); padding: 6px 11px; transition: all 0.15s ease; }
-    button:hover { border-color: var(--primary); }
-    .mode-btn { font-weight: 500; padding: 7px 12px; }
-    .mode-btn.active-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
-    .mode-btn.active-warn { background: var(--err); color: #fff; border-color: var(--err); }
-    .preset-btn { background: var(--card-2); padding: 5px 10px; border-radius: 6px; }
-    .preset-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
-    .zone-btn { background: var(--card-2); padding: 5px 10px; border-radius: 6px; }
-    .zone-btn.active { background: var(--accent); color: var(--fg); border-color: var(--primary); font-weight: 600; }
-    .link-btn { background: transparent; border: none; color: var(--link); padding: 0; font-size: 12px; }
-    .link-btn:hover { text-decoration: underline; border: none; }
+    @media (min-width: 641px) { body { padding: 16px 20px 18px; } }
+    button { font-family: inherit; touch-action: manipulation; cursor: pointer; }
+    .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-    .grid-main { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
-    @media (min-width: 1024px) { .grid-main { grid-template-columns: 7fr 5fr; } }
-    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 768px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-    .card-pad { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .bar { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .bar-strip { padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--card-2); font-size: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-    .bar-top { border-bottom: none; border-top: 1px solid var(--border); }
+    /* ---------- 独立应用顶栏 ---------- */
+    .topbar {
+      width: 100%; max-width: 580px; margin: 0 auto 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    .brand h1 { margin: 0; font-family: var(--serif); font-size: 18px; font-weight: 700; letter-spacing: 0.01em; color: var(--ink); white-space: nowrap; }
+    .brand span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .theme-btn {
+      height: 32px; padding: 0 11px; border: 0; border-radius: 999px;
+      background: var(--fill); color: var(--ink-2);
+      font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+    }
+    .theme-btn .ico { width: 15px; height: 15px; }
 
+    /* ---------- 主布局：手机单栏，桌面左右双栏 ---------- */
+    .app {
+      flex: 1; min-height: 0; width: 100%; max-width: 580px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .col-stage { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+    .col-info { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+
+    @media (min-width: 880px) {
+      .topbar { max-width: 1180px; margin-bottom: 10px; }
+      .brand h1 { font-size: 20px; }
+      .app {
+        max-width: 1180px; display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(370px, 430px);
+        gap: 14px; align-items: stretch;
+      }
+      .col-stage { min-height: 0; flex-shrink: 1; }
+      .stage { flex: 1 !important; height: auto !important; min-height: 460px; }
+      .cards { display: grid !important; grid-template-columns: 1fr; overflow-x: visible !important; margin: 0 !important; padding: 0 0 6px !important; }
+      .fix { flex: none !important; }
+      .cards-title-hint { display: none; }
+    }
+
+    /* ---------- 姿势：标准 / 两种错误 ---------- */
+    .seg { display: flex; gap: 2px; background: var(--fill); border-radius: 14px; padding: 4px; flex-shrink: 0; }
+    .seg button {
+      flex: 1 1 0; min-width: 0; height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--muted);
+      font-size: 14.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg button.active { background: var(--raise-2); color: var(--ink); box-shadow: var(--seg-on-shadow); }
+    .mark { width: 16px; height: 16px; border-radius: 50%; font-size: 11px; font-weight: 800; line-height: 16px; text-align: center; flex: none; font-family: var(--num); }
+    .mark.ok { background: var(--ok-soft); color: var(--ok); }
+    .mark.bad { background: var(--err-soft); color: var(--err); }
+    .seg button.active .mark.ok { background: var(--ok-solid); color: var(--on-ok); }
+    .seg button.active .mark.bad { background: var(--err-solid); color: var(--on-err); }
+
+    /* ---------- 3D 区 ---------- */
     .stage {
-      position: relative; width: 100%; height: 470px;
-      background: radial-gradient(circle at 50% 44%, #202838 0%, #0d111a 100%);
+      position: relative; flex: 0 0 auto; height: clamp(230px, 41dvh, 400px);
+      border-radius: 22px; overflow: hidden; touch-action: none;
+      background: radial-gradient(90% 75% at 50% 38%, #4a4037 0%, #2a2520 48%, #191613 100%);
+      box-shadow: 0 16px 30px -20px rgba(0, 0, 0, 0.5);
     }
-    @media (prefers-color-scheme: light) {
-      .stage { background: radial-gradient(circle at 50% 44%, #ffffff 0%, #e5ecf4 100%); }
-    }
-    @media (max-width: 640px) { .stage { height: 390px; } }
-    .stage canvas {
-      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
-      touch-action: none; user-select: none; -webkit-user-select: none;
-    }
+    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
     #gl-canvas { z-index: 1; }
     #hud-canvas { z-index: 2; cursor: grab; }
     #hud-canvas:active { cursor: grabbing; }
-
-    .badge-title { font-weight: 600; }
-    .badge-title.ok { color: var(--ok); }
-    .badge-title.err { color: var(--err); }
-    .badge-desc { color: var(--muted); }
-
-    .reset-ctrl { position: absolute; bottom: 10px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 6px; }
-    .reset-ctrl button {
-      background: var(--overlay); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-      padding: 6px 12px; border-radius: 8px; font-weight: 500;
+    .stage-loading { position: absolute; inset: 0 0 46px; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 13px; color: rgba(255, 244, 230, 0.65); pointer-events: none; }
+    .stage-loading.hidden { display: none; }
+    .stage-loading.error { color: #f0705f; }
+    .stage-tools { position: absolute; right: 12px; top: 12px; z-index: 4; display: flex; gap: 6px; }
+    .round-btn {
+      height: 34px; border-radius: 999px; border: 0; padding: 0 12px 0 9px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      background: rgba(20, 18, 16, 0.72); color: #f2ebe1; font-size: 13px; font-weight: 600;
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     }
+    .round-btn .ico { width: 16px; height: 16px; }
+    .round-btn.on { background: #f2ebe1; color: #1e1b18; }
+    .views {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x;
+      background: linear-gradient(180deg, transparent, rgba(20, 18, 16, 0.62));
+    }
+    .views::-webkit-scrollbar { display: none; }
+    .views button {
+      flex: none; height: 30px; padding: 0 12px; border-radius: 999px; border: 0; font-size: 13px; font-weight: 600; white-space: nowrap;
+      background: rgba(20, 18, 16, 0.7); color: #c4bbae;
+    }
+    .views button.active { background: #f4eee2; color: #1e1b18; }
+    .pop {
+      position: absolute; right: 12px; top: 52px; width: 210px; z-index: 5; display: none; flex-direction: column;
+      background: #26221e; color: #f2ebe1; border: 1px solid rgba(255, 244, 230, 0.10); border-radius: 16px; padding: 4px 14px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+    .pop.open { display: flex; }
+    .pop label { display: flex; align-items: center; justify-content: space-between; min-height: 37px; font-size: 14px; border-top: 1px solid rgba(255, 244, 230, 0.10); cursor: pointer; }
+    .pop label:first-child { border-top: 0; }
+    input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: none; margin: 0; width: 44px; height: 26px; border-radius: 13px; background: #4a443c; position: relative; transition: background 0.2s; cursor: pointer; }
+    input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #f4eee2; transition: transform 0.2s; }
+    input[type="checkbox"]:checked { background: #f2ebe1; }
+    input[type="checkbox"]:checked::after { background: #1e1b18; transform: translateX(18px); }
 
-    .legend-strip { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 11.5px; align-items: center; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-    .leg-item { display: inline-flex; align-items: center; gap: 4px; }
-    .checks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); }
-    .checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
-    .checks input { accent-color: var(--primary); }
+    /* ---------- 五根手指：既是图例，也是选择器 ---------- */
+    .fingers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; flex-shrink: 0; }
+    .fingers button {
+      height: 40px; border: 0; border-radius: 12px; background: var(--fill); color: var(--muted);
+      font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 2px; white-space: nowrap;
+    }
+    .fingers button.active { background: var(--raise-2); color: var(--ink); box-shadow: 0 0 0 2px var(--c) inset; }
+    .num { width: 18px; height: 18px; border-radius: 50%; background: var(--c); color: #fff; font: 700 11px/18px var(--num); text-align: center; flex: none; }
 
-    .sidebar { display: flex; flex-direction: column; gap: 14px; }
-    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .muted-sm { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.55; }
-    .bars { display: flex; flex-direction: column; gap: 8px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
-    .bar-track { height: 8px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border); overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    /* ---------- 信息面板：要点 / 受力 / 手指 / 纠偏 ---------- */
+    .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--card); border-radius: 20px; overflow: hidden; box-shadow: var(--card-ring); }
+    .tabs { display: flex; flex-shrink: 0; padding: 0 8px; border-bottom: 1px solid var(--border); }
+    .tabs button { flex: 1; height: 42px; border: 0; background: transparent; color: var(--muted); font-size: 14.5px; font-weight: 600; position: relative; }
+    .tabs button.active { color: var(--ink); }
+    .tabs button.active::after { content: ""; position: absolute; left: 28%; right: 28%; bottom: -1px; height: 2px; border-radius: 2px; background: var(--ink); }
+    .pane { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 16px 16px; display: none; }
+    .pane.active { display: block; }
+    .pane h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+    .pane p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+    .ref { display: inline-block; margin-bottom: 8px; font-size: 12px; color: var(--muted); background: var(--fill); border-radius: 999px; padding: 2px 10px; font-family: var(--num); }
+    .hint { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+    .pane p.hint { color: var(--muted); font-size: 13px; }
+    .callout {
+      margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--fill);
+      font-size: 13px; line-height: 1.6; color: var(--ink-2);
+    }
+    .callout b { color: var(--ink); }
+    .how { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; margin: 12px 0 0; border-top: 1px solid var(--border); }
+    .how dt, .how dd { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    .how dt { color: var(--muted); } .how dd { color: var(--ink-2); }
+    .fix .link-btn { margin: 4px 0 6px; height: 34px; font-size: 13.5px; }
+    .link-btn { margin-top: 12px; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700; }
 
-    .f-list { display: flex; flex-direction: column; gap: 8px; }
-    .finger-card { padding: 10px 11px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); cursor: pointer; transition: all 0.15s ease; font-size: 12px; }
-    .finger-card:hover { border-color: var(--primary); }
-    .finger-card.selected { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
-    .f-title { font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-    .f-contact { margin-top: 4px; color: var(--fg); font-size: 11.5px; }
-    .f-role { margin-top: 2px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+    .zone { margin-bottom: 10px; }
+    #zoneExplain { font-size: 13.5px; line-height: 1.6; }
+    .zone button { height: 34px; font-size: 13.5px; }
+    .bars { display: grid; gap: 7px; margin-top: 12px; }
+    .bar { display: grid; grid-template-columns: 18px 46px 1fr 82px; align-items: center; gap: 8px; font-size: 13px; }
+    .bar .track { height: 8px; border-radius: 4px; background: var(--accent-soft); overflow: hidden; }
+    .bar .fill { height: 100%; border-radius: 4px; background: var(--c); transition: width 0.3s; }
+    .bar .pct { font-family: var(--num); font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; white-space: nowrap; }
+    .bar .pct.warn { color: var(--err); font-weight: 700; }
 
-    .tip-box { padding: 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
-    code { color: var(--code); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
-    .err-txt { color: var(--err); }
+    .fdetail dt { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 10px; }
+    .fdetail dd { margin: 2px 0 0; font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+    .fdetail dd b { color: var(--ink); }
+    .flist { display: grid; gap: 4px; }
+    .flist button { display: grid; grid-template-columns: 18px 1fr 16px; gap: 10px; align-items: center; text-align: left; width: 100%; min-height: 48px; border: 0; background: transparent; color: var(--ink); border-top: 1px solid var(--border); padding: 6px 0; }
+    .flist button:first-child { border-top: 0; }
+    .flist b { font-size: 14.5px; font-weight: 600; display: block; }
+    .flist small { font-size: 12.5px; color: var(--muted); }
+    .flist .ico { width: 16px; height: 16px; color: var(--faint); }
+
+    .cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+    .cards::-webkit-scrollbar { display: none; }
+    .fix { flex: 0 0 88%; scroll-snap-align: center; background: var(--fill); border-radius: 16px; padding: 14px; }
+    .fix h3 { font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+    .fix h3 i { font-style: normal; font-family: var(--serif); font-size: 18px; color: var(--muted); }
+    .fix dl { margin: 0; }
+    .fix dt { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 8px; }
+    .fix dd { margin: 2px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+    .fix dd b { color: var(--ink); font-weight: 600; }
+    .cards-title { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+    .pane p.credits { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+    .credits a { color: inherit; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>
-          <span>🎻 右手握弓 · 真人写实 3D 力学模型与纠偏对照</span>
-          <span class="pill">无缝 SDF 雕塑建模 · 无限制自由旋转</span>
-        </h1>
-        <p class="sub">单指 / 鼠标任意方向无限制旋转 · 双指捏合 / 滚轮缩放 · 切换姿势保持当前视角直接对照</p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>右手握弓</h1>
+      <span>3D 真人手力学模型 · 独立对照版</span>
+    </div>
+    <button type="button" class="theme-btn" id="btnTheme" aria-label="切换白天或夜间配色">
+      <svg class="ico"><use href="#i-moon" id="themeIcon"/></svg><span id="themeText">夜间</span>
+    </button>
+  </header>
+
+  <div class="app">
+    <div class="col-stage">
+      <!-- 姿势：标准 + 两种常见纠偏 -->
+      <div class="seg" id="poses">
+        <button type="button" data-pose="std"><span class="mark ok">✓</span>标准握弓</button>
+        <button type="button" data-pose="tip"><span class="mark bad">!</span>弓尖滑浅</button>
+        <button type="button" data-pose="wrist"><span class="mark bad">!</span>G 弦折腕</button>
       </div>
-      <div class="btn-row">
-        <button id="btn-pose-std" class="mode-btn active-ok">✓ 老师标准握弓</button>
-        <button id="btn-pose-tip" class="mode-btn">⚠ 对比：弓尖滑浅 + 小指拉平</button>
-        <button id="btn-pose-wrist" class="mode-btn">⚠ 对比：G 弦抬肘折腕</button>
+
+      <!-- 3D 区：单指转动、双指缩放、点 ①–⑤。真人手模型见 bow-hold/README.md -->
+      <div class="stage" id="stage">
+        <canvas id="gl-canvas"></canvas>
+        <canvas id="hud-canvas"></canvas>
+        <div id="stage-loading" class="stage-loading"><span id="stage-loading-text">正在加载真人手 3D 模型…</span></div>
+
+        <div class="stage-tools">
+          <button class="round-btn" id="btnShow"><svg class="ico"><use href="#i-eye"/></svg>显示</button>
+          <button class="round-btn" id="btnReset"><svg class="ico"><use href="#i-home"/></svg>归位</button>
+        </div>
+        <div class="pop" id="pop">
+          <label><span>受力箭头</span><input type="checkbox" id="chkForces" checked /></label>
+          <label><span>编号圆点</span><input type="checkbox" id="chkPins" checked /></label>
+          <label><span>全部文字标签</span><input type="checkbox" id="chkLabels" /></label>
+          <label><span>虎口圆环线</span><input type="checkbox" id="chkRing" checked /></label>
+        </div>
+        <div class="views" id="views"></div>
       </div>
-    </header>
-
-    <div class="grid-main">
-      <!-- Left: 3D Viewport -->
-      <section class="card">
-        <div class="bar">
-          <div class="btn-row">
-            <span class="muted-sm">视角：</span>
-            <button data-view="pov" class="preset-btn active">演奏者第一视角</button>
-            <button data-view="front" class="preset-btn">正面全景(图4)</button>
-            <button data-view="axial" class="preset-btn">弓尾圆环(图3)</button>
-            <button data-view="under" class="preset-btn">底侧拇指(图1)</button>
-            <button data-view="rear" class="preset-btn">后仰掌心(图2)</button>
-            <button data-view="top" class="preset-btn">顶部俯视</button>
-            <button data-view="side" class="preset-btn">侧面查折腕</button>
-          </div>
-        </div>
-
-        <div class="bar-strip">
-          <span id="pose-banner-title" class="badge-title ok">✓ 老师标准握弓 · 杠杆平衡态</span>
-          <span id="pose-banner-desc" class="badge-desc">大拇指弯曲顶住马尾库喉口与皮套交界成通透圆环；小指距螺丝留余量呈微曲拱桥立于弓杆顶面。</span>
-        </div>
-
-        <div class="stage">
-          <canvas id="gl-canvas"></canvas>
-          <canvas id="hud-canvas"></canvas>
-          <div class="reset-ctrl">
-            <button id="btn-reset-pov">⌖ 一键归位</button>
-          </div>
-        </div>
-
-        <div class="bar bar-top" style="background:var(--card-2)">
-          <div class="legend-strip">
-            <span class="leg-item"><span class="dot" style="background:#f59e0b"></span>① 大拇指(支点)</span>
-            <span class="leg-item"><span class="dot" style="background:#ef4444"></span>② 食指(传力)</span>
-            <span class="leg-item"><span class="dot" style="background:#10b981"></span>③ 中指(圆环)</span>
-            <span class="leg-item"><span class="dot" style="background:#14b8a6"></span>④ 无名指(抱库)</span>
-            <span class="leg-item"><span class="dot" style="background:#3b82f6"></span>⑤ 小指(配重)</span>
-          </div>
-          <div class="checks">
-            <label><input id="chk-forces" type="checkbox" checked /> 受力矢量</label>
-            <label><input id="chk-pins" type="checkbox" checked /> 编号圆点</label>
-            <label><input id="chk-all-labels" type="checkbox" /> 展开全部文字</label>
-            <label><input id="chk-ring" type="checkbox" checked /> 虎口圆环线</label>
-          </div>
-        </div>
-
-        <div class="bar bar-top">
-          <div class="btn-row">
-            <span class="muted-sm" style="font-weight:600">弓段动态受力：</span>
-            <button data-zone="frog" class="zone-btn">下半弓（弓根）</button>
-            <button data-zone="mid" class="zone-btn active">中弓（自然沉重）</button>
-            <button data-zone="tip" class="zone-btn">上半弓（弓尖）</button>
-          </div>
-          <span class="muted-sm" style="font-size:11px">点击模型上 ①～⑤ 可单独展开该指标签</span>
-        </div>
-      </section>
-
-      <!-- Right: Biomechanics & 5 Fingers -->
-      <aside class="sidebar">
-        <div class="card card-pad">
-          <div class="row-between">
-            <h2>⚖️ 跷跷板杠杆力学实时监控</h2>
-            <span id="zone-badge" class="pill">当前：中弓平衡态</span>
-          </div>
-          <p id="zone-explain" class="muted-sm"></p>
-          <div id="force-bars" class="bars"></div>
-        </div>
-
-        <div class="card card-pad">
-          <div class="row-between">
-            <h2>🖐️ 五指精确落点与职责（点击高亮）</h2>
-            <button id="btn-clear-sel" class="link-btn">取消选中</button>
-          </div>
-          <div id="finger-cards" class="f-list"></div>
-        </div>
-      </aside>
     </div>
 
-    <section class="card card-pad">
-      <div class="row-between" style="flex-wrap:wrap">
-        <h2>🎯 结合你 2026-12-01 琴房录像的 3 步可视化纠偏动作</h2>
-        <span class="muted-sm">点击右侧按钮将在当前视角直接切换姿势对照</span>
+    <div class="col-info">
+      <!-- 五根手指：图例 + 选择 -->
+      <div class="fingers" id="fingers"></div>
+
+      <!-- 要点 / 受力 / 手指 / 纠偏 -->
+      <div class="panel">
+        <div class="tabs" id="tabs">
+          <button type="button" data-tab="key">要点</button>
+          <button type="button" data-tab="force">受力</button>
+          <button type="button" data-tab="finger">手指</button>
+          <button type="button" data-tab="fix">纠偏</button>
+        </div>
+        <div class="pane" data-pane="key" id="paneKey"></div>
+        <div class="pane" data-pane="force">
+          <div class="seg zone" id="zones">
+            <button type="button" data-zone="frog">下半弓 · 弓根</button>
+            <button type="button" data-zone="mid">中弓</button>
+            <button type="button" data-zone="tip">上半弓 · 弓尖</button>
+          </div>
+          <p id="zoneExplain"></p>
+          <div class="bars" id="bars"></div>
+        </div>
+        <div class="pane" data-pane="finger" id="paneFinger"></div>
+        <div class="pane" data-pane="fix">
+          <p class="cards-title">整合 12-01 ～ 12-03 双机位录像与老师亲审反馈的四步纠偏<span class="cards-title-hint"> · 左右滑动</span></p>
+          <div class="cards">
+            <article class="fix">
+              <h3><i>1</i>下半弓小指要微曲，手别往弓尾滑浅</h3>
+              <button class="link-btn" data-act="pose:tip">在模型上看错的样子</button>
+              <dl>
+                <dt>老师 12-03 亲审指出</dt>
+                <dd><b>「小拇指在下半弓要微曲，现在过于直了」</b>；同时防整手向弓尾滑浅、小指滑到螺丝边上。</dd>
+                <dt>怎么检查</dt>
+                <dd>弓根与下半弓时，小指尖必须<b>微曲立在马尾库正上方弓杆顶面，离螺丝留 1～1.5 cm 余量</b>并主动压住弓杆配重；只有到了上半弓/弓尖，小指才可以自然伸直卸力轻放。</dd>
+              </dl>
+            </article>
+            <article class="fix">
+              <h3><i>2</i>三指稳框防滚杆，上半弓食指多给重量</h3>
+              <button class="link-btn" data-act="zone:tip">看上半弓时五指怎么用力</button>
+              <dl>
+                <dt>老师 12-03 答疑与亲审</dt>
+                <dd>弓杆在手中滚动，大概率是<b>大拇指、食指、无名指</b>三根基础持弓指没稳住；另外空弦声音还不够贴弦发虚，<b>重量可以多给点</b>。</dd>
+                <dt>怎么练 · 动态跷跷板</dt>
+                <dd>基础三指保持<b>相对不动</b>锁稳框架；拉向上半弓时，<b>小指自然伸直不用力轻放、大拇指允许相对微微伸直一点</b>，把大臂重量经<b>食指</b>大胆沉进弓杆，让声音实实在在贴住弦。</dd>
+              </dl>
+            </article>
+            <article class="fix">
+              <h3><i>3</i>拉 G 弦：时刻严查大臂高度与手腕平面</h3>
+              <button class="link-btn" data-act="pose:wrist">在模型上看折腕的样子</button>
+              <dl>
+                <dt>双机位录像提醒（12-01 / 12-02 `50:17`）</dt>
+                <dd>单段状态好时大臂尚可，但长时间练习或拉 G 弦容易疲劳回潮：右肘抬高悬空引发折腕、大拇指被压直锁死，导致中段抖弓。</dd>
+                <dt>怎么检查</dt>
+                <dd>琴身可顺时针微向右倾 5°～10° 把 G 弦迎向右手；右肘<b>绝不超过肩膀、不架空悬吊</b>，手腕和小臂拉成一个平顺平面，大拇指第一关节外拱、与下方金属铁箍分开悬空不顶死。</dd>
+              </dl>
+            </article>
+            <article class="fix">
+              <h3><i>4</i>对镜修上半弓走直，回弓根别加速抽拉</h3>
+              <button class="link-btn" data-act="view:pov">切回演奏者第一视角</button>
+              <dl>
+                <dt>老师 12-03 亲审两项新靶点</dt>
+                <dd>① <b>「上半弓现在是斜着走的」</b>；② <b>「中弓到弓根，运弓速度平均，弓根别加速抽一下」</b>。</dd>
+                <dt>怎么坚持</dt>
+                <dd>初期离开镜子判断不了走直很正常，<b>空弦必须一直盯着镜子至少坚持练 1 个月</b>建立本体感觉；上弓从「中弓 → 弓根」最后 1 拍有意识稳住速度，严禁临到头突然抽一下。</dd>
+              </dl>
+            </article>
+          </div>
+        </div>
       </div>
-      <div class="grid-3">
-        <div class="tip-box">
-          <div class="row-between">
-            <strong>① 锁死「纵深锚点」防弓尖滑浅</strong>
-            <button class="link-btn" onclick="setPose('tip')">原地切对比 →</button>
-          </div>
-          <p class="muted-sm">
-            <b>现状对照</b>：12-01 录像 <code>26:32</code> 推至弓尖时，手向弓尾滑浅、小指靠近螺丝。<br/>
-            <b>可视化锚点</b>：每次握弓先低头看小指——<b>小指尖必须站在马尾库正上方，与弓尾螺丝留出约 1 指宽（1～1.5cm）空隙</b>；无名指肚挂到马尾库侧面贝壳眼附近。
-          </p>
-        </div>
-        <div class="tip-box">
-          <div class="row-between">
-            <strong>② 弓尖「卸小指、沉食指」防拉平</strong>
-            <button class="link-btn" onclick="setPose('std'); setZone('tip')">看上半弓受力 →</button>
-          </div>
-          <p class="muted-sm">
-            <b>现状对照</b>：中下半弓小指已能立弯，但极远弓尖偶有绷直拉平。<br/>
-            <b>训练法（空手雨刮器）</b>：竖直拿弓左右慢摆——弓向左倾（模拟弓根）体会小指微曲按压；弓向右倾（模拟弓尖）彻底放松小指、靠<b>大臂自然微内旋经食指传力</b>。
-          </p>
-        </div>
-        <div class="tip-box">
-          <div class="row-between">
-            <strong>③ 降下 G 弦右肘，拉平手腕平面</strong>
-            <button class="link-btn" onclick="setPose('wrist')">原地切折腕 →</button>
-          </div>
-          <p class="muted-sm">
-            <b>现状对照</b>：12-01 录像 <code>26:30</code>、<code>46:10</code> G 弦右肘抬过肩高，迫使手腕向下折断。<br/>
-            <b>可视化检验</b>：对照老师图 2/图 3 平顺弧线，拉 G 弦时右肘高度<b>绝不超过肩膀/不挡脸</b>，手腕与小臂保持同一平面，让大臂重力顺畅流进食指与琴弦「粘连感」。
-          </p>
-        </div>
-      </div>
-    </section>
+    </div>
   </div>
 
-<script>
-(() => {
-  const glCanvas = document.getElementById('gl-canvas');
-  const hudCanvas = document.getElementById('hud-canvas');
-  const hud = hudCanvas.getContext('2d');
-  const gl = glCanvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false }) ||
-             glCanvas.getContext('experimental-webgl', { antialias: true, alpha: true });
-  const extUint = gl ? gl.getExtension('OES_element_index_uint') : null;
+<script type="module">
+// 独立版右手握弓 3D 页面：基于 Blender 真人手模型（hand-bow.glb）+ three.js 渲染。
+// 模型来源、授权与后续 Blender 调整方法见 bow-hold/README.md
+import * as THREE from './bow-hold/vendor/three.bundle.min.js';
 
-  // --- Vector & Quaternion Math (Unlimited 360° Free Trackball Rotation, Zero Gimbal Lock!) ---
-  const vAdd = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
-  const vSub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
-  const vMul = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
-  const vDot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
-  const vCross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
-  const vLen = (a) => Math.hypot(a[0], a[1], a[2]) || 1e-9;
-  const vNorm = (a) => vMul(a, 1 / vLen(a));
-  const vLerp = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+const MODEL_URL = './bow-hold/hand-bow.glb';
+const MM = 0.001;
+const OLD_UNIT = 0.018;
+const CENTER = new THREE.Vector3(0.058, 0.012, -0.025);
+const CONTACT_CENTER = new THREE.Vector3(0.062, 0.002, -0.004);
+const BASE_DIST = 0.30;
+const FIT_WIDE = 1.15;
+const ZOOM_MIN = 0.55, ZOOM_MAX = 2.2;
+const viewCenter = new THREE.Vector3();
 
-  function qNorm(q) {
-    const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
-    return [q[0]/l, q[1]/l, q[2]/l, q[3]/l];
-  }
-  function qMul(a, b) {
-    return [
-      a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1],
-      a[3]*b[1] - a[0]*b[2] + a[1]*b[3] + a[2]*b[0],
-      a[3]*b[2] + a[0]*b[1] - a[1]*b[0] + a[2]*b[3],
-      a[3]*b[3] - a[0]*b[0] - a[1]*b[1] - a[2]*b[2]
-    ];
-  }
-  function qFromAxisAngle(axis, rad) {
-    const s = Math.sin(rad * 0.5);
-    return [axis[0]*s, axis[1]*s, axis[2]*s, Math.cos(rad * 0.5)];
-  }
-  function qFromYawPitch(yaw, pitch) {
-    // Camera orientation quaternion: yaw around world Y, then pitch around local X (positive pitch = camera rises above looking down)
-    const qY = qFromAxisAngle([0, 1, 0], yaw);
-    const qX = qFromAxisAngle([1, 0, 0], -pitch);
-    return qNorm(qMul(qY, qX));
-  }
-  function qRotVec(q, v) {
-    const u = [q[0], q[1], q[2]], s = q[3];
-    const t = vMul(vCross(u, v), 2);
-    return vAdd(v, vAdd(vMul(t, s), vCross(u, t)));
-  }
-  function qSlerp(a, b, t) {
-    let dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
-    let bb = b;
-    if (dot < 0) { dot = -dot; bb = [-b[0], -b[1], -b[2], -b[3]]; }
-    if (dot > 0.9995) return qNorm([a[0]+(bb[0]-a[0])*t, a[1]+(bb[1]-a[1])*t, a[2]+(bb[2]-a[2])*t, a[3]+(bb[3]-a[3])*t]);
-    const th0 = Math.acos(Math.min(1, dot)), th = th0 * t, s0 = Math.sin(th0 - th) / Math.sin(th0), s1 = Math.sin(th) / Math.sin(th0);
-    return [a[0]*s0+bb[0]*s1, a[1]*s0+bb[1]*s1, a[2]*s0+bb[2]*s1, a[3]*s0+bb[3]*s1];
-  }
+const glCanvas = document.getElementById('gl-canvas');
+const hudCanvas = document.getElementById('hud-canvas');
+const hud = hudCanvas.getContext('2d');
+const stage = glCanvas.parentElement;
+const loadingEl = document.getElementById('stage-loading');
+const loadingText = document.getElementById('stage-loading-text');
 
-  function mat4Perspective(fovRad, aspect, near, far) {
-    const f = 1.0 / Math.tan(fovRad / 2), nf = 1 / (near - far);
-    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
-  }
-  function mat4LookAt(eye, target, up) {
-    const z = vNorm(vSub(eye, target)), x = vNorm(vCross(up, z)), y = vCross(z, x);
-    return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -vDot(x,eye),-vDot(y,eye),-vDot(z,eye),1]);
-  }
-  function mat4Mul(a, b) {
-    const o = new Float32Array(16);
-    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
-      o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
-    return o;
-  }
+// ---------------------------------------------------------------- 主题切换（独立运行，不依赖识谱页）
+const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+function currentTheme() {
+  const ds = document.documentElement.dataset.theme;
+  if (ds === 'light' || ds === 'dark') return ds;
+  return mqDark.matches ? 'dark' : 'light';
+}
+function syncThemeBtn() {
+  const isDark = currentTheme() === 'dark';
+  document.getElementById('themeIcon').setAttribute('href', isDark ? '#i-sun' : '#i-moon');
+  document.getElementById('themeText').textContent = isDark ? '白天' : '夜间';
+}
+document.getElementById('btnTheme').addEventListener('click', () => {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('bow_hold_theme', next); } catch (e) {}
+  syncThemeBtn();
+});
+mqDark.addEventListener('change', syncThemeBtn);
+syncThemeBtn();
 
-  const VIEWS = {
-    pov:   { q: qFromYawPitch(2.55,  0.54), zoom: 1.05 }, // Player 1st-person POV
-    front: { q: qFromYawPitch(0.04,  0.10), zoom: 1.10 }, // Photo 4
-    axial: { q: qFromYawPitch(-1.52, 0.06), zoom: 1.24 }, // Photo 3
-    under: { q: qFromYawPitch(1.15, -0.44), zoom: 1.16 }, // Photo 1
-    rear:  { q: qFromYawPitch(-2.18,-0.30), zoom: 1.08 }, // Photo 2
-    top:   { q: qFromYawPitch(3.06,  1.25), zoom: 1.06 }, // Top-down
-    side:  { q: qFromYawPitch(-1.24, 0.14), zoom: 0.96 }  // Side profile
+// ---------------------------------------------------------------- 教学内容（已同步 2026-12-03 老师最新校准）
+const FINGERS_INFO = [
+  { id: 'thumb', num: '1', label: '拇指', job: '圆环支点', short: '① 拇指支点', color: '#f59e0b', bestView: 'under',
+    contact: '指端右上角肉垫顶住「马尾库乌木喉口凹槽 × 皮套末尾」交界的弓杆底面；第一关节与指甲间皮肤与下方金属铁箍（ferrule）分开悬空、不顶死。',
+    role: '与中指第二关节相对围成弹性圆环，和食指、无名指共同稳住弓杆框架（相对不动防滚杆）。受力方向在「朝向中指第二节夹持」与「沿弓杆弓毛平面向上顶」之间皆可；<b>下半弓保持外拱弯曲，上半弓允许相对微微伸直一点</b>。' },
+  { id: 'index', num: '2', label: '食指', job: '上半弓给重', short: '② 食指传力点', color: '#ef4444', bestView: 'pov',
+    contact: '第一、二关节折痕偏内侧自然斜搭在皮套与金色金属缠丝交界处，指尖垂落不抠弓毛。',
+    role: '跷跷板的前端兼基础稳框指：<b>到上半弓/弓尖时由食指大胆给重量</b>把声音拉响拉实（解决声音发虚），<b>到弓根时减轻压力</b>；重量来自大臂自然下沉与微内旋传导，而非手指死抠。' },
+  { id: 'middle', num: '3', label: '中指', job: '围圆环', short: '③ 中指圆环位', color: '#10b981', bestView: 'front',
+    contact: '第二关节附近轻靠弓杆，第一指节自然垂下盖住马尾库前沿侧面。',
+    role: '与大拇指尖正对围成通透的「弹性圆环」，是稳住弓杆不左右摇晃的核心搭档，全程保持松弛有缓冲。' },
+  { id: 'ring', num: '4', label: '无名指', job: '稳框防滚', short: '④ 无名指稳框', color: '#8b6fd6', bestView: 'front',
+    contact: '自然垂挂包住马尾库外侧面，指肚轻盖在贝壳眼附近。',
+    role: '与大拇指、食指共同组成「三指稳框架」——运弓时保持<b>相对不动</b>，防止弓杆在手中打滑滚动，同时控制弓杆微微外倾的角度。' },
+  { id: 'pinky', num: '5', label: '小指', job: '下半弓压杆', short: '⑤ 小指拱桥站杆', color: '#3b82f6', bestView: 'pov',
+    contact: '指尖站在马尾库正上方的弓杆顶面，与弓尾螺丝留出约 1～1.5 cm 余量（绝不滑贴螺丝）。',
+    role: '跷跷板的后端：<b>下半弓/弓根必须微曲立住并压住弓杆</b>抵消弓头下坠（12-03 老师重点提醒下半弓别过直）；<b>到了上半弓/弓尖则可自然伸直、不用力轻放在弓杆上</b>。' }
+];
+
+const FORCE_DATA = {
+  frog: {
+    explain: '下半弓（弓根）弓头下坠分量最重：小拇指必须微曲并主动压住弓杆配重，食指减轻压力，基础三指（拇指/食指/无名指）相对不动稳住框架。回弓根最后 1 拍保持匀速，别加速抽一下。',
+    values: { thumb: 70, index: 14, middle: 45, ring: 42, pinky: 80 },
+    vectors: { thumb: [0, 1.32, 0.14], index: [0, -0.24, 0], middle: [0, -0.35, -0.28], ring: [0, -0.32, -0.24], pinky: [0, -1.45, 0] }
+  },
+  mid: {
+    explain: '中弓处于自然平衡区：大臂自然重量顺着平顺的手腕直接沉进弓杆，给够贴弦重量防声音发虚；拇指居中稳托，食指温和传导重量，小指微曲轻立随时微调。',
+    values: { thumb: 65, index: 48, middle: 50, ring: 45, pinky: 34 },
+    vectors: { thumb: [0, 1.12, 0.12], index: [0, -0.88, -0.10], middle: [0, -0.48, -0.24], ring: [0, -0.42, -0.20], pinky: [0, -0.56, 0] }
+  },
+  tip: {
+    explain: '上半弓（弓尖）弓杆变轻，最容易声音发虚、抖弓或斜着走：此时小拇指自然伸直、不用力轻放在弓上，大拇指可相对微微伸直一点，由食指大胆多给重量把声音拉实，并盯镜把弓推直。',
+    values: { thumb: 66, index: 90, middle: 46, ring: 38, pinky: 6 },
+    vectors: { thumb: [0, 1.18, 0.18], index: [0, -1.68, -0.14], middle: [0, -0.50, -0.20], ring: [0, -0.36, -0.15], pinky: [0, -0.10, 0] }
+  }
+};
+
+const POSES = {
+  std: { title: '标准握弓（下半弓 / 中弓基准）', ok: true, ref: '对照老师 4 角度示范照 & 12-03 答疑',
+    desc: '大拇指、食指、无名指稳住框架相对不动防滚杆，大拇指尖与中指二关节相对成圆环（受力方向在夹持与向上顶之间皆可）；下半弓小指微曲立在距螺丝 1～1.5 cm 处压杆，上半弓小指可自然伸直卸力、大拇指允许相对微伸直、食指大胆给重量贴弦。' },
+  tip: { title: '下半弓小指过直 / 手向弓尾滑浅', ok: false, ref: '12-01 26:32 · 12-03 老师亲审', fix: 0,
+    desc: '整手往弓尾滑浅，小指退到螺丝边上、在下半弓就提前绷直僵住，失去弓根配重杠杆；同时拇指容易顶直塌陷、圆环变扁，导致弓杆滚转与抖弓。' },
+  wrist: { title: 'G 弦右肘抬高，手腕下折', ok: false, ref: '12-01 26:30 · 12-02 50:17', fix: 2,
+    desc: '疲劳或拉 G 弦时右大臂与肘部抬高架空，迫使手腕向下折弯、大拇指被反向压直，大臂重量传不到食指上且弓杆斜切。把右肘降到肩膀以下，让手腕与小臂拉直在同一平面。' }
+};
+
+// ---------------------------------------------------------------- 视角
+function qFromYawPitch(yaw, pitch) {
+  const qY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+  const qX = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -pitch);
+  return qY.multiply(qX).normalize();
+}
+const qArr = (a) => new THREE.Quaternion(a[0], a[1], a[2], a[3]).normalize();
+const VIEWS = {
+  pov:   { q: qFromYawPitch(2.55, 0.54), zoom: 0.82 },
+  front: { q: qArr([0.0621, -0.0108, -0.0445, 0.997]), zoom: 0.95 },
+  axial: { q: qArr([-0.1834, -0.6364, 0.114, 0.7405]), zoom: 0.95 },
+  under: { q: qArr([0.1624, -0.5865, 0.0777, 0.7897]), zoom: 0.95 },
+  rear:  { q: qArr([0.0431, 0.6171, -0.2272, 0.7521]), zoom: 0.9 },
+  top:   { q: qFromYawPitch(3.06, 1.25), zoom: 0.85 },
+  side:  { q: qFromYawPitch(-1.24, 0.14), zoom: 0.72 }
+};
+
+const params = new URLSearchParams(location.search);
+const startView = VIEWS[params.get('view')] ? params.get('view') : 'pov';
+const state = {
+  camQ: VIEWS[startView].q.clone(), targetQ: VIEWS[startView].q.clone(),
+  zoom: VIEWS[startView].zoom, targetZoom: VIEWS[startView].zoom,
+  pose: 'std', zone: FORCE_DATA[params.get('zone')] ? params.get('zone') : 'mid',
+  selectedFinger: FINGERS_INFO.some(f => f.id === params.get('finger')) ? params.get('finger') : null,
+  view: startView, tab: ['key', 'force', 'finger', 'fix'].includes(params.get('tab')) ? params.get('tab') : 'key',
+  showForces: true, showPins: true, showAllLabels: false, showRing: true
+};
+let needsRender = true;
+const requestRender = () => { needsRender = true; };
+let hitPins = [];
+
+// ---------------------------------------------------------------- 渲染器、灯光
+function showMessage(text, isError) {
+  loadingEl.classList.remove('hidden');
+  loadingText.textContent = text;
+  loadingEl.classList.toggle('error', !!isError);
+}
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (e) {
+  showMessage('这个浏览器不支持 WebGL2，暂时无法显示 3D 模型。请换用较新的 Safari / Chrome。', true);
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1, 0.005, 5);
+scene.add(camera);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.5;
+scene.add(new THREE.HemisphereLight(0xfff6ee, 0x5f4f46, 0.6));
+const keyLight = new THREE.DirectionalLight(0xfff1e4, 2.3);
+keyLight.position.set(CENTER.x + 0.10, CENTER.y + 0.34, CENTER.z + 0.24);
+keyLight.target.position.copy(CENTER);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+Object.assign(keyLight.shadow.camera, { left: -0.17, right: 0.17, top: 0.17, bottom: -0.17, near: 0.05, far: 0.9 });
+keyLight.shadow.bias = -0.0003;
+keyLight.shadow.normalBias = 0.0012;
+scene.add(keyLight, keyLight.target);
+const headLight = new THREE.DirectionalLight(0xe9f0ff, 0.75);
+headLight.position.set(-0.95, 0.85, 0.3);
+headLight.target.position.set(0, 0, -1);
+camera.add(headLight, headLight.target);
+
+// ---------------------------------------------------------------- 皮肤着色：包裹光照 + 透光 + 选指高亮
+const selUniforms = { uSelColor: { value: new THREE.Color('#ffffff') }, uSelStrength: { value: 0.0 } };
+function patchSkin(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSelColor = selUniforms.uSelColor;
+    shader.uniforms.uSelStrength = selUniforms.uSelStrength;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aSel;\nvarying float vSel;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSel = aSel;');
+    const target = 'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );';
+    let chunk = THREE.ShaderChunk.lights_physical_pars_fragment;
+    if (chunk.includes(target)) {
+      chunk = chunk.replace(target, `
+        float nlRaw = dot( geometryNormal, directLight.direction );
+        float wrapNL = saturate( ( nlRaw + 0.42 ) / 1.42 );
+        float terminator = smoothstep( 0.0, 0.45, wrapNL ) * ( 1.0 - smoothstep( 0.25, 0.85, saturate( nlRaw ) ) );
+        vec3 skinIrr = directLight.color * ( wrapNL * vec3( 1.0, 0.9, 0.86 ) + vec3( 0.20, 0.06, 0.035 ) * terminator );
+        reflectedLight.directDiffuse += skinIrr * diffuseBRDF * ( 1.0 - F );`);
+    }
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uSelColor;\nuniform float uSelStrength;\nvarying float vSel;')
+      .replace('#include <lights_physical_pars_fragment>', chunk)
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, uSelColor, vSel * uSelStrength * 0.45 );')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uSelColor * vSel * uSelStrength * 0.22;');
   };
+  material.needsUpdate = true;
+}
 
-  let state = {
-    camQ: VIEWS.pov.q.slice(),
-    targetQ: VIEWS.pov.q.slice(),
-    zoom: VIEWS.pov.zoom,
-    targetZoom: VIEWS.pov.zoom,
-    pose: 'std', zone: 'mid', selectedFinger: null,
-    showForces: true, showPins: true, showAllLabels: false, showRing: true
-  };
-  let hitPins = [];
+// ---------------------------------------------------------------- 箭头、接触点
+const UP = new THREE.Vector3(0, 1, 0);
+const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3(), tmpQ = new THREE.Quaternion();
+const overlay = new THREE.Group();
+scene.add(overlay);
+function makeArrow(color) {
+  const mat = new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.93 });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 12), mat);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 18), mat);
+  shaft.renderOrder = tip.renderOrder = 20;
+  const g = new THREE.Group(); g.add(shaft, tip); g.userData = { shaft, tip };
+  overlay.add(g);
+  return g;
+}
+function setArrow(g, start, vec) {
+  const len = vec.length();
+  if (len < 0.0025) { g.visible = false; return; }
+  g.visible = true;
+  const head = Math.min(0.0065, len * 0.45), r = 0.0011;
+  g.position.copy(start);
+  g.quaternion.setFromUnitVectors(UP, tmpV2.copy(vec).normalize());
+  const { shaft, tip } = g.userData;
+  shaft.scale.set(r, len - head, r); shaft.position.set(0, (len - head) / 2, 0);
+  tip.scale.set(r * 2.7, head, r * 2.7); tip.position.set(0, len - head / 2, 0);
+}
+const fingerArrows = {}, contactDots = {};
+FINGERS_INFO.forEach(f => { fingerArrows[f.id] = makeArrow(f.color); });
+const hintArrow = makeArrow('#10c784');
+const dotGeo = new THREE.SphereGeometry(1, 16, 12);
 
-  const FINGERS_INFO = [
-    { id: 'thumb', num: '1', name: '① 大拇指（核心支点）', short: '① 大拇指支点', color: '#f59e0b', rgb: [0.96,0.62,0.04], bestView: 'under',
-      contact: '指端右上角肉垫 → 马尾库喉口凹槽与皮套交界底面',
-      role: '整根弓唯一的下方承托支点（跷跷板支点）。第一关节必须向外弯曲成弧形，与中指第二关节正对形成弹性圆环，严禁顶直塌陷。' },
-    { id: 'index', num: '2', name: '② 食指（传导大臂重量）', short: '② 食指传力点', color: '#ef4444', rgb: [0.94,0.27,0.27], bestView: 'pov',
-      contact: '第一、二关节折痕偏内侧 → 皮套与金色缠丝交界处',
-      role: '上半弓与发音「粘连感」的主力传导通道。靠手臂自然内旋把大臂重力传到弓杆上，绝不靠手指肌肉死抠弓杆。' },
-    { id: 'middle', num: '3', name: '③ 中指（圆环对位 + 稳弓）', short: '③ 中指圆环位', color: '#10b981', rgb: [0.06,0.73,0.51], bestView: 'front',
-      contact: '第二关节搭弓杆，指尖垂盖马尾库金属箍/前沿侧面',
-      role: '与大拇指形成「弹性圆环」的核心搭档，负责稳住弓杆不左右乱晃，同时保持松弛缓冲。' },
-    { id: 'ring', num: '4', name: '④ 无名指（防滚转抱持）', short: '④ 无名指抱库', color: '#14b8a6', rgb: [0.08,0.72,0.65], bestView: 'front',
-      contact: '自然垂挂覆盖马尾库侧面（贝壳眼附近）',
-      role: '协助中指包裹马尾库，控制弓杆微外倾角度、防止运弓时弓杆打滑滚转。' },
-    { id: 'pinky', num: '5', name: '⑤ 小指（弓根配重杠杆）', short: '⑤ 小指拱桥站杆', color: '#3b82f6', rgb: [0.23,0.51,0.96], bestView: 'pov',
-      contact: '指尖站立在马尾库正上方弓杆顶面（距螺丝约 1～1.5cm）',
-      role: '下半弓/弓根时轻压弓杆抵消弓头下坠，防止弓根砸死琴弦；到上半弓时彻底放松卸载，全程保持微曲小拱桥。' }
-  ];
+// ---------------------------------------------------------------- 模型与姿势
+let boneByName = {}, poses = {}, anchors = {}, handMesh = null, selAttr = null, boneFinger = [];
+let trans = null, stdForearm = null;
+const anchorWorld = {};
 
-  const FORCE_DATA = {
-    frog: {
-      badge: '当前：下半弓（弓根）',
-      explain: '弓根贴近手部、弓头力臂最长，弓身自带重量偏大。此时【⑤小指】轻压弓杆顶面充当配重平衡，防止砸弦出噪音；【②食指】几乎不加压，【①大拇指】稳托支点。',
-      values: { thumb: 70, index: 12, middle: 45, ring: 40, pinky: 78 },
-      vectors: { thumb: [0, 1.32, 0.14], index: [0, -0.22, 0], middle: [0, -0.35, -0.28], ring: [0, -0.30, -0.24], pinky: [0, -1.42, 0] }
-    },
-    mid: {
-      badge: '当前：中弓（自然沉重）',
-      explain: '中弓处于天然平衡区。大臂重力通过平顺手腕自然沉入弓杆，产生饱满「粘连感」；大拇指居中承托，食指温和传导重量，小指轻立随时准备微调。',
-      values: { thumb: 65, index: 45, middle: 50, ring: 45, pinky: 35 },
-      vectors: { thumb: [0, 1.12, 0.12], index: [0, -0.82, -0.10], middle: [0, -0.48, -0.24], ring: [0, -0.42, -0.20], pinky: [0, -0.58, 0] }
-    },
-    tip: {
-      badge: '当前：上半弓（弓尖防抖）',
-      explain: '拉到上半弓时弓杆变轻、最容易发虚抖弓！此时【⑤小指】几乎完全卸力放松，依靠前臂自然微内旋，将大臂重力经由【②食指】持续传导到弓杆上，维持扎实的弓弦粘连感。',
-      values: { thumb: 68, index: 88, middle: 48, ring: 35, pinky: 8 },
-      vectors: { thumb: [0, 1.22, 0.18], index: [0, -1.62, -0.14], middle: [0, -0.52, -0.20], ring: [0, -0.34, -0.15], pinky: [0, -0.14, 0] }
-    }
-  };
-
-  const POSE_BANNERS = {
-    std: { title: '✓ 老师标准握弓 · 杠杆平衡态', cls: 'ok',
-      desc: '大拇指弯曲顶住马尾库喉口与皮套交界成通透圆环；小指距螺丝留余量呈微曲拱桥立于弓杆顶面；手腕小臂平顺成一平面。' },
-    tip: { title: '⚠ 对比痛点：弓尖滑浅 + 小指绷直（12-01 录像 26:32）', cls: 'err',
-      desc: '整手向弓尾滑浅，小指退至螺丝边缘并僵直塌陷，大拇指发直导致圆环变扁——失去弹性缓冲，极易引发紧绷与抖弓。' },
-    wrist: { title: '⚠ 对比痛点：G 弦右肘过高引发折腕（12-01 录像 26:30 / 46:10）', cls: 'err',
-      desc: '右肘与前臂抬过高迫使手腕向下折弯，截断大臂重力向食指的自然传导；请降肘与手腕拉成平顺斜平面。' }
-  };
-
-  // --- GLSL Shaders (Real-Time PBR Skin with Baked 3D SDF Ambient Occlusion + Warm Cavity Bounce + Multi-Zone Nails) ---
-  const VS_SRC = `
-    attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol; attribute float aMat; attribute float aAO;
-    uniform mat4 uMVP;
-    varying vec3 vPos; varying vec3 vNorm; varying vec3 vCol; varying float vMat; varying float vAO;
-    void main() {
-      vPos = aPos; vNorm = normalize(aNorm); vCol = aCol; vMat = aMat; vAO = aAO;
-      gl_Position = uMVP * vec4(aPos, 1.0);
-    }
-  `;
-  const FS_SRC = `
-    precision mediump float;
-    uniform vec3 uCamPos;
-    varying vec3 vPos; varying vec3 vNorm; varying vec3 vCol; varying float vMat; varying float vAO;
-
-    float hash31(vec3 p) {
-      p = fract(p * 0.1031);
-      p += dot(p, p.yzx + 33.33);
-      return fract((p.x + p.y) * p.z);
-    }
-    float skinNoise(vec3 p) {
-      vec3 i = floor(p), f = fract(p);
-      f = f * f * (3.0 - 2.0 * f);
-      float n000 = hash31(i), n100 = hash31(i + vec3(1,0,0));
-      float n010 = hash31(i + vec3(0,1,0)), n110 = hash31(i + vec3(1,1,0));
-      float n001 = hash31(i + vec3(0,0,1)), n101 = hash31(i + vec3(1,0,1));
-      float n011 = hash31(i + vec3(0,1,1)), n111 = hash31(i + vec3(1,1,1));
-      return mix(mix(mix(n000,n100,f.x), mix(n010,n110,f.x), f.y),
-                 mix(mix(n001,n101,f.x), mix(n011,n111,f.x), f.y), f.z);
-    }
-
-    void main() {
-      vec3 N = normalize(vNorm);
-      if (vMat > 0.5 && !gl_FrontFacing) N = -N;
-      vec3 V = normalize(uCamPos - vPos);
-      vec3 L1 = normalize(vec3(0.42, 0.86, 0.52));
-      vec3 L2 = normalize(vec3(-0.78, 0.35, -0.52));
-      vec3 L3 = normalize(vec3(0.10, -0.70, 0.65));
-      float ndl1 = dot(N, L1), ndl2 = dot(N, L2), ndl3 = dot(N, L3);
-      float fresnel = pow(1.0 - max(0.0, dot(N, V)), 3.0);
-      float ao = clamp(vAO, 0.22, 1.0);
-      vec3 col = vCol;
-
-      if (vMat < 0.5) {
-        // Fine organic skin micro-variation (breaks up plastic uniformity!)
-        float grain = (skinNoise(vPos * 14.0) - 0.5) * 0.032 + (skinNoise(vPos * 32.0) - 0.5) * 0.018;
-        vec3 baseSkin = col + vec3(grain, grain * 0.72, grain * 0.55);
-        // Real human skin cavities (palmar cup, finger gaps, bow contact) shift toward warm deep rose-terracotta, NOT grey!
-        vec3 aoColor = mix(vec3(0.56, 0.25, 0.19), vec3(1.0), pow(ao, 0.85));
-        float wrap1 = max(0.0, (ndl1 + 0.42) / 1.42);
-        float wrap2 = max(0.0, (ndl2 + 0.38) / 1.38) * 0.34;
-        float wrap3 = max(0.0, (ndl3 + 0.28) / 1.28) * 0.18;
-        // Subsurface translucent scatter across shadow terminator
-        float sss = smoothstep(-0.36, 0.22, ndl1) * (1.0 - smoothstep(0.10, 0.68, ndl1)) * 0.19 * ao;
-        vec3 H1 = normalize(L1 + V);
-        float spec = pow(max(0.0, dot(N, H1)), 34.0) * 0.085 * ao;
-        // Soft natural skin sheen at grazing angles
-        vec3 rim = vec3(1.0, 0.88, 0.80) * fresnel * 0.14 * ao;
-        col = baseSkin * aoColor * (0.24 + 0.76 * wrap1 + wrap2 + wrap3) + vec3(0.92, 0.32, 0.20) * sss + vec3(spec) + rim;
-      } else if (vMat < 1.5) {
-        // Natural glossy fingernail (pink bed -> ivory free edge encoded via vCol)
-        float d1 = max(0.0, (ndl1 + 0.30) / 1.30), d2 = max(0.0, (ndl2 + 0.20) / 1.20) * 0.35;
-        vec3 H1 = normalize(L1 + V);
-        float spec = pow(max(0.0, dot(N, H1)), 64.0) * 0.44;
-        col = col * (0.48 + 0.54 * d1 + d2) * mix(0.65, 1.0, ao) + vec3(1.0, 0.98, 0.96) * spec + vec3(0.10) * fresnel;
-      } else if (vMat < 2.5) {
-        float d1 = max(0.0, ndl1), d2 = max(0.0, ndl2) * 0.35;
-        vec3 H1 = normalize(L1 + V), H2 = normalize(L2 + V);
-        float spec = pow(max(0.0, dot(N, H1)), 48.0) * 0.40 + pow(max(0.0, dot(N, H2)), 28.0) * 0.15;
-        col = col * (0.26 + 0.76 * d1 + d2) * mix(0.55, 1.0, ao) + vec3(1.0, 0.95, 0.90) * spec + vec3(0.14) * fresnel;
-      } else if (vMat < 3.5) {
-        float wire = 0.92 + 0.08 * sin(vPos.x * 46.0);
-        float d1 = max(0.0, ndl1), d2 = max(0.0, ndl2) * 0.45;
-        vec3 H1 = normalize(L1 + V), H2 = normalize(L2 + V);
-        float spec = pow(max(0.0, dot(N, H1)), 64.0) * 0.75 + pow(max(0.0, dot(N, H2)), 32.0) * 0.32;
-        col = col * wire * (0.34 + 0.70 * d1 + d2) + mix(col, vec3(1.0), 0.65) * spec + vec3(0.22) * fresnel;
-      } else if (vMat < 4.5) {
-        float d1 = max(0.0, (ndl1 + 0.30) / 1.30), d2 = max(0.0, ndl2) * 0.35;
-        col = col * (0.30 + 0.70 * d1 + d2) * mix(0.68, 1.0, ao) + vec3(0.06) * fresnel;
-      } else {
-        float d1 = max(0.0, (ndl1 + 0.35) / 1.35);
-        vec3 H1 = normalize(L1 + V);
-        float spec = pow(max(0.0, dot(N, H1)), 32.0) * 0.35;
-        col = col * (0.62 + 0.48 * d1) + vec3(spec) + col * fresnel * 0.28;
-      }
-      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-    }
-  `;
-
-  function compileShader(type, src) {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    return s;
+function setBones(map) {
+  for (const [n, b] of Object.entries(boneByName)) {
+    const t = map[n]; if (!t) continue;
+    if (t.position) b.position.fromArray(t.position);
+    if (t.quaternion) b.quaternion.fromArray(t.quaternion);
+    if (t.scale) b.scale.fromArray(t.scale);
   }
-
-  let prog, aPos, aNorm, aCol, aMat, aAO, uMVP, uCamPos;
-  let handBufs = {}, propBufs = {};
-  if (gl) {
-    prog = gl.createProgram();
-    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
-    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
-    gl.linkProgram(prog); gl.useProgram(prog);
-    aPos = gl.getAttribLocation(prog, 'aPos'); aNorm = gl.getAttribLocation(prog, 'aNorm');
-    aCol = gl.getAttribLocation(prog, 'aCol'); aMat = gl.getAttribLocation(prog, 'aMat');
-    aAO  = gl.getAttribLocation(prog, 'aAO');
-    uMVP = gl.getUniformLocation(prog, 'uMVP'); uCamPos = gl.getUniformLocation(prog, 'uCamPos');
+}
+function goPose(name, instant) {
+  const to = poses[name]; if (!to) return;
+  if (instant) { setBones(to); trans = null; renderer.shadowMap.needsUpdate = true; requestRender(); return; }
+  const from = {};
+  for (const [n, b] of Object.entries(boneByName)) from[n] = { p: b.position.clone(), q: b.quaternion.clone() };
+  trans = { from, to, t0: performance.now(), dur: 750 };
+}
+function stepTransition(now) {
+  const k = Math.min(1, (now - trans.t0) / trans.dur);
+  const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  for (const [n, b] of Object.entries(boneByName)) {
+    const f = trans.from[n], t = trans.to[n]; if (!f || !t) continue;
+    if (t.position) b.position.lerpVectors(f.p, tmpV.fromArray(t.position), e);
+    if (t.quaternion) b.quaternion.slerpQuaternions(f.q, tmpQ.fromArray(t.quaternion), e);
   }
+  if (k >= 1) trans = null;
+}
 
-  function uploadMeshToGL(mb) {
-    const useU32 = extUint && (mb.pos.length / 3) > 65000;
-    const b = {
-      pos: gl.createBuffer(), norm: gl.createBuffer(), col: gl.createBuffer(), mat: gl.createBuffer(), ao: gl.createBuffer(), idx: gl.createBuffer(),
-      count: mb.idx.length, idxType: useU32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT
-    };
-    gl.bindBuffer(gl.ARRAY_BUFFER, b.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.pos), gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, b.norm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.norm), gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, b.col); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.col), gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, b.mat); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.mat), gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, b.ao); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.ao), gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.idx);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, useU32 ? new Uint32Array(mb.idx) : new Uint16Array(mb.idx), gl.STATIC_DRAW);
-    return b;
+function onLoaded(gltf) {
+  const root = gltf.scene;
+  scene.add(root);
+  root.traverse(o => {
+    if (o.isBone) boneByName[o.name] = o;
+    if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true;
+      if (o.isSkinnedMesh) { handMesh = o; o.frustumCulled = false; }
+      if (o.material && o.material.name === 'Knit') o.material.color.multiplyScalar(0.7);
+      if (o.material && o.material.name === 'Shirt') o.material.color.multiplyScalar(0.2).multiply(new THREE.Color(1, 0.95, 0.88));
+      if (o.material && /Bow_(Ebony|FrogSide)/.test(o.material.name)) {
+        o.material.envMap = scene.environment; o.material.envMapIntensity = 0.06;
+        o.material.clearcoat = 0.05; o.material.roughness = 0.6;
+      }
+    }
+  });
+  for (const clip of gltf.animations) {
+    const m = {};
+    for (const tr of clip.tracks) {
+      const i = tr.name.lastIndexOf('.');
+      const name = tr.name.slice(0, i), prop = tr.name.slice(i + 1);
+      (m[name] = m[name] || {})[prop] = Array.from(tr.values.slice(0, prop === 'quaternion' ? 4 : 3));
+    }
+    poses[clip.name] = m;
   }
-
-  function drawGLBuf(b) {
-    if (!b || !b.count) return;
-    gl.bindBuffer(gl.ARRAY_BUFFER, b.pos); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, b.norm); gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, b.col); gl.enableVertexAttribArray(aCol); gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, b.mat); gl.enableVertexAttribArray(aMat); gl.vertexAttribPointer(aMat, 1, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, b.ao); gl.enableVertexAttribArray(aAO); gl.vertexAttribPointer(aAO, 1, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.idx);
-    gl.drawElements(gl.TRIANGLES, b.count, b.idxType, 0);
+  root.updateMatrixWorld(true);
+  const rig = root.getObjectByName('HandRig');
+  const data = JSON.parse(rig.userData.bowhold_anchors);
+  for (const [f, a] of Object.entries(data)) {
+    const bone = boneByName[a.bone];
+    const o = new THREE.Object3D();
+    o.position.copy(bone.worldToLocal(new THREE.Vector3().fromArray(a.rest)));
+    bone.add(o);
+    anchors[f] = o; anchorWorld[f] = new THREE.Vector3();
+    const info = FINGERS_INFO.find(x => x.id === f);
+    const dot = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: info.color, depthTest: false, transparent: true, opacity: 0.95 }));
+    dot.renderOrder = 21; overlay.add(dot); contactDots[f] = dot;
   }
+  const old = handMesh.material;
+  const skin = new THREE.MeshPhysicalMaterial({
+    name: 'Skin', map: old.map, normalMap: old.normalMap, normalScale: old.normalScale,
+    roughnessMap: old.roughnessMap, metalnessMap: old.metalnessMap, aoMap: old.aoMap, aoMapIntensity: 0.85,
+    roughness: old.roughness, metalness: 0.0, sheen: 0.35, sheenRoughness: 0.55, sheenColor: new THREE.Color('#ffd9c7'),
+    specularIntensity: 0.6
+  });
+  patchSkin(skin);
+  handMesh.material = skin;
+  const geo = handMesh.geometry;
+  selAttr = new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count), 1);
+  geo.setAttribute('aSel', selAttr);
+  boneFinger = handMesh.skeleton.bones.map(b => b.name.split('_')[0]);
+  setBones(poses.std); root.updateMatrixWorld(true);
+  const w = boneByName.hand.getWorldPosition(new THREE.Vector3());
+  const e = boneByName.forearm_01.getWorldPosition(new THREE.Vector3());
+  stdForearm = e.sub(w).normalize();
+  const initPose = POSES[params.get('pose')] ? params.get('pose') : 'std';
+  setPose(initPose, true);
+  updateSelection();
+  loadingEl.classList.add('hidden');
+  renderer.shadowMap.needsUpdate = true;
+  requestRender();
+  window.__bowHoldReady = true;
+}
 
-  // --- Parametric Mesh Builder (for Bow, Cuff, Fingernails, Arrows, Ring) ---
-  class MeshBuilder {
-    constructor() { this.pos = []; this.norm = []; this.col = []; this.mat = []; this.ao = []; this.idx = []; }
-    addGrid(rings, closedU, color, mat, capStart = false, capEnd = false, colFn = null) {
-      const R = rings.length, S = rings[0].length, base = this.pos.length / 3;
-      const vertNorms = Array.from({ length: R * S }, () => [0, 0, 0]);
-      const tris = [];
-      for (let r = 0; r < R; r++) for (let s = 0; s < S; s++) {
-        const p = rings[r][s];
-        const c = colFn ? colFn(r / Math.max(1, R - 1), s / Math.max(1, S - 1)) : color;
-        this.pos.push(p[0], p[1], p[2]); this.col.push(c[0], c[1], c[2]); this.mat.push(mat); this.ao.push(1.0);
-      }
-      const addTri = (i0, i1, i2) => {
-        tris.push(i0, i1, i2);
-        const p0 = [this.pos[(base+i0)*3], this.pos[(base+i0)*3+1], this.pos[(base+i0)*3+2]];
-        const p1 = [this.pos[(base+i1)*3], this.pos[(base+i1)*3+1], this.pos[(base+i1)*3+2]];
-        const p2 = [this.pos[(base+i2)*3], this.pos[(base+i2)*3+1], this.pos[(base+i2)*3+2]];
-        const fn = vCross(vSub(p1, p0), vSub(p2, p0));
-        for (const k of [i0, i1, i2]) { vertNorms[k][0] += fn[0]; vertNorms[k][1] += fn[1]; vertNorms[k][2] += fn[2]; }
-      };
-      const sMax = closedU ? S : S - 1;
-      for (let r = 0; r < R - 1; r++) for (let s = 0; s < sMax; s++) {
-        const sn = (s + 1) % S;
-        const i00 = r*S+s, i01 = r*S+sn, i10 = (r+1)*S+s, i11 = (r+1)*S+sn;
-        addTri(i00, i01, i11); addTri(i00, i11, i10);
-      }
-      for (let k = 0; k < R * S; k++) { const n = vNorm(vertNorms[k]); this.norm.push(n[0], n[1], n[2]); }
-      for (let k = 0; k < tris.length; k++) this.idx.push(base + tris[k]);
-      if (capStart) {
-        const c = rings[0].reduce((a, p) => vAdd(a, p), [0,0,0]).map(v => v / S), ci = this.pos.length / 3;
-        const n0 = vNorm(vCross(vSub(rings[0][1], c), vSub(rings[0][0], c)));
-        this.pos.push(c[0], c[1], c[2]); this.norm.push(n0[0], n0[1], n0[2]); this.col.push(color[0], color[1], color[2]); this.mat.push(mat); this.ao.push(1.0);
-        for (let s = 0; s < S; s++) this.idx.push(ci, base + ((s + 1) % S), base + s);
-      }
-      if (capEnd) {
-        const last = R - 1, lb = base + last * S, c = rings[last].reduce((a, p) => vAdd(a, p), [0,0,0]).map(v => v / S), ci = this.pos.length / 3;
-        const n1 = vNorm(vCross(vSub(rings[last][0], c), vSub(rings[last][1], c)));
-        this.pos.push(c[0], c[1], c[2]); this.norm.push(n1[0], n1[1], n1[2]); this.col.push(color[0], color[1], color[2]); this.mat.push(mat); this.ao.push(1.0);
-        for (let s = 0; s < S; s++) this.idx.push(ci, lb + s, lb + ((s + 1) % S));
-      }
-    }
-    addSphere(center, rx, ry, rz, color, mat, stacks = 12, slices = 18) {
-      const rings = [];
-      for (let i = 0; i <= stacks; i++) {
-        const phi = (i / stacks) * Math.PI, sp = Math.sin(phi), cp = Math.cos(phi), ring = [];
-        for (let j = 0; j < slices; j++) {
-          const th = (j / slices) * Math.PI * 2;
-          ring.push([center[0]+rx*sp*Math.cos(th), center[1]+ry*cp, center[2]+rz*sp*Math.sin(th)]);
-        }
-        rings.push(ring);
-      }
-      this.addGrid(rings, true, color, mat);
-    }
-    addTube(a, b, rA, rB, color, mat, segs = 22, capA = false, capB = false) {
-      const axis = vSub(b, a); if (vLen(axis) < 1e-4) return;
-      const T = vNorm(axis), up = Math.abs(T[1]) < 0.9 ? [0,1,0] : [1,0,0];
-      const N = vNorm(vCross(up, T)), B = vCross(T, N), rings = [[], []];
-      for (let j = 0; j < segs; j++) {
-        const ang = (j / segs) * Math.PI * 2, dir = vAdd(vMul(N, Math.cos(ang)), vMul(B, Math.sin(ang)));
-        rings[0].push(vAdd(a, vMul(dir, rA))); rings[1].push(vAdd(b, vMul(dir, rB)));
-      }
-      this.addGrid(rings, true, color, mat, capA, capB);
-    }
-    addArrow(start, vec, color) {
-      const len = vLen(vec); if (len < 0.14) return;
-      const dir = vNorm(vec), shaftEnd = vAdd(start, vMul(dir, Math.max(0.05, len - 0.34))), tipEnd = vAdd(start, vec);
-      this.addTube(start, shaftEnd, 0.068, 0.068, color, 5.0, 14, true, false);
-      this.addTube(shaftEnd, tipEnd, 0.18, 0.008, color, 5.0, 16, true, false);
-    }
-    addEbonyFrog(color) {
-      const contour = [[-3.68,-0.22],[-1.25,-0.22],[-1.30,-0.45],[-1.32,-0.72],[-1.22,-0.95],[-1.02,-1.12],[-0.78,-1.18],[-0.78,-1.52],[-3.68,-1.52]];
-      const zs = [-0.21, -0.17, 0.17, 0.21], scales = [0.92, 1.0, 1.0, 0.92], cx = -2.2, cy = -0.88;
-      this.addGrid(zs.map((z, idx) => contour.map(([x, y]) => [cx+(x-cx)*scales[idx], cy+(y-cy)*scales[idx], z])), true, color, 2.0, true, true);
-    }
-    addNailPlate(dip, tip, dorsalHint, rDip, rTip) {
-      const T = vNorm(vSub(tip, dip));
-      let N = vSub(dorsalHint, vMul(T, vDot(dorsalHint, T)));
-      N = vNorm(N);
-      const B = vCross(T, N);
-      const bedCol = [0.95, 0.77, 0.72], freeEdgeCol = [0.98, 0.94, 0.90], moonCol = [0.97, 0.89, 0.85];
-      const rings = [], uSteps = 8, vSteps = 9;
-      for (let i = 0; i <= uSteps; i++) {
-        const u = i / uSteps;
-        const pos = vLerp(dip, tip, 0.34 + u * 0.62);
-        const rBase = rDip * (1 - u) + rTip * u;
-        const dome = u > 0.70 ? Math.sqrt(Math.max(0.22, 1 - Math.pow((u - 0.70) / 0.30, 2))) : 1.0;
-        const arch = Math.sin(u * Math.PI * 0.88 + 0.14);
-        const halfA = 0.58 * arch;
-        // Recessed almost flush into the dorsal fingertip (no floating sticker look!)
-        const r = rBase * dome + 0.010;
-        const ring = [];
-        for (let j = 0; j <= vSteps; j++) {
-          const a = -halfA + 2 * halfA * (j / vSteps);
-          ring.push(vAdd(pos, vAdd(vMul(N, Math.cos(a) * r), vMul(B, Math.sin(a) * r * 1.02))));
-        }
-        rings.push(ring);
-      }
-      this.addGrid(rings, false, bedCol, 1.0, false, false, (u) => {
-        if (u < 0.22) return vLerp(moonCol, bedCol, u / 0.22);
-        if (u > 0.76) return vLerp(bedCol, freeEdgeCol, (u - 0.76) / 0.24);
-        return bedCol;
-      });
-    }
+function updateSelection() {
+  if (!selAttr) return;
+  const f = state.selectedFinger, geo = handMesh.geometry;
+  const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, arr = selAttr.array;
+  for (let i = 0; i < arr.length; i++) {
+    let w = 0;
+    if (f) for (let k = 0; k < 4; k++) if (boneFinger[si.getComponent(i, k)] === f) w += sw.getComponent(i, k);
+    arr[i] = w;
   }
+  selAttr.needsUpdate = true;
+  const info = FINGERS_INFO.find(x => x.id === f);
+  if (info) selUniforms.uSelColor.value.set(info.color);
+  selUniforms.uSelStrength.value = f ? 1.0 : 0.0;
+  requestRender();
+}
 
-  // --- REAL HUMAN HAND ANATOMY: Compact Natural Teacher Proportions (Photo 4 Matched!) ---
-  function getHandSkeleton(poseKey) {
-    const sx = (poseKey === 'tip') ? -0.78 : 0;
-    const isW = poseKey === 'wrist';
-    const wy = isW ? 0.22 : 0;
-    const forearm = isW
-      ? [[-3.1, 4.45, -5.2], [-1.32, 2.65, -3.22]]
-      : [[-2.40 + sx, 1.48, -5.8], [-1.30 + sx, 1.60, -3.32]];
-    const wrist = forearm[1];
-
-    // Compact, relaxed human MCP spacing matching teacher's Photo 4 (NOT wide spider-claw!)
-    // Middle & Ring close as a relaxed central pair; Index slightly leaning right; Pinky tucked cleanly beside Ring
-    const mcps = {
-      index:  [ 0.86 + sx, 1.66 + wy, -0.82],
-      middle: [-0.36 + sx, 1.84 + wy, -0.94],
-      ring:   [-1.26 + sx, 1.80 + wy, -1.02],
-      pinky:  [-2.32 + sx, 1.64 + wy, -1.14]
-    };
-
-    let joints = {
-      thumb: [
-        [-0.45 + sx, 1.12 + wy * 0.35, -2.50],
-        [-0.42 + sx, 0.26 + wy * 0.15, -1.96],
-        [-0.72 + sx, -0.90, -1.02],
-        [-0.70 + sx, -0.32, -0.16]
-      ],
-      index:  [mcps.index,  [1.30 + sx, 0.96, 0.08],  [1.56 + sx, 0.16, 0.42],  [1.46 + sx, -0.52, 0.20]],
-      middle: [mcps.middle, [-0.46 + sx, 0.98, 0.08], [-0.62 + sx, -0.24, 0.46], [-0.76 + sx, -1.16, 0.26]],
-      ring:   [mcps.ring,   [-1.40 + sx, 0.96, 0.08], [-1.54 + sx, -0.22, 0.45], [-1.68 + sx, -1.10, 0.26]],
-      pinky:  [mcps.pinky,  [-2.74 + sx, 1.38, -0.52],[-3.00 + sx, 0.88, -0.12], [-3.08 + sx, 0.32, 0.02]]
-    };
-
-    if (poseKey === 'tip') {
-      joints.pinky = [mcps.pinky, [-3.30, 1.30, -0.78], [-3.86, 0.80, -0.36], [-4.38, 0.32, -0.02]];
-      joints.thumb = [
-        [-0.45 + sx, 1.10, -2.45],
-        [-0.64 + sx, 0.34, -1.78],
-        [-0.86 + sx, -0.20, -0.90],
-        [-0.92 + sx, -0.32, -0.16]
-      ];
-      joints.middle[2] = [-0.60 + sx, -0.04, 0.46];
-      joints.middle[3] = [-0.72 + sx, -0.78, 0.36];
-      joints.ring[2]   = [-1.52 + sx, -0.02, 0.45];
-      joints.ring[3]   = [-1.64 + sx, -0.74, 0.35];
-    }
-    return { forearm, wrist, mcps, joints };
+function updateOverlay() {
+  if (!handMesh) return;
+  const fData = FORCE_DATA[state.zone];
+  for (const f of Object.keys(anchors)) {
+    anchors[f].getWorldPosition(anchorWorld[f]);
+    const dot = contactDots[f];
+    dot.position.copy(anchorWorld[f]);
+    const big = state.selectedFinger === f || (state.pose === 'tip' && f === 'pinky');
+    dot.scale.setScalar((big ? 2.6 : 1.7) * MM);
+    let v = fData.vectors[f].slice();
+    if (state.pose === 'tip' && f === 'pinky') v = [0, -0.30, 0.45];
+    if (state.pose === 'wrist' && f === 'index') v = [0, -0.35, 0.30];
+    fingerArrows[f].visible = state.showForces;
+    if (state.showForces) setArrow(fingerArrows[f], anchorWorld[f], tmpV.fromArray(v).multiplyScalar(OLD_UNIT));
   }
-
-  // Fast SDF primitives (inlined scalar math for high speed!)
-  function smin(a, b, k) {
-    const h = Math.max(k - Math.abs(a - b), 0.0) / k;
-    return Math.min(a, b) - h * h * k * 0.25;
+  hintArrow.visible = false;
+  if (state.pose === 'tip' && !trans) {
+    setArrow(hintArrow, anchorWorld.pinky, tmpV.set(1.2, 0.15, 0).multiplyScalar(OLD_UNIT));
+  } else if (state.pose === 'wrist' && !trans) {
+    const w = boneByName.hand.getWorldPosition(new THREE.Vector3());
+    const e = boneByName.forearm_01.getWorldPosition(new THREE.Vector3());
+    const p = w.lerp(e, 0.24).add(tmpV2.set(0, 0.03, 0));
+    setArrow(hintArrow, p, tmpV.set(0, -1.75, 0).multiplyScalar(OLD_UNIT));
   }
-  function smax(a, b, k) { return -smin(-a, -b, k); }
+}
 
-  function sdRoundCone(px, py, pz, ax, ay, az, bx, by, bz, r1, r2) {
-    const bax = bx - ax, bay = by - ay, baz = bz - az;
-    const l2 = bax*bax + bay*bay + baz*baz;
-    const pax = px - ax, pay = py - ay, paz = pz - az;
-    let t = (pax*bax + pay*bay + paz*baz) / (l2 || 1e-9);
-    if (t < 0) t = 0; else if (t > 1) t = 1;
-    const dx = pax - bax*t, dy = pay - bay*t, dz = paz - baz*t;
-    return Math.sqrt(dx*dx + dy*dy + dz*dz) - (r1 + (r2 - r1) * t);
+// ---------------------------------------------------------------- 相机
+function updateCamera() {
+  viewCenter.lerpVectors(CENTER, CONTACT_CENTER, Math.min(1, Math.max(0, (state.zoom - 1) / 1.2)) * 0.8);
+  camera.quaternion.copy(state.camQ);
+  camera.position.set(0, 0, BASE_DIST / (state.zoom * fit)).applyQuaternion(state.camQ).add(viewCenter);
+  camera.updateMatrixWorld();
+}
+const STRIP = 46;
+let W = 1, H = 1, fit = 1;
+function resize() {
+  const r = stage.getBoundingClientRect();
+  W = Math.max(1, r.width); H = Math.max(1, r.height);
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H;
+  camera.setViewOffset(W, H, 0, STRIP / 2, W, H);
+  fit = Math.max(0.8, Math.min(FIT_WIDE, (W / H) / 0.93, Math.max(1, (H - STRIP) / 200)));
+  const dpr = renderer.getPixelRatio();
+  hudCanvas.width = Math.round(W * dpr); hudCanvas.height = Math.round(H * dpr);
+  requestRender();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+// ---------------------------------------------------------------- 二维标注层
+const proj = new THREE.Vector3();
+function project2D(p) {
+  proj.copy(p).project(camera);
+  return { x: (proj.x * 0.5 + 0.5) * W, y: (0.5 - proj.y * 0.5) * H, behind: proj.z > 1 };
+}
+function drawHUD() {
+  const dpr = renderer.getPixelRatio();
+  hud.setTransform(dpr, 0, 0, dpr, 0, 0); hud.clearRect(0, 0, W, H);
+  if (!handMesh) return;
+  const fgCol = '#f2ebe1', mutedCol = 'rgba(255, 244, 230, 0.6)';
+
+  if (state.showRing && anchorWorld.thumb && anchorWorld.middle) {
+    const t = anchorWorld.thumb, m = anchorWorld.middle;
+    const c = tmpV.addVectors(t, m).multiplyScalar(0.5);
+    const u = tmpV2.subVectors(m, t); u.x = 0;
+    const a = u.length() * 0.62; u.normalize();
+    const v = new THREE.Vector3(1, 0, 0).cross(u);
+    const b = a * (state.pose === 'tip' ? 0.42 : 0.82);
+    hud.save();
+    hud.strokeStyle = state.pose === 'tip' ? '#f0705f' : '#f4eee2';
+    hud.lineWidth = 2; hud.setLineDash([5, 4]); hud.globalAlpha = 0.9;
+    hud.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const th = i / 48 * Math.PI * 2;
+      const p = new THREE.Vector3().copy(c).addScaledVector(u, Math.cos(th) * a).addScaledVector(v, Math.sin(th) * b);
+      const s = project2D(p);
+      if (i === 0) hud.moveTo(s.x, s.y); else hud.lineTo(s.x, s.y);
+    }
+    hud.stroke(); hud.restore();
   }
-
-  function sdEllipsoid(px, py, pz, cx, cy, cz, rx, ry, rz) {
-    const dx = (px - cx) / rx, dy = (py - cy) / ry, dz = (pz - cz) / rz;
-    const k0 = Math.sqrt(dx*dx + dy*dy + dz*dz);
-    if (k0 < 1e-6) return -Math.min(rx, ry, rz);
-    const k1 = Math.sqrt((dx/rx)*(dx/rx) + (dy/ry)*(dy/ry) + (dz/rz)*(dz/rz));
-    return k0 * (k0 - 1.0) / k1;
-  }
-
-  function createHandSDF(skel) {
-    const { forearm, wrist, mcps, joints } = skel;
-    const armDir = vNorm(vSub(forearm[0], wrist));
-    const cuffIn = vAdd(wrist, vMul(armDir, 1.45));
-
-    // Anatomical wrist anchor span (radial -> center -> ulnar)
-    const wRad = [wrist[0] + 0.56, wrist[1] - 0.04, wrist[2] + 0.18];
-    const wMid = [wrist[0] + 0.04, wrist[1] + 0.02, wrist[2] + 0.12];
-    const wUln = [wrist[0] - 0.58, wrist[1] - 0.06, wrist[2] + 0.02];
-
-    // Healthy, fleshy real-human finger radii [MCP, PIP, DIP, TIP] (matching teacher's real hand fullness!)
-    const fRad = {
-      thumb:  [0.45, 0.39, 0.33, 0.27],
-      index:  [0.37, 0.305, 0.255, 0.215],
-      middle: [0.38, 0.315, 0.265, 0.225],
-      ring:   [0.355, 0.295, 0.25, 0.215],
-      pinky:  [0.305, 0.255, 0.215, 0.185]
-    };
-
-    // Central palm core & subtle gentle palmar hollow (NEVER punches through palm or web!)
-    const palmMid = vLerp(wrist, vLerp(mcps.middle, mcps.ring, 0.45), 0.52);
-    const hollowC = vAdd(palmMid, [0.05, -0.92, 0.12]);
-
-    // Rich Muscular Pads:
-    // 1) Thenar eminence (大鱼际: thick fleshy tear-drop pad at base of thumb)
-    const thenarA = [wrist[0] + 0.62, wrist[1] - 0.18, wrist[2] + 0.25];
-    const thenarB = vLerp(joints.thumb[0], joints.thumb[1], 0.85);
-    // 2) First dorsal interosseous + Adductor pollicis (虎口合谷厚实三角肌群 -> 彻底填实绝无空洞!)
-    const webCore = [
-      (wRad[0] + joints.thumb[1][0] + mcps.index[0]) / 3,
-      (wRad[1] + joints.thumb[1][1] + mcps.index[1]) / 3 - 0.05,
-      (wRad[2] + joints.thumb[1][2] + mcps.index[2]) / 3
-    ];
-    const webEdgeA = vLerp(joints.thumb[0], joints.thumb[1], 0.92);
-    const webEdgeB = [mcps.index[0] - 0.22, mcps.index[1] - 0.12, mcps.index[2] - 0.26];
-    const webInnerA = joints.thumb[0];
-    const webInnerB = vLerp(wRad, mcps.index, 0.58);
-    // 3) Hypothenar eminence (小鱼际: plump muscle cushion along pinky border)
-    const hypoA = [wrist[0] - 0.64, wrist[1] - 0.14, wrist[2] + 0.16];
-    const hypoB = [mcps.pinky[0] - 0.06, mcps.pinky[1] - 0.14, mcps.pinky[2] - 0.35];
-
-    const fKeys = ['thumb', 'index', 'middle', 'ring', 'pinky'];
-    const fSegs = fKeys.map(k => {
-      const j = joints[k], r = fRad[k];
-      return [
-        [j[0][0],j[0][1],j[0][2], j[1][0],j[1][1],j[1][2], r[0], r[1]],
-        [j[1][0],j[1][1],j[1][2], j[2][0],j[2][1],j[2][2], r[1]*0.98, r[2]],
-        [j[2][0],j[2][1],j[2][2], j[3][0],j[3][1],j[3][2], r[2]*0.96, r[3]]
-      ];
-    });
-
-    function evalFinger(idx, px, py, pz) {
-      const s = fSegs[idx];
-      let d = sdRoundCone(px,py,pz, s[0][0],s[0][1],s[0][2], s[0][3],s[0][4],s[0][5], s[0][6],s[0][7]);
-      // Soft fleshy joint blend (k=0.13/0.11 -> natural soft tissue instead of bony kink)
-      d = smin(d, sdRoundCone(px,py,pz, s[1][0],s[1][1],s[1][2], s[1][3],s[1][4],s[1][5], s[1][6],s[1][7]), 0.13);
-      d = smin(d, sdRoundCone(px,py,pz, s[2][0],s[2][1],s[2][2], s[2][3],s[2][4],s[2][5], s[2][6],s[2][7]), 0.11);
-      return d;
+  if (state.pose === 'wrist' && stdForearm) {
+    const w = boneByName.hand.getWorldPosition(new THREE.Vector3());
+    const pa = project2D(w.clone().addScaledVector(stdForearm, 0.15)), pb = project2D(w.clone().addScaledVector(stdForearm, -0.03));
+    hud.save(); hud.strokeStyle = '#10b981'; hud.lineWidth = 2.2; hud.setLineDash([6, 4]);
+    hud.beginPath(); hud.moveTo(pa.x, pa.y); hud.lineTo(pb.x, pb.y); hud.stroke();
+    hud.setLineDash([]); hud.fillStyle = '#10b981'; hud.font = '11px system-ui, sans-serif'; hud.textAlign = 'center';
+    let lx = pa.x, ly = pa.y;
+    for (let k = 0; k <= 20; k++) {
+      lx = pa.x + (pb.x - pa.x) * k / 20; ly = pa.y + (pb.y - pa.y) * k / 20;
+      if (lx > 44 && lx < W - 44 && ly > 26 && ly < H - STRIP - 50) break;
     }
-
-    function evalSDF(px, py, pz) {
-      // 1. Full, smooth anatomical forearm & wrist
-      let dPalm = sdRoundCone(px,py,pz, cuffIn[0],cuffIn[1],cuffIn[2], wrist[0],wrist[1],wrist[2], 0.88, 0.74);
-
-      // 2. Solid fleshy palm core (4 plump metacarpal beds + central palm volume -> ZERO gaunt bone grooves!)
-      const m1 = sdRoundCone(px,py,pz, wRad[0],wRad[1],wRad[2], mcps.index[0],mcps.index[1]-0.04,mcps.index[2], 0.58, 0.44);
-      const m2 = sdRoundCone(px,py,pz, wMid[0],wMid[1],wMid[2], mcps.middle[0],mcps.middle[1]-0.04,mcps.middle[2], 0.60, 0.45);
-      const m3 = sdRoundCone(px,py,pz, wMid[0]-0.30,wMid[1],wMid[2], mcps.ring[0],mcps.ring[1]-0.04,mcps.ring[2], 0.58, 0.44);
-      const m4 = sdRoundCone(px,py,pz, wUln[0],wUln[1],wUln[2], mcps.pinky[0],mcps.pinky[1]-0.05,mcps.pinky[2], 0.52, 0.39);
-      // Central solid palm body pillow bridging the compact realistic width smoothly
-      const dCore = sdEllipsoid(px,py,pz, palmMid[0], palmMid[1] - 0.04, palmMid[2] + 0.06, 1.56, 0.56, 1.36);
-
-      // Distal palmar fleshy ridge (掌远端肉垫与指蹼过渡带)
-      const kb1 = sdRoundCone(px,py,pz, mcps.index[0],mcps.index[1]-0.08,mcps.index[2]-0.14, mcps.middle[0],mcps.middle[1]-0.08,mcps.middle[2]-0.14, 0.42, 0.43);
-      const kb2 = sdRoundCone(px,py,pz, mcps.middle[0],mcps.middle[1]-0.08,mcps.middle[2]-0.14, mcps.ring[0],mcps.ring[1]-0.08,mcps.ring[2]-0.14, 0.43, 0.42);
-      const kb3 = sdRoundCone(px,py,pz, mcps.ring[0],mcps.ring[1]-0.08,mcps.ring[2]-0.14, mcps.pinky[0],mcps.pinky[1]-0.08,mcps.pinky[2]-0.14, 0.41, 0.37);
-
-      let dMet = smin(smin(smin(m1, m2, 0.62), m3, 0.62), m4, 0.58);
-      dMet = smin(dMet, dCore, 0.55);
-      dMet = smin(smin(smin(dMet, kb1, 0.40), kb2, 0.40), kb3, 0.38);
-      dPalm = smin(dPalm, dMet, 0.58);
-
-      // 3. Rich Muscular Pads: Thenar (大鱼际) + Full Solid Thumb Web (虎口三角肌群) + Hypothenar (小鱼际)
-      const dThenar   = sdRoundCone(px,py,pz, thenarA[0],thenarA[1],thenarA[2], thenarB[0],thenarB[1],thenarB[2], 0.60, 0.48);
-      const dWebEdge  = sdRoundCone(px,py,pz, webEdgeA[0],webEdgeA[1],webEdgeA[2], webEdgeB[0],webEdgeB[1],webEdgeB[2], 0.44, 0.36);
-      const dWebInner = sdRoundCone(px,py,pz, webInnerA[0],webInnerA[1],webInnerA[2], webInnerB[0],webInnerB[1],webInnerB[2], 0.50, 0.44);
-      const dWebPad   = sdEllipsoid(px,py,pz, webCore[0], webCore[1], webCore[2], 0.72, 0.52, 0.72);
-      const dHypo     = sdRoundCone(px,py,pz, hypoA[0],hypoA[1],hypoA[2], hypoB[0],hypoB[1],hypoB[2], 0.50, 0.38);
-
-      dPalm = smin(dPalm, dThenar, 0.48);
-      dPalm = smin(dPalm, dWebInner, 0.45);
-      dPalm = smin(dPalm, dWebPad, 0.45);
-      dPalm = smin(dPalm, dWebEdge, 0.38);
-      dPalm = smin(dPalm, dHypo, 0.44);
-
-      // Subtle, shallow natural palmar cup contour (gentle indentation, NEVER punches holes!)
-      const dHollow = sdEllipsoid(px,py,pz, hollowC[0],hollowC[1],hollowC[2], 1.05, 0.46, 0.85);
-      dPalm = smax(dPalm, -dHollow, 0.32);
-
-      // 4. Smoothly blend all 5 fleshy articulated fingers into the palm (plump realistic webbing!)
-      let d = dPalm;
-      d = smin(d, evalFinger(0, px,py,pz), 0.36); // thumb -> seamless muscular thenar merge!
-      d = smin(d, evalFinger(1, px,py,pz), 0.28); // index
-      d = smin(d, evalFinger(2, px,py,pz), 0.26); // middle
-      d = smin(d, evalFinger(3, px,py,pz), 0.26); // ring
-      d = smin(d, evalFinger(4, px,py,pz), 0.27); // pinky
-      return d;
-    }
-
-    function evalFingerWeights(px, py, pz) {
-      // Returns closest finger index (0..4) and blend weight for smooth vertex highlighting
-      let bestIdx = -1, bestD = 999;
-      for (let i = 0; i < 5; i++) {
-        const d = evalFinger(i, px, py, pz);
-        if (d < bestD) { bestD = d; bestIdx = i; }
-      }
-      return [bestIdx, bestD];
-    }
-
-    return { evalSDF, evalFingerWeights, fRad };
-  }
-
-  // --- Fast Coarse-to-Fine Marching Tetrahedra Extractor (100% Watertight, Analytical C² Normals!) ---
-  const TET_CORNERS = [
-    [0, 5, 1, 6], [0, 1, 2, 6], [0, 2, 3, 6],
-    [0, 3, 7, 6], [0, 7, 4, 6], [0, 4, 5, 6]
-  ];
-  const CUBE_OFF = [
-    [0,0,0],[1,0,0],[1,1,0],[0,1,0],
-    [0,0,1],[1,0,1],[1,1,1],[0,1,1]
-  ];
-  const TET_EDGES = [[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]];
-
-  function extractSculptedHandMesh(poseKey, selectedFinger) {
-    const skel = getHandSkeleton(poseKey);
-    const { evalSDF, evalFingerWeights, fRad } = createHandSDF(skel, poseKey);
-    const mb = new MeshBuilder();
-
-    // Tight bounding box per pose (with full z0 clearance so wrist extends cleanly inside cuff!)
-    const sx = (poseKey === 'tip') ? -0.78 : 0;
-    const x0 = -5.10, x1 = 2.25 + Math.max(0, sx);
-    const y0 = -1.65, y1 = (poseKey === 'wrist') ? 4.85 : 2.95;
-    const z0 = -5.75, z1 = 1.05;
-    const h = 0.125; // ultra-fine voxel step -> silky smooth anatomical sculpture!
-    const nx = Math.ceil((x1 - x0) / h), ny = Math.ceil((y1 - y0) / h), nz = Math.ceil((z1 - z0) / h);
-
-    // 2-pass coarse 4x4x4 block culling: skip ~88% empty air in < 2ms!
-    const BS = 4;
-    const bxN = Math.ceil(nx / BS), byN = Math.ceil(ny / BS), bzN = Math.ceil(nz / BS);
-    const blockRadius = BS * h * 0.92;
-    const field = new Float32Array((nx + 1) * (ny + 1) * (nz + 1));
-    field.fill(99.0);
-    const activeCells = [];
-    const strideY = nx + 1, strideZ = (nx + 1) * (ny + 1);
-    const idx3 = (i, j, k) => i + j * strideY + k * strideZ;
-
-    for (let bz = 0; bz < bzN; bz++) {
-      for (let by = 0; by < byN; by++) {
-        for (let bx = 0; bx < bxN; bx++) {
-          const cx = x0 + (bx * BS + BS * 0.5) * h;
-          const cy = y0 + (by * BS + BS * 0.5) * h;
-          const cz = z0 + (bz * BS + BS * 0.5) * h;
-          if (Math.abs(evalSDF(cx, cy, cz)) > blockRadius + 0.35) continue;
-
-          const ix0 = bx * BS, ix1 = Math.min(nx, ix0 + BS);
-          const iy0 = by * BS, iy1 = Math.min(ny, iy0 + BS);
-          const iz0 = bz * BS, iz1 = Math.min(nz, iz0 + BS);
-          for (let k = iz0; k <= iz1; k++) {
-            const pz = z0 + k * h;
-            for (let j = iy0; j <= iy1; j++) {
-              const py = y0 + j * h;
-              for (let i = ix0; i <= ix1; i++) {
-                const id = idx3(i, j, k);
-                if (field[id] > 90) field[id] = evalSDF(x0 + i * h, py, pz);
-              }
-            }
-          }
-          for (let k = iz0; k < iz1; k++) {
-            for (let j = iy0; j < iy1; j++) {
-              for (let i = ix0; i < ix1; i++) {
-                const v0 = field[idx3(i,j,k)];
-                const s0 = v0 < 0;
-                if ((field[idx3(i+1,j,k)] < 0) !== s0 || (field[idx3(i,j+1,k)] < 0) !== s0 ||
-                    (field[idx3(i+1,j+1,k)] < 0) !== s0 || (field[idx3(i,j,k+1)] < 0) !== s0 ||
-                    (field[idx3(i+1,j,k+1)] < 0) !== s0 || (field[idx3(i,j+1,k+1)] < 0) !== s0 ||
-                    (field[idx3(i+1,j+1,k+1)] < 0) !== s0) {
-                  activeCells.push(i, j, k);
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Deduplicated edge vertex cache
-    const edgeCache = new Map();
-    const skinBase = [0.92, 0.74, 0.63];
-    const blushCol = [0.93, 0.64, 0.55];
-    const errCol   = [0.94, 0.44, 0.42];
-    const selIdx   = selectedFinger ? FINGERS_INFO.findIndex(f => f.id === selectedFinger) : -1;
-    const selRgb   = selIdx >= 0 ? FINGERS_INFO[selIdx].rgb : null;
-    const eps = 0.035;
-
-    // Approximate Bow SDF (stick + frog) so we bake REAL dark contact shadows where fingers touch the bow!
-    function sdBow(px, py, pz) {
-      const dStick = sdRoundCone(px,py,pz, -5.2,0,0, 9.6,0,0, 0.26, 0.24);
-      const bx = Math.max(-3.68, Math.min(-0.85, px));
-      const by = Math.max(-1.52, Math.min(-0.22, py));
-      const bz = Math.max(-0.21, Math.min( 0.21, pz));
-      const dFrog = Math.hypot(px - bx, py - by, pz - bz);
-      return Math.min(dStick, dFrog);
-    }
-
-    function computeAO(px, py, pz, nx, ny, nz) {
-      // 5-tap analytical SDF ambient occlusion (palmar cup, finger crevices, AND bow contact shadows!)
-      let occ = 0.0, weight = 0.95;
-      const steps = [0.09, 0.20, 0.38, 0.65, 1.00];
-      for (let i = 0; i < 5; i++) {
-        const s = steps[i];
-        const qx = px + nx * s, qy = py + ny * s, qz = pz + nz * s;
-        const d = Math.min(evalSDF(qx, qy, qz), sdBow(qx, qy, qz));
-        occ += Math.max(0, s - d) * weight;
-        weight *= 0.56;
-      }
-      return Math.max(0.24, Math.min(1.0, 1.0 - occ * 0.85));
-    }
-
-    // Joint centers for realistic skin crease shading around PIP & DIP joints!
-    const creasePts = [];
-    for (const k of ['thumb','index','middle','ring','pinky']) {
-      creasePts.push(skel.joints[k][1], skel.joints[k][2]);
-    }
-
-    function getEdgeVert(iA, jA, kA, vA, iB, jB, kB, vB) {
-      let id1 = idx3(iA, jA, kA), id2 = idx3(iB, jB, kB);
-      if (id1 > id2) { const tmp = id1; id1 = id2; id2 = tmp; }
-      const key = id1 * 2097152 + id2;
-      let vi = edgeCache.get(key);
-      if (vi !== undefined) return vi;
-
-      const t = vA / (vA - vB);
-      const px = x0 + (iA + (iB - iA) * t) * h;
-      const py = y0 + (jA + (jB - jA) * t) * h;
-      const pz = z0 + (kA + (kB - kA) * t) * h;
-
-      // Analytical smooth C² SDF gradient normal!
-      const gx = evalSDF(px + eps, py, pz) - evalSDF(px - eps, py, pz);
-      const gy = evalSDF(px, py + eps, pz) - evalSDF(px, py - eps, pz);
-      const gz = evalSDF(px, py, pz + eps) - evalSDF(px, py, pz - eps);
-      const n = vNorm([gx, gy, gz]);
-
-      // Real 3D Baked Ambient Occlusion + Bow Contact Shadow!
-      let ao = computeAO(px, py, pz, n[0], n[1], n[2]);
-
-      // Anatomical skin tone map: fairer dorsum (+Y), warmer/rosier palmar side (-Y) & fingertips, subtle PIP/DIP joint creases!
-      const [fIdx, fDist] = evalFingerWeights(px, py, pz);
-      const palmarFactor = Math.max(0, Math.min(1, (-n[1] + 0.25) * 0.65));
-      let col = vLerp(skinBase, [0.94, 0.70, 0.60], palmarFactor * 0.45);
-      if (fDist < 0.16) {
-        const blush = Math.max(0, 1 - fDist / 0.16) * 0.22;
-        col = vLerp(col, blushCol, blush);
-      }
-      // Subtle warm joint crease shading near PIP/DIP bends
-      for (let c = 0; c < creasePts.length; c++) {
-        const cp = creasePts[c];
-        const dc = Math.hypot(px - cp[0], py - cp[1], pz - cp[2]);
-        if (dc < 0.36) {
-          const cf = Math.exp(-Math.pow((dc - 0.22) / 0.08, 2)) * 0.10;
-          ao *= (1.0 - cf);
-        }
-      }
-      if (poseKey === 'tip' && (fIdx === 4 || fIdx === 0) && fDist < 0.08) {
-        col = vLerp(col, errCol, Math.max(0, 1 - fDist / 0.08));
-      } else if (selIdx >= 0 && fIdx === selIdx && fDist < 0.09) {
-        col = vLerp(col, selRgb, Math.max(0, 1 - fDist / 0.09) * 0.55);
-      }
-
-      vi = mb.pos.length / 3;
-      mb.pos.push(px, py, pz);
-      mb.norm.push(n[0], n[1], n[2]);
-      mb.col.push(col[0], col[1], col[2]);
-      mb.mat.push(0.0);
-      mb.ao.push(ao);
-      edgeCache.set(key, vi);
-      return vi;
-    }
-
-    function pushOrientedTri(v0, v1, v2) {
-      // Ensure 100% consistent outward CCW winding aligned with analytical SDF gradient normal!
-      const p0x = mb.pos[v0*3], p0y = mb.pos[v0*3+1], p0z = mb.pos[v0*3+2];
-      const e1x = mb.pos[v1*3]-p0x, e1y = mb.pos[v1*3+1]-p0y, e1z = mb.pos[v1*3+2]-p0z;
-      const e2x = mb.pos[v2*3]-p0x, e2y = mb.pos[v2*3+1]-p0y, e2z = mb.pos[v2*3+2]-p0z;
-      const cx = e1y*e2z - e1z*e2y, cy = e1z*e2x - e1x*e2z, cz = e1x*e2y - e1y*e2x;
-      const dot = cx*mb.norm[v0*3] + cy*mb.norm[v0*3+1] + cz*mb.norm[v0*3+2];
-      if (dot >= 0) mb.idx.push(v0, v1, v2); else mb.idx.push(v0, v2, v1);
-    }
-
-    const cV = new Array(8), cI = new Array(8), cJ = new Array(8), cK = new Array(8);
-    for (let c = 0; c < activeCells.length; c += 3) {
-      const i = activeCells[c], j = activeCells[c+1], k = activeCells[c+2];
-      for (let m = 0; m < 8; m++) {
-        cI[m] = i + CUBE_OFF[m][0]; cJ[m] = j + CUBE_OFF[m][1]; cK[m] = k + CUBE_OFF[m][2];
-        cV[m] = field[idx3(cI[m], cJ[m], cK[m])];
-      }
-      for (let t = 0; t < 6; t++) {
-        const tc = TET_CORNERS[t];
-        const inside = [], outside = [];
-        for (let a = 0; a < 4; a++) {
-          const ci = tc[a];
-          if (cV[ci] < 0) inside.push(ci); else outside.push(ci);
-        }
-        const nIn = inside.length;
-        if (nIn === 0 || nIn === 4) continue;
-        if (nIn === 1) {
-          const a = inside[0], b = outside[0], cc = outside[1], d = outside[2];
-          const v0 = getEdgeVert(cI[a],cJ[a],cK[a],cV[a], cI[b],cJ[b],cK[b],cV[b]);
-          const v1 = getEdgeVert(cI[a],cJ[a],cK[a],cV[a], cI[cc],cJ[cc],cK[cc],cV[cc]);
-          const v2 = getEdgeVert(cI[a],cJ[a],cK[a],cV[a], cI[d],cJ[d],cK[d],cV[d]);
-          pushOrientedTri(v0, v1, v2);
-        } else if (nIn === 3) {
-          const a = outside[0], b = inside[0], cc = inside[1], d = inside[2];
-          const v0 = getEdgeVert(cI[a],cJ[a],cK[a],cV[a], cI[b],cJ[b],cK[b],cV[b]);
-          const v1 = getEdgeVert(cI[a],cJ[a],cK[a],cV[a], cI[cc],cJ[cc],cK[cc],cV[cc]);
-          const v2 = getEdgeVert(cI[a],cJ[a],cK[a],cV[a], cI[d],cJ[d],cK[d],cV[d]);
-          pushOrientedTri(v0, v2, v1);
-        } else {
-          const a = inside[0], b = inside[1], cc = outside[0], d = outside[1];
-          const vAC = getEdgeVert(cI[a],cJ[a],cK[a],cV[a], cI[cc],cJ[cc],cK[cc],cV[cc]);
-          const vAD = getEdgeVert(cI[a],cJ[a],cK[a],cV[a], cI[d],cJ[d],cK[d],cV[d]);
-          const vBC = getEdgeVert(cI[b],cJ[b],cK[b],cV[b], cI[cc],cJ[cc],cK[cc],cV[cc]);
-          const vBD = getEdgeVert(cI[b],cJ[b],cK[b],cV[b], cI[d],cJ[d],cK[d],cV[d]);
-          pushOrientedTri(vAC, vAD, vBD);
-          pushOrientedTri(vAC, vBD, vBC);
-        }
-      }
-    }
-
-    // Add realistic curved fingernails on all 5 distal phalanges!
-    const dorsalHints = {
-      thumb:  [-0.35, -0.35, -0.85],
-      index:  [0.15, 0.72, 0.68],
-      middle: [0.0, 0.68, 0.74],
-      ring:   [-0.06, 0.68, 0.74],
-      pinky:  [-0.18, 0.80, 0.56]
-    };
-    for (const k of ['thumb','index','middle','ring','pinky']) {
-      const j = skel.joints[k], r = fRad[k];
-      mb.addNailPlate(j[2], j[3], dorsalHints[k], r[2], r[3]);
-    }
-
-    // Add tailored white shirt cuff + olive knit sleeve smoothly hugging the wrist!
-    const armDir = vNorm(vSub(skel.forearm[0], skel.wrist));
-    const pCuff0 = vAdd(skel.wrist, vMul(armDir, 0.82));
-    const pCuff1 = vAdd(skel.wrist, vMul(armDir, 2.35));
-    const pSleeve = vAdd(skel.wrist, vMul(armDir, 4.7));
-    const addEllipSleeve = (pts, rXs, rYs, col, cap0, cap1) => {
-      const rings = [], segs = 28;
-      for (let i = 0; i < pts.length; i++) {
-        const T = vNorm(vSub(pts[Math.min(pts.length-1, i+1)], pts[Math.max(0, i-1)]));
-        const N = vNorm(vSub([0,1,0], vMul(T, T[1]))), B = vCross(T, N), ring = [];
-        for (let s = 0; s < segs; s++) {
-          const a = (s / segs) * Math.PI * 2;
-          ring.push(vAdd(pts[i], vAdd(vMul(N, Math.cos(a)*rYs[i]), vMul(B, Math.sin(a)*rXs[i]))));
-        }
-        rings.push(ring);
-      }
-      mb.addGrid(rings, true, col, 4.0, cap0, cap1);
-    };
-    addEllipSleeve([pSleeve, vLerp(pSleeve, pCuff1, 0.5), pCuff1], [1.34, 1.22, 1.12], [1.14, 1.04, 0.96], [0.24,0.30,0.21], true, false);
-    addEllipSleeve([pCuff1, vLerp(pCuff1, pCuff0, 0.5), pCuff0],   [1.12, 1.08, 1.04], [0.96, 0.93, 0.90], [0.95,0.96,0.98], true, true);
-
-    return { mb, skel };
-  }
-
-  let currentContactPts = {};
-  let handCache = {}; // cache compiled GPU hand mesh per `${pose}:${selectedFinger}` for instant zero-lag switching!
-  let activeHandGL = null, activePropsGL = null;
-
-  function rebuildScene() {
-    if (!gl) return;
-    const skel = getHandSkeleton(state.pose);
-    const cacheKey = `${state.pose}:${state.selectedFinger || ''}`;
-    if (!handCache[cacheKey]) {
-      const { mb } = extractSculptedHandMesh(state.pose, state.selectedFinger);
-      handCache[cacheKey] = uploadMeshToGL(mb);
-    }
-    activeHandGL = handCache[cacheKey];
-
-    // Build Bow + Dynamic Force Arrows + O-Ring (ultra-fast < 2ms!)
-    const pm = new MeshBuilder();
-    pm.addTube([-5.18,0,0], [-4.86,0,0], 0.27, 0.27, [0.82,0.85,0.88], 3.0, 24, true, false);
-    pm.addTube([-4.86,0,0], [-4.50,0,0], 0.27, 0.27, [0.12,0.13,0.15], 2.0, 24);
-    pm.addTube([-4.50,0,0], [-4.22,0,0], 0.27, 0.25, [0.82,0.85,0.88], 3.0, 24);
-    pm.addSphere([-5.18,0,0], 0.04, 0.18, 0.18, [0.95,0.96,0.98], 1.0, 10, 16);
-    pm.addTube([-4.22,0,0], [-0.58,0,0], 0.235, 0.235, [0.43,0.14,0.10], 2.0, 24);
-    pm.addTube([-0.58,0,0], [1.35,0,0], 0.268, 0.268, [0.24,0.14,0.11], 2.0, 24);
-    pm.addTube([1.35,0,0], [3.55,0,0], 0.258, 0.252, [0.85,0.67,0.20], 3.0, 24);
-    pm.addTube([3.55,0,0], [9.6,0.04,0], 0.225, 0.155, [0.43,0.14,0.10], 2.0, 20, false, true);
-    pm.addEbonyFrog([0.11,0.11,0.13]);
-    pm.addTube([-1.10,-1.35,0], [-0.68,-1.35,0], 0.22, 0.21, [0.84,0.87,0.90], 3.0, 18, true, true);
-    pm.addSphere([-2.42,-0.90, 0.20], 0.19, 0.19, 0.04, [0.88,0.72,0.26], 3.0, 10, 16);
-    pm.addSphere([-2.42,-0.90, 0.22], 0.11, 0.11, 0.04, [0.95,0.96,0.98], 1.0, 10, 16);
-    pm.addSphere([-2.42,-0.90,-0.20], 0.19, 0.19, 0.04, [0.88,0.72,0.26], 3.0, 10, 16);
-    pm.addSphere([-2.42,-0.90,-0.22], 0.11, 0.11, 0.04, [0.95,0.96,0.98], 1.0, 10, 16);
-    pm.addTube([-0.72,-1.36,0], [9.5,-1.36,0], 0.14, 0.13, [0.95,0.92,0.84], 4.0, 12, false, true);
-
-    const j = skel.joints;
-    currentContactPts = {
-      thumb:  { pos: j.thumb[3], color: '#f59e0b', rgb: [0.96,0.62,0.04], num: '1', short: '① 大拇指支点' },
-      index:  { pos: vLerp(j.index[1], j.index[2], 0.45), color: '#ef4444', rgb: [0.94,0.27,0.27], num: '2', short: '② 食指传力点' },
-      middle: { pos: vLerp(j.middle[1], j.middle[2], 0.48), color: '#10b981', rgb: [0.06,0.73,0.51], num: '3', short: '③ 中指圆环位' },
-      ring:   { pos: vLerp(j.ring[2], j.ring[3], 0.45), color: '#14b8a6', rgb: [0.08,0.72,0.65], num: '4', short: '④ 无名指抱库' },
-      pinky:  { pos: j.pinky[3], color: '#3b82f6', rgb: [0.23,0.51,0.96], num: '5', short: state.pose === 'tip' ? '⑤ 小指滑近螺丝!' : '⑤ 小指拱桥站杆' }
-    };
-    const fData = FORCE_DATA[state.zone];
-    for (const [fKey, cp] of Object.entries(currentContactPts)) {
-      const r = (state.selectedFinger === fKey || (state.pose === 'tip' && fKey === 'pinky')) ? 0.17 : 0.11;
-      pm.addSphere(cp.pos, r, r, r, cp.rgb, 5.0, 10, 14);
-      if (state.showForces) {
-        let vec = fData.vectors[fKey].slice();
-        if (state.pose === 'tip' && fKey === 'pinky') vec = [0, -0.30, 0.45];
-        if (state.pose === 'wrist' && fKey === 'index') vec = [0, -0.35, 0.30];
-        pm.addArrow(cp.pos, vec, cp.rgb);
-      }
-    }
-    if (state.pose === 'wrist') pm.addArrow([-3.2, 4.15, -4.4], [0, -1.75, 0], [0.06, 0.78, 0.51]);
-    if (state.pose === 'tip')   pm.addArrow([-4.38, 0.78, 0.05], [1.20, 0.15, 0], [0.06, 0.78, 0.51]);
-    if (state.showRing) {
-      const rc = state.pose === 'tip' ? [-1.52, 0.25, -0.92] : [-0.75, 0.14, -0.90];
-      const rx = state.pose === 'tip' ? 0.52 : 0.85, ry = state.pose === 'tip' ? 0.34 : 0.80;
-      const ringCol = state.pose === 'tip' ? [0.94, 0.27, 0.27] : [0.22, 0.74, 0.97];
-      for (let i = 0; i < 32; i += 2) {
-        const a0 = (i/32)*Math.PI*2, a1 = ((i+1.15)/32)*Math.PI*2;
-        pm.addTube([rc[0], rc[1]+Math.sin(a0)*ry, rc[2]+Math.cos(a0)*rx], [rc[0], rc[1]+Math.sin(a1)*ry, rc[2]+Math.cos(a1)*rx], 0.038, 0.038, ringCol, 5.0, 8, true, true);
-      }
-    }
-    activePropsGL = uploadMeshToGL(pm);
-  }
-
-  function render() {
-    const dpr = window.devicePixelRatio || 1, rect = glCanvas.getBoundingClientRect();
-    const W = rect.width, H = rect.height, pw = Math.round(W * dpr), ph = Math.round(H * dpr);
-    if (glCanvas.width !== pw || glCanvas.height !== ph) { glCanvas.width = pw; glCanvas.height = ph; hudCanvas.width = pw; hudCanvas.height = ph; }
-
-    const center = [-0.65, 0.32, -0.55], dist = 16.2 / state.zoom;
-    const eye = vAdd(center, qRotVec(state.camQ, [0, 0, dist]));
-    const up  = qRotVec(state.camQ, [0, 1, 0]);
-    const mvp = mat4Mul(mat4Perspective(34 * Math.PI / 180, W / Math.max(1, H), 0.5, 100.0), mat4LookAt(eye, center, up));
-
-    if (gl) {
-      gl.viewport(0, 0, pw, ph); gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.useProgram(prog);
-      gl.uniformMatrix4fv(uMVP, false, mvp); gl.uniform3fv(uCamPos, new Float32Array(eye));
-      drawGLBuf(activeHandGL);
-      drawGLBuf(activePropsGL);
-    }
-
-    hud.setTransform(dpr, 0, 0, dpr, 0, 0); hud.clearRect(0, 0, W, H);
-    const isLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-    const fgCol = isLight ? '#0f172a' : '#f1f5f9', mutedCol = isLight ? '#64748b' : '#94a3b8';
-
-    function project2D(p) {
-      const x = mvp[0]*p[0] + mvp[4]*p[1] + mvp[8]*p[2] + mvp[12];
-      const y = mvp[1]*p[0] + mvp[5]*p[1] + mvp[9]*p[2] + mvp[13];
-      const w = mvp[3]*p[0] + mvp[7]*p[1] + mvp[11]*p[2] + mvp[15];
-      return { x: (x / w * 0.5 + 0.5) * W, y: (0.5 - y / w * 0.5) * H };
-    }
-    if (state.pose === 'wrist') {
-      const pa = project2D([-3.0, 1.48, -5.6]), pb = project2D([-1.1, 1.75, -1.2]);
-      hud.save(); hud.strokeStyle = '#10b981'; hud.lineWidth = 2.2; hud.setLineDash([6,4]);
-      hud.beginPath(); hud.moveTo(pa.x, pa.y); hud.lineTo(pb.x, pb.y); hud.stroke(); hud.restore();
-    }
-
-    hitPins = [];
-    const handCenter2D = project2D([-1.15, 0.52, -0.5]), fData = FORCE_DATA[state.zone];
-    if (state.showPins || state.showAllLabels || state.selectedFinger) {
-      for (const [fKey, cp] of Object.entries(currentContactPts)) {
-        const an = project2D(cp.pos);
-        let dx = an.x - handCenter2D.x, dy = an.y - handCenter2D.y;
-        const dlen = Math.hypot(dx, dy) || 1; dx /= dlen; dy /= dlen;
-        const showFullText = state.showAllLabels || state.selectedFinger === fKey;
-        const dist2D = showFullText ? 68 : 30;
-        const px = Math.max(24, Math.min(W - 24, an.x + dx * dist2D));
-        const py = Math.max(22, Math.min(H - 36, an.y + dy * dist2D));
-        const isSel = state.selectedFinger === fKey;
-        hud.save();
-        hud.strokeStyle = cp.color; hud.globalAlpha = isSel ? 0.95 : 0.65; hud.lineWidth = isSel ? 1.8 : 1.1;
-        hud.beginPath(); hud.moveTo(an.x, an.y); hud.lineTo(px, py); hud.stroke();
-        if (showFullText) {
-          const text = `${cp.short} · ${fData.values[fKey]}%`;
-          hud.globalAlpha = 1; hud.font = (isSel ? 'bold 12px' : '11px') + ' system-ui, sans-serif';
-          const tw = hud.measureText(text).width;
-          const bx = Math.max(8, Math.min(W - tw - 22, px - tw/2 - 7)), by = Math.max(8, Math.min(H - 42, py - 11));
-          hud.fillStyle = isLight ? 'rgba(255,255,255,0.94)' : 'rgba(15,23,42,0.92)';
-          hud.strokeStyle = cp.color; hud.lineWidth = isSel ? 2 : 1.2;
-          hud.beginPath(); hud.roundRect(bx, by, tw + 14, 22, 11); hud.fill(); hud.stroke();
-          hud.fillStyle = fgCol; hud.textAlign = 'center'; hud.textBaseline = 'middle';
-          hud.fillText(text, bx + (tw + 14)/2, by + 11);
-          hitPins.push({ fKey, x: bx + (tw+14)/2, y: by + 11, r: Math.max(16, (tw+14)/2) });
-        } else if (state.showPins) {
-          hud.globalAlpha = 0.96; hud.beginPath(); hud.arc(px, py, 9.5, 0, Math.PI * 2);
-          hud.fillStyle = cp.color; hud.fill();
-          hud.strokeStyle = isLight ? '#ffffff' : '#0f172a'; hud.lineWidth = 1.6; hud.stroke();
-          hud.fillStyle = '#ffffff'; hud.font = 'bold 10.5px system-ui, sans-serif';
-          hud.textAlign = 'center'; hud.textBaseline = 'middle'; hud.fillText(cp.num, px, py + 0.5);
-          hitPins.push({ fKey, x: px, y: py, r: 14 });
-        }
-        hud.restore();
-      }
-    }
-    const pFrog = project2D([-5.2, -2.3, 0]), pTip = project2D([7.5, -2.3, 0]);
-    hud.save(); hud.font = '11px system-ui, sans-serif'; hud.fillStyle = mutedCol; hud.globalAlpha = 0.80; hud.textAlign = 'center';
-    hud.fillText('弓尾/马尾库', Math.max(46, Math.min(W - 115, pFrog.x)), H - 14);
-    hud.fillText('弓尖方向', Math.max(42, Math.min(W - 115, pTip.x)), H - 14);
+    let nx = -(pb.y - pa.y), ny = pb.x - pa.x;
+    const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    if (ny < 0) { nx = -nx; ny = -ny; }
+    const off = 13 + Math.abs(nx) * 26;
+    lx = Math.max(40, Math.min(W - 40, lx + nx * off)); ly = Math.max(16, Math.min(H - STRIP - 36, ly + ny * off));
+    hud.textBaseline = 'middle'; hud.lineJoin = 'round'; hud.lineWidth = 3.5; hud.strokeStyle = 'rgba(20, 18, 16, 0.9)';
+    hud.strokeText('平顺参考线', lx, ly); hud.fillText('平顺参考线', lx, ly);
     hud.restore();
   }
 
-  function tick() {
-    state.camQ = qSlerp(state.camQ, state.targetQ, 0.18);
+  hitPins = [];
+  const palm = boneByName.hand.getWorldPosition(new THREE.Vector3()).lerp(boneByName.middle_01.getWorldPosition(new THREE.Vector3()), 0.6);
+  const c2 = project2D(palm), fData = FORCE_DATA[state.zone];
+  if (state.showPins || state.showAllLabels || state.selectedFinger) {
+    const spots = [];
+    for (const info of FINGERS_INFO) {
+      if (!anchorWorld[info.id]) continue;
+      const an = project2D(anchorWorld[info.id]);
+      let dx = an.x - c2.x, dy = an.y - c2.y;
+      const dlen = Math.hypot(dx, dy) || 1; dx /= dlen; dy /= dlen;
+      const showFullText = state.showAllLabels || state.selectedFinger === info.id;
+      const dist2D = showFullText ? 68 : 30;
+      let hw = 11.5, hh = 11.5;
+      if (showFullText) {
+        const short = (info.id === 'pinky' && state.pose === 'tip') ? '⑤ 下半弓小指过直!' : info.short;
+        hud.font = (state.selectedFinger === info.id ? 'bold 12px' : '11px') + ' system-ui, sans-serif';
+        hw = (hud.measureText(`${short} · ${fData.values[info.id]}%`).width + 14) / 2 + 3; hh = 13;
+      }
+      spots.push({ info, an, showFullText, hw, hh, x: an.x + dx * dist2D, y: an.y + dy * dist2D });
+    }
+    const keepInside = (s) => {
+      s.x = Math.max(s.hw + 6, Math.min(W - s.hw - 6, s.x));
+      s.y = Math.max(s.hh + 9, Math.min(H - STRIP - s.hh - 19, s.y));
+      if (s.x + s.hw > W - 178 && s.y - s.hh < 50) s.y = 50 + s.hh;
+    };
+    const overlap = (a, b) => [a.hw + b.hw - Math.abs(b.x - a.x), a.hh + b.hh - Math.abs(b.y - a.y)];
+    spots.forEach(keepInside);
+    const sideways = {};
+    for (let round = 0; round < 32; round++) {
+      let any = false;
+      for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+        const a = spots[i], b = spots[j], key = i * 8 + j;
+        const [ox, oy] = overlap(a, b);
+        if (ox <= 0 || oy <= 0) continue;
+        any = true;
+        const useX = sideways[key] !== undefined ? sideways[key] : ox < oy;
+        if (useX) { const p = ox / 2 * (b.x < a.x ? -1 : 1); a.x -= p; b.x += p; }
+        else { const p = oy / 2 * (b.y < a.y ? -1 : 1); a.y -= p; b.y += p; }
+      }
+      spots.forEach(keepInside);
+      if (!any) break;
+      if (round % 4 === 3) {
+        for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+          const [ox, oy] = overlap(spots[i], spots[j]), key = i * 8 + j;
+          if (ox > 1 && oy > 1) sideways[key] = !(sideways[key] !== undefined ? sideways[key] : ox < oy);
+        }
+      }
+    }
+    for (const { info, an, showFullText, x: px, y: py } of spots) {
+      const fKey = info.id;
+      const isSel = state.selectedFinger === fKey;
+      const short = (fKey === 'pinky' && state.pose === 'tip') ? '⑤ 下半弓小指过直!' : info.short;
+      hud.save();
+      hud.strokeStyle = info.color; hud.globalAlpha = isSel ? 0.95 : 0.65; hud.lineWidth = isSel ? 1.8 : 1.1;
+      hud.beginPath(); hud.moveTo(an.x, an.y); hud.lineTo(px, py); hud.stroke();
+      if (showFullText) {
+        const text = `${short} · ${fData.values[fKey]}%`;
+        hud.globalAlpha = 1; hud.font = (isSel ? 'bold 12px' : '11px') + ' system-ui, sans-serif';
+        const tw = hud.measureText(text).width;
+        const bx = Math.max(8, Math.min(W - tw - 22, px - tw / 2 - 7)), by = Math.max(8, Math.min(H - STRIP - 44, py - 11));
+        hud.fillStyle = 'rgba(20, 18, 16, 0.9)';
+        hud.strokeStyle = info.color; hud.lineWidth = isSel ? 2 : 1.2;
+        hud.beginPath(); hud.roundRect(bx, by, tw + 14, 22, 11); hud.fill(); hud.stroke();
+        hud.fillStyle = fgCol; hud.textAlign = 'center'; hud.textBaseline = 'middle';
+        hud.fillText(text, bx + (tw + 14) / 2, by + 11);
+        hitPins.push({ fKey, x: bx + (tw + 14) / 2, y: by + 11, r: Math.max(16, (tw + 14) / 2) });
+      } else if (state.showPins) {
+        hud.globalAlpha = 0.96; hud.beginPath(); hud.arc(px, py, 9.5, 0, Math.PI * 2);
+        hud.fillStyle = info.color; hud.fill();
+        hud.strokeStyle = '#ffffff'; hud.lineWidth = 1.6; hud.stroke();
+        hud.fillStyle = '#ffffff'; hud.font = 'bold 10.5px system-ui, sans-serif';
+        hud.textAlign = 'center'; hud.textBaseline = 'middle'; hud.fillText(info.num, px, py + 0.5);
+        hitPins.push({ fKey, x: px, y: py, r: 14 });
+      }
+      hud.restore();
+    }
+  }
+  const pFrog = project2D(new THREE.Vector3(0.035, -0.03, 0)), pTip = project2D(new THREE.Vector3(0.30, -0.03, 0));
+  const xf = Math.max(46, Math.min(W - 115, pFrog.x)), xt = Math.max(42, Math.min(W - 115, pTip.x));
+  if (Math.abs(xf - xt) > 90) {
+    hud.save(); hud.font = '11px system-ui, sans-serif'; hud.fillStyle = mutedCol; hud.globalAlpha = 0.8; hud.textAlign = 'center';
+    hud.lineJoin = 'round'; hud.lineWidth = 3; hud.strokeStyle = 'rgba(20, 18, 16, 0.8)';
+    hud.strokeText('弓尾/马尾库', xf, H - STRIP - 8); hud.fillText('弓尾/马尾库', xf, H - STRIP - 8);
+    hud.strokeText('弓尖方向', xt, H - STRIP - 8); hud.fillText('弓尖方向', xt, H - STRIP - 8);
+    hud.restore();
+  }
+}
+
+// ---------------------------------------------------------------- 主循环
+function tick(now) {
+  requestAnimationFrame(tick);
+  let active = false;
+  if (state.camQ.angleTo(state.targetQ) > 1e-4 || Math.abs(state.zoom - state.targetZoom) > 1e-4) {
+    state.camQ.slerp(state.targetQ, 0.18);
     state.zoom += (state.targetZoom - state.zoom) * 0.18;
-    render();
-    requestAnimationFrame(tick);
+    active = true;
   }
-
-  // --- Unlimited 360° Free Trackball Drag (1 Finger / Mouse) + True Two-Finger Pinch-to-Zoom! ---
-  const pointers = new Map();
-  let moved = 0, lastPinchDist = null;
-
-  hudCanvas.addEventListener('pointerdown', (e) => {
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    hudCanvas.setPointerCapture(e.pointerId);
-    if (pointers.size === 1) {
-      moved = 0;
-      lastPinchDist = null;
-    } else if (pointers.size === 2) {
-      const pts = Array.from(pointers.values());
-      lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      moved = 999; // prevent click-pin trigger after pinch
-    }
-  });
-
-  hudCanvas.addEventListener('pointermove', (e) => {
-    if (!pointers.has(e.pointerId)) return;
-    const prev = pointers.get(e.pointerId);
-    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    if (pointers.size === 1) {
-      moved += Math.hypot(dx, dy);
-      // Unlimited 360° trackball rotation around current camera local Up & Right axes (positive 1:1 follow!)
-      const camRight = qRotVec(state.targetQ, [1, 0, 0]);
-      const camUp    = qRotVec(state.targetQ, [0, 1, 0]);
-      const qYaw   = qFromAxisAngle(camUp, -dx * 0.0082);
-      const qPitch = qFromAxisAngle(camRight, -dy * 0.0082);
-      state.targetQ = qNorm(qMul(qMul(qYaw, qPitch), state.targetQ));
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-    } else if (pointers.size === 2) {
-      const pts = Array.from(pointers.values());
-      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      if (lastPinchDist && dist > 10) {
-        const ratio = dist / lastPinchDist;
-        state.targetZoom = Math.max(0.55, Math.min(2.4, state.targetZoom * ratio));
-      }
-      lastPinchDist = dist;
-    }
-  });
-
-  function endPointer(e) {
-    const wasSingle = pointers.size === 1;
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) lastPinchDist = null;
-    if (wasSingle && moved < 6) {
-      const rect = hudCanvas.getBoundingClientRect();
-      const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
-      const hit = hitPins.find(p => Math.hypot(p.x - cx, p.y - cy) <= p.r + 4);
-      if (hit) {
-        state.selectedFinger = (state.selectedFinger === hit.fKey) ? null : hit.fKey;
-        rebuildScene();
-        renderFingerCards();
-      }
-    }
+  if (trans) { stepTransition(now); renderer.shadowMap.needsUpdate = true; active = true; }
+  if (active || needsRender) {
+    needsRender = false;
+    updateCamera();
+    if (handMesh) handMesh.parent.updateMatrixWorld(true);
+    updateOverlay();
+    renderer.render(scene, camera);
+    drawHUD();
   }
-  hudCanvas.addEventListener('pointerup', endPointer);
-  hudCanvas.addEventListener('pointercancel', endPointer);
-  hudCanvas.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    state.targetZoom = Math.max(0.55, Math.min(2.4, state.targetZoom * (e.deltaY > 0 ? 0.92 : 1.08)));
-  }, { passive: false });
+}
+requestAnimationFrame(tick);
 
-  function updateForcePanel() {
-    const fd = FORCE_DATA[state.zone];
-    document.getElementById('zone-badge').textContent = fd.badge;
-    document.getElementById('zone-explain').textContent = fd.explain;
-    document.getElementById('force-bars').innerHTML = FINGERS_INFO.map(f => {
-      let pct = fd.values[f.id], note = '';
-      if (state.pose === 'tip' && f.id === 'pinky') { pct = 92; note = ' (⚠僵直硬撑)'; }
-      if (state.pose === 'wrist' && f.id === 'index') { pct = 20; note = ' (⚠折腕断力)'; }
-      return `<div>
-        <div class="bar-head"><span><b>${f.name}</b><span class="err-txt">${note}</span></span><span style="color:var(--muted);font-family:ui-monospace,monospace">${pct}%</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${f.color}"></div></div>
-      </div>`;
-    }).join('');
+// ---------------------------------------------------------------- 交互：无旋转限位、正向拖动、双指缩放、点击编号
+const pointers = new Map();
+let moved = 0, lastPinchDist = null;
+hudCanvas.addEventListener('pointerdown', (e) => {
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { hudCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+  if (pointers.size === 1) { moved = 0; lastPinchDist = null; }
+  else if (pointers.size === 2) {
+    const pts = Array.from(pointers.values());
+    lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    moved = 999;
   }
-
-  function renderFingerCards() {
-    const wrap = document.getElementById('finger-cards');
-    wrap.innerHTML = FINGERS_INFO.map(f => `
-      <div data-finger="${f.id}" class="finger-card ${state.selectedFinger === f.id ? 'selected' : ''}">
-        <div class="row-between">
-          <span class="f-title"><span class="dot" style="background:${f.color}"></span>${f.name}</span>
-          <span style="font-size:11px;color:var(--muted)">${state.selectedFinger === f.id ? '已高亮' : '点击高亮'}</span>
-        </div>
-        <div class="f-contact"><b>落点：</b>${f.contact}</div>
-        <div class="f-role">${f.role}</div>
-      </div>
-    `).join('');
-    wrap.querySelectorAll('.finger-card').forEach(el => {
-      el.addEventListener('click', () => {
-        const fid = el.dataset.finger;
-        state.selectedFinger = (state.selectedFinger === fid) ? null : fid;
-        rebuildScene();
-        renderFingerCards();
-      });
-    });
+});
+hudCanvas.addEventListener('pointermove', (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  const prev = pointers.get(e.pointerId);
+  const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) {
+    moved += Math.hypot(dx, dy);
+    const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(state.targetQ);
+    const camUp = new THREE.Vector3(0, 1, 0).applyQuaternion(state.targetQ);
+    const qYaw = new THREE.Quaternion().setFromAxisAngle(camUp, -dx * 0.0082);
+    const qPitch = new THREE.Quaternion().setFromAxisAngle(camRight, -dy * 0.0082);
+    state.targetQ.premultiply(qPitch).premultiply(qYaw).normalize();
+    clearViewChip();
+  } else if (pointers.size === 2) {
+    const pts = Array.from(pointers.values());
+    const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    if (lastPinchDist && dist > 10) state.targetZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, state.targetZoom * dist / lastPinchDist));
+    lastPinchDist = dist;
   }
-
-  window.setView = function(key) {
-    const v = VIEWS[key]; if (!v) return;
-    state.targetQ = v.q.slice();
-    state.targetZoom = v.zoom;
-    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.view === key));
-  };
-  // Switching demo/comparison poses keeps the EXACT current camera angle!
-  window.setPose = function(poseKey) {
-    state.pose = poseKey;
-    const info = POSE_BANNERS[poseKey];
-    const tEl = document.getElementById('pose-banner-title');
-    tEl.textContent = info.title;
-    tEl.className = 'badge-title ' + info.cls;
-    document.getElementById('pose-banner-desc').textContent = info.desc;
-    ['std', 'tip', 'wrist'].forEach(k => {
-      const btn = document.getElementById('btn-pose-' + k);
-      btn.classList.remove('active-ok', 'active-warn');
-      if (k === poseKey) btn.classList.add(k === 'std' ? 'active-ok' : 'active-warn');
-    });
-    rebuildScene();
-    updateForcePanel();
-  };
-  window.setZone = function(zKey) {
-    state.zone = zKey;
-    document.querySelectorAll('.zone-btn').forEach(b => b.classList.toggle('active', b.dataset.zone === zKey));
-    rebuildScene();
-    updateForcePanel();
-  };
-
-  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-  document.querySelectorAll('.zone-btn').forEach(b => b.addEventListener('click', () => setZone(b.dataset.zone)));
-  document.getElementById('btn-pose-std').addEventListener('click', () => setPose('std'));
-  document.getElementById('btn-pose-tip').addEventListener('click', () => setPose('tip'));
-  document.getElementById('btn-pose-wrist').addEventListener('click', () => setPose('wrist'));
-  document.getElementById('btn-reset-pov').addEventListener('click', () => setView('pov'));
-  document.getElementById('btn-clear-sel').addEventListener('click', () => { state.selectedFinger = null; rebuildScene(); renderFingerCards(); });
-  document.getElementById('chk-forces').addEventListener('change', e => { state.showForces = e.target.checked; rebuildScene(); });
-  document.getElementById('chk-pins').addEventListener('change', e => state.showPins = e.target.checked);
-  document.getElementById('chk-all-labels').addEventListener('change', e => state.showAllLabels = e.target.checked);
-  document.getElementById('chk-ring').addEventListener('change', e => { state.showRing = e.target.checked; rebuildScene(); });
-
-  const qView = new URLSearchParams(location.search).get('view');
-  if (qView && VIEWS[qView]) {
-    state.camQ = VIEWS[qView].q.slice(); state.targetQ = VIEWS[qView].q.slice();
-    state.zoom = state.targetZoom = VIEWS[qView].zoom;
-    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.view === qView));
+});
+function endPointer(e) {
+  const wasSingle = pointers.size === 1;
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) lastPinchDist = null;
+  if (wasSingle && moved < 6) {
+    const rect = hudCanvas.getBoundingClientRect();
+    const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+    const hit = hitPins.map(p => ({ p, d: Math.hypot(p.x - cx, p.y - cy) })).filter(o => o.d <= o.p.r + 4).sort((a, b) => a.d - b.d)[0]?.p;
+    if (hit) pickFinger(hit.fKey);
   }
-  rebuildScene();
-  updateForcePanel();
-  renderFingerCards();
-  tick();
-})();
+}
+hudCanvas.addEventListener('pointerup', endPointer);
+hudCanvas.addEventListener('pointercancel', endPointer);
+hudCanvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  state.targetZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, state.targetZoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+}, { passive: false });
+
+// ---------------------------------------------------------------- UI 渲染
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const VIEW_NAMES = [
+  ['pov', '演奏者视角'], ['front', '正面'], ['axial', '从弓尾看圆环'], ['under', '从下面看拇指'],
+  ['rear', '从后面看掌心'], ['top', '俯视'], ['side', '侧面看手腕']
+];
+const CREDITS = `<p class="credits">手部 3D 模型：<a href="https://sketchfab.com/3d-models/hands-model-rigged-cbefd9fe847541dd8192e3281adf1bce" target="_blank" rel="noopener">「Hands model rigged」</a>
+  by <a href="https://sketchfab.com/nikita887H" target="_blank" rel="noopener">SomeOne34321</a>（Sketchfab），采用
+  <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授权。本页对模型做了修改：只保留右手和一截前臂，按老师示范照片重新摆了标准握法和两种常见错误姿势，调整了肤色和手指粗细。
+  琴弓为本页自建模型；3D 显示使用 three.js（MIT 授权）。</p>`;
+
+$('#views').innerHTML = VIEW_NAMES.map(([k, t]) => `<button type="button" data-view="${k}">${t}</button>`).join('');
+$('#fingers').innerHTML = FINGERS_INFO.map(f => `<button type="button" data-f="${f.id}" style="--c:${f.color}"><span class="num">${f.num}</span>${f.label}</button>`).join('');
+
+function renderViewChips() {
+  $$('#views button').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+}
+function renderUI() {
+  const p = POSES[state.pose];
+  $$('#poses button').forEach(b => b.classList.toggle('active', b.dataset.pose === state.pose));
+  $$('#zones button').forEach(b => b.classList.toggle('active', b.dataset.zone === state.zone));
+  $$('#fingers button').forEach(b => b.classList.toggle('active', b.dataset.f === state.selectedFinger));
+  $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+  $$('.pane').forEach(x => x.classList.toggle('active', x.dataset.pane === state.tab));
+  renderViewChips();
+
+  $('#paneKey').innerHTML = `
+    <h3>${p.title}</h3>
+    ${p.ref ? `<span class="ref">${p.ref}</span>` : ''}
+    <p>${p.desc}</p>
+    ${p.ok ? '<div class="callout"><b>12-03 老师核心口诀：</b>大拇指、食指、无名指稳住弓杆相对不动；<b>下半弓</b>小指微曲压杆、食指减压；<b>上半弓</b>食指大胆给重量、小指可自然伸直轻放、大拇指可相对微伸直。</div><p class="hint">点上方「弓尖滑浅」「G 弦折腕」，模型会在当前视角下原地平滑切换，方便直接对比。</p><dl class="how"><dt>转着看</dt><dd>单指任意角度拖动（无旋转限位）</dd><dt>放大看</dt><dd>双指捏合（电脑用鼠标滚轮）</dd><dt>查单指</dt><dd>点模型上的 ①–⑤，或上方五指按钮</dd></dl>'
+           : `<button class="link-btn" data-act="fix:${p.fix}">看对应纠偏方法</button>`}
+    ${CREDITS}`;
+
+  const z = FORCE_DATA[state.zone];
+  $('#zoneExplain').textContent = z.explain;
+  $('#bars').innerHTML = FINGERS_INFO.map(f => {
+    let pct = z.values[f.id], note = '';
+    if (state.pose === 'tip' && f.id === 'pinky') { pct = 92; note = '僵着硬撑'; }
+    if (state.pose === 'wrist' && f.id === 'index') { pct = 20; note = '力断了'; }
+    return `<div class="bar" style="--c:${f.color}"><span class="num">${f.num}</span><span>${f.label}</span>
+      <span class="track"><span class="fill" style="display:block;width:${pct}%"></span></span>
+      <span class="pct ${note ? 'warn' : ''}">${note ? note + ' ' : ''}${pct}%</span></div>`;
+  }).join('');
+
+  const f = FINGERS_INFO.find(x => x.id === state.selectedFinger);
+  $('#paneFinger').innerHTML = f
+    ? `<h3 style="display:flex;align-items:center;gap:8px"><span class="num" style="--c:${f.color}">${f.num}</span>${f.label} · ${f.job}</h3>
+       <dl class="fdetail"><dt>放在哪</dt><dd>${f.contact}</dd><dt>管什么</dt><dd>${f.role}</dd></dl>
+       <button class="link-btn" data-act="clear">看全部五指</button>`
+    : `<div class="flist">${FINGERS_INFO.map(x => `<button type="button" data-f="${x.id}" style="--c:${x.color}"><span class="num">${x.num}</span><span><b>${x.label} · ${x.job}</b><small>${x.contact}</small></span><svg class="ico"><use href="#i-chev"/></svg></button>`).join('')}</div>`;
+}
+
+function pickFinger(id) {
+  state.selectedFinger = state.selectedFinger === id ? null : id;
+  if (state.selectedFinger) state.tab = 'finger';
+  updateSelection();
+  renderUI();
+}
+function clearViewChip() {
+  if (!state.view) return;
+  state.view = null;
+  renderViewChips();
+}
+
+window.setView = function (key) {
+  const v = VIEWS[key]; if (!v) return;
+  state.view = key;
+  state.targetQ.copy(v.q); state.targetZoom = v.zoom;
+  renderViewChips();
+  requestRender();
+};
+window.setPose = function (poseKey, instant) {
+  if (!POSES[poseKey]) return;
+  state.pose = poseKey;
+  goPose(poseKey, instant === true);
+  renderUI();
+  requestRender();
+};
+window.setZone = function (zKey) {
+  if (!FORCE_DATA[zKey]) return;
+  state.zone = zKey;
+  renderUI();
+  requestRender();
+};
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button');
+  const pop = $('#pop');
+  if (!e.target.closest('#pop') && !(t && t.id === 'btnShow')) { pop.classList.remove('open'); $('#btnShow').classList.remove('on'); }
+  if (!t) return;
+  if (t.dataset.pose) {
+    if (state.tab === 'fix' || state.tab === 'finger') state.tab = 'key';
+    setPose(t.dataset.pose);
+  } else if (t.dataset.view) {
+    setView(t.dataset.view);
+    t.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  } else if (t.dataset.zone) setZone(t.dataset.zone);
+  else if (t.dataset.tab) { state.tab = t.dataset.tab; renderUI(); }
+  else if (t.dataset.f) pickFinger(t.dataset.f);
+  else if (t.id === 'btnReset') {
+    setView('pov');
+    const chip = $('#views [data-view="pov"]');
+    if (chip) chip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  } else if (t.id === 'btnShow') { const o = pop.classList.toggle('open'); t.classList.toggle('on', o); }
+  else if (t.dataset.act) {
+    const [k, v] = t.dataset.act.split(':');
+    if (k === 'pose') setPose(v);
+    if (k === 'zone') { state.tab = 'force'; state.zone = v; setPose('std'); }
+    if (k === 'view') { setView(v); const chip = $(`#views [data-view="${v}"]`); if (chip) chip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }
+    if (k === 'clear') { state.selectedFinger = null; updateSelection(); renderUI(); }
+    if (k === 'fix') { state.tab = 'fix'; renderUI(); const c = $$('.fix')[+v]; if (c) c.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+  }
+});
+$('#views').addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  e.currentTarget.scrollLeft += e.deltaY; e.preventDefault();
+}, { passive: false });
+$('#chkForces').addEventListener('change', e => { state.showForces = e.target.checked; requestRender(); });
+$('#chkPins').addEventListener('change', e => { state.showPins = e.target.checked; requestRender(); });
+$('#chkLabels').addEventListener('change', e => { state.showAllLabels = e.target.checked; requestRender(); });
+$('#chkRing').addEventListener('change', e => { state.showRing = e.target.checked; requestRender(); });
+
+renderUI();
+{ const strip = $('#views'), chip = $('#views .active'); if (chip) strip.scrollLeft = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2; }
+
+// ---------------------------------------------------------------- 加载模型
+const loader = new THREE.GLTFLoader();
+loader.setMeshoptDecoder(THREE.MeshoptDecoder);
+loader.load(MODEL_URL, onLoaded, (ev) => {
+  if (ev.total) loadingText.textContent = `正在加载真人手 3D 模型… ${Math.round(ev.loaded / ev.total * 100)}%`;
+}, (err) => {
+  console.error(err);
+  showMessage('模型加载失败：若是本地双击打开，请通过网页地址或本地服务打开。', true);
+});
 </script>
 </body>
 </html>
