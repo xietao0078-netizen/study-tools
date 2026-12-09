@@ -825,6 +825,20 @@
       opacity: 0.72;
     }
 
+    .fb-dot-btn.str-muted {
+      opacity: 0.16 !important;
+      pointer-events: none;
+    }
+
+    .fb-string-headers span.str-muted-head {
+      opacity: 0.28;
+    }
+
+    .fb-string-headers span.str-active-head {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
     .fb-mini-dot {
       width: 6px;
       height: 6px;
@@ -1826,7 +1840,7 @@
   <div class="app">
     <header>
       <h1>五线谱识谱训练器</h1>
-      <span class="badge-ver">v2.0.4</span>
+      <span class="badge-ver">v2.1.0</span>
     </header>
 
     <!-- ==================== TAB 1: 训练模块 ==================== -->
@@ -1903,8 +1917,8 @@
               <option value="full88">全 88 键 (A0–C8)</option>
             </select>
 
-            <!-- 小提琴专属：把位选择 -->
-            <select id="violinPosSelect" style="flex:1.3; display:none;">
+            <!-- 小提琴专属：把位与单弦选择 -->
+            <select id="violinPosSelect" style="flex:1.05; display:none;">
               <option value="pos1" selected>第一把位 (1把 · 铃木/入门)</option>
               <option value="pos2">第二把位 (2把)</option>
               <option value="pos3">第三把位 (3把 · 沃尔法特)</option>
@@ -1913,6 +1927,13 @@
               <option value="pos6">第六把位 (6把)</option>
               <option value="pos7">第七把位 (7把)</option>
               <option value="all">全把位 (1–7把 · 任选把位)</option>
+            </select>
+            <select id="violinStringSelect" title="选择练习琴弦" style="flex:0.78; display:none;">
+              <option value="all" selected>全部弦</option>
+              <option value="0">仅 G 弦</option>
+              <option value="1">仅 D 弦</option>
+              <option value="2">仅 A 弦</option>
+              <option value="3">仅 E 弦</option>
             </select>
 
             <button class="icon-btn btn-toggle-opts" data-opts-btn style="padding:5px 8px; font-size:0.78rem; white-space:nowrap;">选项 ▾</button>
@@ -2419,10 +2440,17 @@
       return '4指';
     }
 
-    function findViolinSpotsInPos(midi, posId) {
+    function getSelectedViolinStringIdx(strFilter = state.violinString) {
+      if (strFilter === '0' || strFilter === '1' || strFilter === '2' || strFilter === '3') return Number(strFilter);
+      return null;
+    }
+
+    function findViolinSpotsInPos(midi, posId, strFilter = 'all') {
       const pos = VIOLIN_POSITIONS[posId] || VIOLIN_POSITIONS.pos1;
+      const onlyIdx = getSelectedViolinStringIdx(strFilter);
       const out = [];
       for (const s of VIOLIN_STRINGS) {
+        if (onlyIdx !== null && s.idx !== onlyIdx) continue;
         const semi = midi - s.openMidi;
         if (semi === 0 && pos.hasOpen) {
           out.push({ strIdx: s.idx, strName: s.name, semi: 0, posId: pos.id, posName: pos.short, finger: '空弦' });
@@ -2433,10 +2461,12 @@
       return out;
     }
 
-    function findAllViolinSpots(midi) {
+    function findAllViolinSpots(midi, strFilter = 'all') {
+      const onlyIdx = getSelectedViolinStringIdx(strFilter);
       const out = [];
       const seen = new Set();
       for (const s of VIOLIN_STRINGS) {
+        if (onlyIdx !== null && s.idx !== onlyIdx) continue;
         const semi = midi - s.openMidi;
         if (semi === 0) {
           const k = `${s.idx}:0`;
@@ -2449,6 +2479,7 @@
       for (const pid of VIOLIN_POS_ORDER) {
         const pos = VIOLIN_POSITIONS[pid];
         for (const s of VIOLIN_STRINGS) {
+          if (onlyIdx !== null && s.idx !== onlyIdx) continue;
           const semi = midi - s.openMidi;
           if (semi >= pos.startSemi && semi <= pos.endSemi) {
             out.push({ strIdx: s.idx, strName: s.name, semi, posId: pid, posName: pos.short, finger: getViolinFingerLabel(semi, pos) });
@@ -2458,17 +2489,19 @@
       return out;
     }
 
-    function getViolinAllowedMidis(posFilter) {
+    function getViolinAllowedMidis(posFilter, strFilter = 'all') {
       const set = new Set();
+      const onlyIdx = getSelectedViolinStringIdx(strFilter);
+      const targetStrings = onlyIdx !== null ? [VIOLIN_STRINGS[onlyIdx]] : VIOLIN_STRINGS;
       if (posFilter === 'all') {
-        for (const s of VIOLIN_STRINGS) {
+        for (const s of targetStrings) {
           set.add(s.openMidi);
           for (let semi = 1; semi <= 18; semi++) set.add(s.openMidi + semi);
         }
         return set;
       }
       const pos = VIOLIN_POSITIONS[posFilter] || VIOLIN_POSITIONS.pos1;
-      for (const s of VIOLIN_STRINGS) {
+      for (const s of targetStrings) {
         if (pos.hasOpen) set.add(s.openMidi);
         for (let semi = pos.startSemi; semi <= pos.endSemi; semi++) set.add(s.openMidi + semi);
       }
@@ -3064,6 +3097,7 @@
 
       violinKey: savedPrefs.violinKey || 'A', // 默认 A 大调（匹配第 1 课与铃木第 1 册）
       violinPos: savedPrefs.violinPos || 'pos1',
+      violinString: savedPrefs.violinString || 'all', // 'all' | '0'(G) | '1'(D) | '2'(A) | '3'(E)
       violinActivePos: 'pos1', // 全把位模式下当前选中的手部把位
       showViolinHints: Boolean(savedPrefs.showViolinHints),
       violinA4Hz: Number(savedPrefs.violinA4Hz) || 442,
@@ -3288,6 +3322,7 @@
             showPianoLabels: state.showPianoLabels,
             violinKey: state.violinKey,
             violinPos: state.violinPos,
+            violinString: state.violinString,
             showViolinHints: state.showViolinHints,
             violinA4Hz: state.violinA4Hz,
             mode: state.mode,
@@ -3902,23 +3937,26 @@
       const keyId = state.violinKey || 'A';
       const isAllPos = state.violinPos === 'all';
       const activePosId = isAllPos ? state.violinActivePos : state.violinPos;
+      const onlyStrIdx = getSelectedViolinStringIdx();
       const { byString, posObj } = buildViolinStudyNotes(keyId, activePosId, isAllPos);
 
       const W = 266;
       const H = 252;
-      const STEP_S = 6.2;
+      const STEP_S = onlyStrIdx !== null ? 7.6 : 6.2;
       const scale = STEP_S / STEP_PX;
       vSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       vSvg.innerHTML = '';
 
-      // 上行五线谱显示 G弦 + D弦，下行五线谱显示 A弦 + E弦（高把位自动调整基线）
-      const rows = [
-        { label: 'G弦 / D弦', strings: [0, 1], baseTop: 46 },
-        { label: 'A弦 / E弦', strings: [2, 3], baseTop: 162 }
-      ];
+      // 单弦模式居中放大显示该弦专属五线谱；全部弦分上下两行（G/D + A/E）
+      const rows = onlyStrIdx !== null
+        ? [{ strings: [onlyStrIdx], baseTop: 94 }]
+        : [
+            { strings: [0, 1], baseTop: 46 },
+            { strings: [2, 3], baseTop: 162 }
+          ];
 
       rows.forEach((rowSpec) => {
-        const notes = [...byString[rowSpec.strings[0]], ...byString[rowSpec.strings[1]]];
+        const notes = rowSpec.strings.flatMap(si => byString[si]);
         // 计算最高音防止超高加线顶到上一行
         const maxD = notes.reduce((mx, n) => Math.max(mx, n.d), 10);
         const topShift = Math.max(0, maxD - 14) * 3.8;
@@ -3926,13 +3964,12 @@
         const yFn = (dv) => TOP + (CLEF_META.treble.topLineD - dv) * STEP_S;
 
         // 行标题与颜色图例
-        const s0 = rowSpec.strings[0], s1 = rowSpec.strings[1];
-        const l0 = svgEl('text', { x: 10, y: TOP - 16, fill: VIOLIN_STR_COLORS[s0], 'font-size': 9.5, 'font-weight': 800 });
-        l0.textContent = `● ${VIOLIN_STRINGS[s0].name}弦`;
-        vSvg.appendChild(l0);
-        const l1 = svgEl('text', { x: 52, y: TOP - 16, fill: VIOLIN_STR_COLORS[s1], 'font-size': 9.5, 'font-weight': 800 });
-        l1.textContent = `● ${VIOLIN_STRINGS[s1].name}弦`;
-        vSvg.appendChild(l1);
+        rowSpec.strings.forEach((si, idx) => {
+          const lx = 10 + idx * 44;
+          const lbl = svgEl('text', { x: lx, y: TOP - 16, fill: VIOLIN_STR_COLORS[si], 'font-size': onlyStrIdx !== null ? 11 : 9.5, 'font-weight': 800 });
+          lbl.textContent = onlyStrIdx !== null ? `● 仅练 ${VIOLIN_STRINGS[si].name} 弦（${VIOLIN_STRINGS[si].label}）` : `● ${VIOLIN_STRINGS[si].name}弦`;
+          vSvg.appendChild(lbl);
+        });
 
         // 五条线
         const left = 10;
@@ -4294,6 +4331,7 @@
       const isAllPos = state.violinPos === 'all';
       const activePosId = isAllPos ? state.violinActivePos : state.violinPos;
       const posObj = VIOLIN_POSITIONS[activePosId] || VIOLIN_POSITIONS.pos1;
+      const onlyStrIdx = getSelectedViolinStringIdx();
       const keyId = state.violinKey || 'A';
       const ks = KEY_SIGNATURES[keyId] || KEY_SIGNATURES.A;
       const preferFlat = ks.type === 'b';
@@ -4308,7 +4346,10 @@
 
       // 左侧信息标签
       if (pills) {
-        pills.innerHTML = `<span class="v-pill accent">${ks.short}</span><span class="v-pill">${isAllPos ? `全把·${posObj.short}` : posObj.name}</span>`;
+        const strPill = onlyStrIdx !== null
+          ? `<span class="v-pill" style="background:${VIOLIN_STR_COLORS[onlyStrIdx]}22;color:${VIOLIN_STR_COLORS[onlyStrIdx]};">仅${VIOLIN_STRINGS[onlyStrIdx].name}弦</span>`
+          : '';
+        pills.innerHTML = `<span class="v-pill accent">${ks.short}</span><span class="v-pill">${isAllPos ? `全把·${posObj.short}` : posObj.name}</span>${strPill}`;
       }
 
       // 全把位模式下显示顶部 1–7 把位快速切换条
@@ -4318,7 +4359,7 @@
           posStrip.innerHTML = '';
           const validPosSet = new Set();
           if (isAnswered && targetMidi !== null) {
-            findAllViolinSpots(targetMidi).forEach(sp => validPosSet.add(sp.posId));
+            findAllViolinSpots(targetMidi, state.violinString).forEach(sp => validPosSet.add(sp.posId));
           }
           VIOLIN_POS_ORDER.forEach(pid => {
             const p = VIOLIN_POSITIONS[pid];
@@ -4342,29 +4383,40 @@
       const showOpenRow = isAllPos || posObj.hasOpen;
       shell.innerHTML = '';
 
-      // 1. 四弦标题行（G D A E）
+      // 1. 四弦标题行（G D A E，单弦模式下高亮当前弦、淡化其余弦）
       const head = document.createElement('div');
       head.className = 'fb-string-headers';
-      head.innerHTML = '<span>弦</span><span style="color:#fbbf24;">G4</span><span style="color:#93c5fd;">D3</span><span style="color:#86efac;">A2</span><span style="color:#fda4af;">E1</span>';
+      const headSpecs = [
+        { idx: 0, text: 'G4', color: '#fbbf24' },
+        { idx: 1, text: 'D3', color: '#93c5fd' },
+        { idx: 2, text: 'A2', color: '#86efac' },
+        { idx: 3, text: 'E1', color: '#fda4af' }
+      ];
+      head.innerHTML = '<span>弦</span>' + headSpecs.map(h => {
+        const cls = onlyStrIdx === null ? '' : (onlyStrIdx === h.idx ? 'str-active-head' : 'str-muted-head');
+        return `<span class="${cls}" style="color:${h.color};">${h.text}</span>`;
+      }).join('');
       shell.appendChild(head);
 
       const makeSpotBtn = (strIdx, semi, isOpen) => {
         const midi = VIOLIN_STRINGS[strIdx].openMidi + semi;
         const btn = document.createElement('button');
         btn.className = 'fb-dot-btn' + (isOpen ? ' is-open' : '');
+        const isMutedStr = onlyStrIdx !== null && strIdx !== onlyStrIdx;
+        if (isMutedStr) btn.classList.add('str-muted');
         const dInfo = midiToDInfo.get(midi);
         const inKey = Boolean(dInfo);
 
         if (isStudy) {
           // 准备态：事前学习模式（显示该调性+把位的完整对应音位，按弦配色，点击高亮左谱并试听）
-          if (inKey) btn.classList.add(`study-str-${strIdx}`);
+          if (inKey && !isMutedStr) btn.classList.add(`study-str-${strIdx}`);
           if (state.violinStudySelected && state.violinStudySelected.strIdx === strIdx && state.violinStudySelected.semi === semi) {
             btn.classList.add('study-selected');
           }
-          btn.disabled = false;
+          btn.disabled = isMutedStr;
           if (isOpen) {
-            btn.textContent = inKey ? `${dInfo.pitchName}空` : `${VIOLIN_STRINGS[strIdx].name}空`;
-          } else if (inKey) {
+            btn.textContent = inKey && !isMutedStr ? `${dInfo.pitchName}空` : `${VIOLIN_STRINGS[strIdx].name}空`;
+          } else if (inKey && !isMutedStr) {
             const fNum = getViolinFingerLabel(semi, posObj).replace('指', '');
             btn.textContent = `${dInfo.pitchName}·${fNum}`;
           } else {
@@ -4375,13 +4427,13 @@
         }
 
         // 计时测试态
-        if (!isOpen && state.showViolinHints && inKey) btn.classList.add('in-key-hint');
+        if (!isOpen && !isMutedStr && state.showViolinHints && inKey) btn.classList.add('in-key-hint');
         if (isAnswered) {
           const isPressedSpot = ans && ans.strIdx === strIdx && ans.semi === semi;
-          if (midi === targetMidi) btn.classList.add('correct');
+          if (!isMutedStr && midi === targetMidi) btn.classList.add('correct');
           else if (isPressedSpot && !ans.isCorrect) btn.classList.add('wrong');
         }
-        btn.disabled = !isRunning || isAnswered;
+        btn.disabled = !isRunning || isAnswered || isMutedStr;
 
         if (isOpen) {
           btn.textContent = `${VIOLIN_STRINGS[strIdx].name}空`;
@@ -4468,9 +4520,9 @@
           }
           return pool.length ? pool : [{ clef: 'treble', d: 0, keyId, midi: 60 }];
         } else {
-          // 小提琴模式：仅高音谱号，严格只出当前调性 + 当前所选把位（或全把位）可拉到的音
+          // 小提琴模式：仅高音谱号，严格只出当前调性 + 当前所选把位 + 当前所选琴弦可拉到的音
           const keyId = state.violinKey || 'A';
-          const allowedMidis = getViolinAllowedMidis(state.violinPos);
+          const allowedMidis = getViolinAllowedMidis(state.violinPos, state.violinString);
           for (let d = -3; d <= 26; d++) {
             const info = dToInfoInKey(d, keyId);
             if (allowedMidis.has(info.midi)) {
@@ -4745,6 +4797,7 @@
       document.getElementById('pianoClefGroup').style.display = isPiano ? 'inline-flex' : 'none';
       document.getElementById('pianoRangeSelect').style.display = isPiano ? 'block' : 'none';
       document.getElementById('violinPosSelect').style.display = isViolin ? 'block' : 'none';
+      document.getElementById('violinStringSelect').style.display = isViolin ? 'block' : 'none';
 
       // 选项抽屉按当前模式动态显隐
       document.getElementById('optWrapConfirmPlace').style.display = !isInst ? 'inline-flex' : 'none';
@@ -5001,7 +5054,8 @@
       const keyId = state.current.keyId || state.violinKey;
       const targetInfo = dToInfoInKey(state.current.d, keyId);
       const preferFlat = KEY_SIGNATURES[keyId] && KEY_SIGNATURES[keyId].type === 'b';
-      const isCorrect = pressedMidi === targetMidi;
+      const onlyStrIdx = getSelectedViolinStringIdx();
+      const isCorrect = pressedMidi === targetMidi && (onlyStrIdx === null || strIdx === onlyStrIdx);
 
       // 按下指板立刻发真实小提琴音色
       playViolinMidi(pressedMidi);
@@ -5014,7 +5068,7 @@
       let detail = '';
       if (isCorrect) {
         if (state.violinPos === 'all') {
-          const allSpots = findAllViolinSpots(targetMidi)
+          const allSpots = findAllViolinSpots(targetMidi, state.violinString)
             .filter(sp => !(sp.strIdx === strIdx && sp.semi === semi))
             .slice(0, 2)
             .map(sp => sp.semi === 0 ? `${sp.strName}空` : `${sp.strName}弦${sp.posName}`);
@@ -5026,8 +5080,8 @@
       } else {
         const pressedName = midiToName(pressedMidi, preferFlat);
         const validSpots = state.violinPos === 'all'
-          ? findAllViolinSpots(targetMidi).slice(0, 3)
-          : findViolinSpotsInPos(targetMidi, state.violinPos);
+          ? findAllViolinSpots(targetMidi, state.violinString).slice(0, 3)
+          : findViolinSpotsInPos(targetMidi, state.violinPos, state.violinString);
         const guide = validSpots
           .map(sp => sp.semi === 0 ? `${sp.strName}空弦` : `${sp.strName}弦${sp.posName}${sp.finger}`)
           .join(' / ');
@@ -5155,6 +5209,7 @@
       document.getElementById('rangeSelect').value = state.range;
       document.getElementById('pianoRangeSelect').value = state.pianoRange;
       document.getElementById('violinPosSelect').value = state.violinPos;
+      document.getElementById('violinStringSelect').value = state.violinString;
       document.getElementById('instKeySelect').value = getCurrentInstKey();
       document.getElementById('toggleAnchors').checked = state.showAnchors;
       document.getElementById('toggleSound').checked = state.sound;
@@ -5815,10 +5870,16 @@
       }
     });
 
-    // 小提琴把位切换
+    // 小提琴把位与单弦切换
     document.getElementById('violinPosSelect').addEventListener('change', (e) => {
       state.violinPos = e.target.value;
       if (state.violinPos !== 'all') state.violinActivePos = state.violinPos;
+      state.violinStudySelected = null;
+      persist();
+      nextQuestion();
+    });
+    document.getElementById('violinStringSelect').addEventListener('change', (e) => {
+      state.violinString = e.target.value;
       state.violinStudySelected = null;
       persist();
       nextQuestion();
