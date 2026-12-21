@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-21",
+  "source": "05-日语知识库词库",
+  "words": [
+    {
+      "id": "w-watashi",
+      "kanji": "私",
+      "kana": "わたし",
+      "romaji": "watashi",
+      "meaning": "我",
+      "tags": ["第1课·判断句", "高频代词"],
+      "example": "わたしは かいしゃいんです。",
+      "exampleZh": "我是公司职员。",
+      "note": "礼貌体与日常最通用的第一人称。",
+      "createdAt": "2026-11-27"
+    },
+    {
+      "id": "w-kaishain",
+      "kanji": "会社員",
+      "kana": "かいしゃいん",
+      "romaji": "kaishain",
+      "meaning": "公司职员",
+      "tags": ["第1课·判断句", "人物职业"],
+      "example": "わたしは かいしゃいんです。",
+      "exampleZh": "我是公司职员。",
+      "note": "注意拗音 しゃ（sha），小假名 ゃ 靠右下角写。",
+      "createdAt": "2026-11-27"
+    },
+    {
+      "id": "w-kore",
+      "kanji": "これ",
+      "kana": "これ",
+      "romaji": "kore",
+      "meaning": "这个（离说话人近）",
+      "tags": ["第1课·判断句", "指示代词"],
+      "example": "これは わたしの ピアノです。",
+      "exampleZh": "这是我的钢琴。",
+      "note": "こ-そ-あ-ど 指示词体系：これ(这) / それ(那) / あれ(那个远的) / どれ(哪个)。",
+      "createdAt": "2026-11-27"
+    },
+    {
+      "id": "w-sore",
+      "kanji": "それ",
+      "kana": "それ",
+      "romaji": "sore",
+      "meaning": "那个（离听话人近）",
+      "tags": ["第1课·判断句", "指示代词"],
+      "example": "それは にほんごの ほんですか。",
+      "exampleZh": "那是日语书吗？",
+      "note": "与 これ 成对记忆，指对方身边的事物。",
+      "createdAt": "2026-11-27"
+    },
+    {
+      "id": "w-piano",
+      "kanji": "ピアノ",
+      "kana": "ピアノ",
+      "romaji": "piano",
+      "meaning": "钢琴",
+      "tags": ["第1课·判断句", "片假名外来语", "音乐"],
+      "example": "これは わたしの ピアノです。",
+      "exampleZh": "这是我的钢琴。",
+      "note": "片假名外来语：ピ(pi) + ア(a) + ノ(no)。",
+      "createdAt": "2026-11-27"
+    },
+    {
+      "id": "w-gitaa",
+      "kanji": "ギター",
+      "kana": "ギター",
+      "romaji": "gitaa",
+      "meaning": "吉他",
+      "tags": ["第1课·判断句", "片假名外来语", "音乐"],
+      "example": "これは わたしの ギターじゃ ありません。",
+      "exampleZh": "这不是我的吉他。",
+      "note": "注意片假名长音符号「ー」，タ拉长一拍。",
+      "createdAt": "2026-11-27"
+    },
+    {
+      "id": "w-baiorin",
+      "kanji": "バイオリン",
+      "kana": "バイオリン",
+      "romaji": "baiorin",
+      "meaning": "小提琴",
+      "tags": ["第1课·判断句", "片假名外来语", "音乐"],
+      "example": "それは わたしの バイオリンです。",
+      "exampleZh": "那是我的小提琴。",
+      "note": "注意 リ(ri) 和 ン(n) 的片假名区分；ン(n) 从左下往上提。",
+      "createdAt": "2026-11-27"
+    },
+    {
+      "id": "w-nihongo",
+      "kanji": "日本語",
+      "kana": "にほんご",
+      "romaji": "nihongo",
+      "meaning": "日语",
+      "tags": ["第1课·判断句", "易错词"],
+      "example": "それは にほんごの ほんですか。",
+      "exampleZh": "那是日语书吗？",
+      "note": "易错点：日文写 3 个字「日本語」（使用汉字「語」），不要误写成中文「日语」。",
+      "createdAt": "2026-11-27"
+    },
+    {
+      "id": "w-hon",
+      "kanji": "本",
+      "kana": "ほん",
+      "romaji": "hon",
+      "meaning": "书",
+      "tags": ["第1课·判断句", "基础名词"],
+      "example": "それは にほんごの ほんですか。",
+      "exampleZh": "那是日语书吗？",
+      "note": "「ほ」加「ん」读 hon。",
+      "createdAt": "2026-11-27"
+    },
+    {
+      "id": "w-ongaku",
+      "kanji": "音楽",
+      "kana": "おんがく",
+      "romaji": "ongaku",
+      "meaning": "音乐",
+      "tags": ["第1课·判断句", "音乐"],
+      "example": "おんがくが すきです。",
+      "exampleZh": "我喜欢音乐。",
+      "note": "注意日文汉字「楽」与中文「乐」的字形区别。",
+      "createdAt": "2026-11-27"
+    }
+  ]
+}

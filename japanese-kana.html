@@ -1,0 +1,3656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="日语假名与生词" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f3ec" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141210" />
+  <script>
+    try {
+      var _t = localStorage.getItem('jp_trainer_theme');
+      if (_t === 'light' || _t === 'dark') document.documentElement.dataset.theme = _t;
+    } catch (e) {}
+  </script>
+  <title>日语假名与生词科学训练器 · Study Tools</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf8;
+      --raise: #f1ece1;
+      --fill: rgba(30, 27, 24, 0.055);
+      --fill-hover: rgba(30, 27, 24, 0.09);
+      --ink: #1e1b18;
+      --ink-2: #4b443a;
+      --muted: #756d61;
+      --faint: #a89f91;
+      --border: rgba(30, 27, 24, 0.11);
+      --accent: #c84b31;
+      --accent-hover: #b23f27;
+      --accent-soft: rgba(200, 75, 49, 0.11);
+      --on-accent: #fffdf8;
+      --indigo: #2d5a7b;
+      --indigo-soft: rgba(45, 90, 123, 0.11);
+      --ok: #23794f;
+      --ok-soft: #e2f2e8;
+      --warn: #b77213;
+      --warn-soft: #fdf2dc;
+      --err: #c53c33;
+      --err-soft: #fbe5e2;
+      --shadow: 0 8px 26px rgba(30, 27, 24, 0.055);
+      --shadow-sm: 0 2px 8px rgba(30, 27, 24, 0.05);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --jp-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", -apple-system, sans-serif;
+      --jp-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      --ui-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --num: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #141210;
+        --card: #1e1b18;
+        --raise: #2a2520;
+        --fill: rgba(255, 244, 230, 0.065);
+        --fill-hover: rgba(255, 244, 230, 0.11);
+        --ink: #f2ebe1;
+        --ink-2: #d6cdc0;
+        --muted: #a0978b;
+        --faint: #6f675e;
+        --border: rgba(255, 244, 230, 0.11);
+        --accent: #e56d52;
+        --accent-hover: #ee7f65;
+        --accent-soft: rgba(229, 109, 82, 0.16);
+        --on-accent: #1a120f;
+        --indigo: #76aed4;
+        --indigo-soft: rgba(118, 174, 212, 0.16);
+        --ok: #63c594;
+        --ok-soft: rgba(99, 197, 148, 0.16);
+        --warn: #eab055;
+        --warn-soft: rgba(234, 176, 85, 0.16);
+        --err: #f0705f;
+        --err-soft: rgba(240, 112, 95, 0.16);
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #141210;
+      --card: #1e1b18;
+      --raise: #2a2520;
+      --fill: rgba(255, 244, 230, 0.065);
+      --fill-hover: rgba(255, 244, 230, 0.11);
+      --ink: #f2ebe1;
+      --ink-2: #d6cdc0;
+      --muted: #a0978b;
+      --faint: #6f675e;
+      --border: rgba(255, 244, 230, 0.11);
+      --accent: #e56d52;
+      --accent-hover: #ee7f65;
+      --accent-soft: rgba(229, 109, 82, 0.16);
+      --on-accent: #1a120f;
+      --indigo: #76aed4;
+      --indigo-soft: rgba(118, 174, 212, 0.16);
+      --ok: #63c594;
+      --ok-soft: rgba(99, 197, 148, 0.16);
+      --warn: #eab055;
+      --warn-soft: rgba(234, 176, 85, 0.16);
+      --err: #f0705f;
+      --err-soft: rgba(240, 112, 95, 0.16);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--ui-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding: calc(max(env(safe-area-inset-top, 0px), 10px) + 6px) 14px calc(86px + max(14px, env(safe-area-inset-bottom, 0px)));
+    }
+    @media (min-width: 760px) {
+      body { padding: 18px 24px 36px; }
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-seal {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-family: var(--jp-serif);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(200, 75, 49, 0.26);
+    }
+    .brand-text { min-width: 0; }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pill-btn {
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--ink-2);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .pill-btn:hover { background: var(--raise); }
+    .pill-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Desktop Top Tabs / Mobile Bottom Nav */
+    .desktop-nav {
+      display: none;
+      gap: 6px;
+      background: var(--fill);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 760px) {
+      .desktop-nav { display: grid; grid-template-columns: repeat(4, 1fr); }
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .nav-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-badge {
+      font-size: 0.68rem;
+      font-family: var(--num);
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--on-accent);
+      line-height: 1.3;
+    }
+    .nav-badge.zero { display: none; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    @media (min-width: 760px) {
+      .bottom-nav { display: none; }
+    }
+    .bnav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      position: relative;
+    }
+    .bnav-btn .b-ico { font-size: 1.15rem; line-height: 1.1; }
+    .bnav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .bnav-btn .nav-badge {
+      position: absolute;
+      top: 2px;
+      right: 12%;
+    }
+
+    /* Panels & Cards */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+
+    /* Segmented Controls & Chips */
+    .seg {
+      display: inline-flex;
+      background: var(--fill);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .seg button.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: all 0.14s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chip:hover { background: var(--raise); }
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .chip.indigo.active {
+      background: var(--indigo-soft);
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+    .btn:hover { background: var(--raise); }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.indigo {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+    }
+    .btn.ghost {
+      border-color: transparent;
+      background: var(--fill);
+    }
+    .btn.sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+    }
+    .btn.danger {
+      color: var(--err);
+      border-color: color-mix(in srgb, var(--err) 35%, transparent);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .stat-val {
+      font-family: var(--num);
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .stat-val.accent { color: var(--accent); }
+    .stat-val.ok { color: var(--ok); }
+    .stat-val.indigo { color: var(--indigo); }
+    .stat-val.warn { color: var(--warn); }
+    .stat-lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Collapsible Filter Panel */
+    .filter-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+    .filter-drawer.open { display: block; }
+    .row-group-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 8px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .row-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Quiz Stage */
+    .quiz-stage {
+      text-align: center;
+      padding: 16px 8px 8px;
+      position: relative;
+    }
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .script-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--fill);
+      color: var(--ink-2);
+    }
+    .script-tag.hira { background: var(--accent-soft); color: var(--accent); }
+    .script-tag.kata { background: var(--indigo-soft); color: var(--indigo); }
+
+    .kana-glyph-wrap {
+      margin: 10px auto 14px;
+      min-height: 146px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .kana-glyph {
+      font-family: var(--jp-sans);
+      font-size: clamp(4.6rem, 15vw, 6.2rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: 0.02em;
+      user-select: none;
+      transition: transform 0.18s ease, color 0.18s ease;
+    }
+    .kana-glyph.serif { font-family: var(--jp-serif); }
+    .kana-glyph.flash-ok { color: var(--ok); transform: scale(1.06); }
+    .kana-glyph.flash-err { color: var(--err); animation: shake 0.32s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .listen-orb {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s;
+      margin-bottom: 8px;
+    }
+    .listen-orb:active { transform: scale(0.94); }
+
+    .audio-mini {
+      margin-top: 6px;
+      border: 0;
+      background: var(--fill);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .audio-mini:hover { background: var(--fill-hover); }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 520px;
+      margin: 12px auto 4px;
+    }
+    .opt-btn {
+      min-height: 60px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-family: var(--num);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.12s;
+    }
+    .opt-btn.jp-opt {
+      font-family: var(--jp-sans);
+      font-size: 1.75rem;
+      font-weight: 500;
+    }
+    .opt-btn.text-opt {
+      font-family: var(--ui-sans);
+      font-size: 0.96rem;
+      font-weight: 700;
+      min-height: 54px;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .opt-btn:hover { border-color: var(--ink-2); background: var(--raise); }
+    .opt-btn .kbd {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 0.66rem;
+      color: var(--faint);
+      font-family: var(--num);
+      font-weight: 700;
+    }
+    .opt-btn.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .opt-btn.wrong {
+      background: var(--err-soft);
+      border-color: var(--err);
+      color: var(--err);
+    }
+
+    .type-box {
+      max-width: 420px;
+      margin: 12px auto 4px;
+      display: flex;
+      gap: 8px;
+    }
+    .text-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .text-input:focus { border-color: var(--accent); background: var(--card); }
+    .type-box .text-input {
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .feedback-banner {
+      margin: 12px auto 2px;
+      max-width: 520px;
+      border-radius: 14px;
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .feedback-banner.show { display: block; }
+    .feedback-banner.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);
+    }
+    .feedback-banner.err {
+      background: var(--err-soft);
+      color: var(--err);
+      border: 1px solid color-mix(in srgb, var(--err) 30%, transparent);
+    }
+    .feedback-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .feedback-tip {
+      color: var(--ink-2);
+      font-size: 0.82rem;
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+    .next-wrap {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Vocab SRS Card */
+    .flashcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 18px;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .fc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .fc-state {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+    .fc-state.new { background: var(--indigo-soft); color: var(--indigo); }
+    .fc-state.learning { background: var(--warn-soft); color: var(--warn); }
+    .fc-state.review { background: var(--ok-soft); color: var(--ok); }
+
+    .fc-main {
+      margin: 18px 0;
+    }
+    .fc-kanji {
+      font-family: var(--jp-sans);
+      font-size: clamp(2.1rem, 8vw, 3rem);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+    .fc-kana {
+      font-family: var(--jp-sans);
+      font-size: 1.18rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .fc-romaji {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-family: var(--num);
+      margin-top: 2px;
+    }
+    .fc-meaning-front {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+    .fc-back {
+      border-top: 1px dashed var(--border);
+      margin-top: 14px;
+      padding-top: 14px;
+      text-align: left;
+      animation: fadeIn 0.18s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .fc-meaning {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--ink);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .fc-example {
+      background: var(--fill);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 8px;
+    }
+    .fc-example .jp {
+      font-family: var(--jp-sans);
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fc-example .zh {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 3px;
+    }
+    .fc-note {
+      background: var(--warn-soft);
+      color: var(--ink-2);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+    .fc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+      justify-content: center;
+    }
+    .tag-pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* SM-2 Rating Buttons */
+    .srs-ratings {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .rate-btn {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      border-radius: 13px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.14s;
+    }
+    .rate-btn .r-lbl { font-size: 0.86rem; font-weight: 800; }
+    .rate-btn .r-int { font-size: 0.7rem; font-family: var(--num); color: var(--muted); font-weight: 600; }
+    .rate-btn.again:hover, .rate-btn.again.recommended { background: var(--err-soft); border-color: var(--err); color: var(--err); }
+    .rate-btn.hard:hover, .rate-btn.hard.recommended { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+    .rate-btn.good:hover, .rate-btn.good.recommended { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .rate-btn.easy:hover, .rate-btn.easy.recommended { background: var(--indigo-soft); border-color: var(--indigo); color: var(--indigo); }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 16px;
+    }
+    .empty-state .big-ico { font-size: 2.6rem; margin-bottom: 8px; }
+    .empty-state h3 { margin: 0 0 6px; font-size: 1.08rem; }
+    .empty-state p { margin: 0 0 16px; color: var(--muted); font-size: 0.86rem; }
+
+    /* Gojuon Chart */
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+    .chart-grid-5 {
+      display: grid;
+      grid-template-columns: 38px repeat(5, 1fr);
+      gap: 6px;
+      align-items: stretch;
+    }
+    .chart-grid-3 {
+      display: grid;
+      grid-template-columns: 44px repeat(3, 1fr);
+      gap: 6px;
+      align-items: stretch;
+    }
+    .chart-col-head {
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 4px 0;
+      font-family: var(--num);
+    }
+    .chart-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--fill);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .chart-row-head:hover { color: var(--accent); background: var(--accent-soft); }
+    .kana-cell {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+      position: relative;
+      overflow: hidden;
+    }
+    .kana-cell:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .kana-cell.empty {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .kana-cell .k-main {
+      font-family: var(--jp-sans);
+      font-size: 1.38rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    .kana-cell .k-sub {
+      font-family: var(--jp-sans);
+      font-size: 0.84rem;
+      color: var(--indigo);
+      margin-left: 2px;
+    }
+    .kana-cell .k-rom {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-family: var(--num);
+      margin-top: 2px;
+    }
+    .kana-cell .m-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3.5px;
+      background: transparent;
+    }
+    .kana-cell.lvl-weak { background: color-mix(in srgb, var(--err-soft) 55%, var(--card)); }
+    .kana-cell.lvl-weak .m-bar { background: var(--err); }
+    .kana-cell.lvl-mid { background: color-mix(in srgb, var(--warn-soft) 55%, var(--card)); }
+    .kana-cell.lvl-mid .m-bar { background: var(--warn); }
+    .kana-cell.lvl-fast { background: color-mix(in srgb, var(--ok-soft) 55%, var(--card)); }
+    .kana-cell.lvl-fast .m-bar { background: var(--ok); }
+
+    /* Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 13, 11, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    /* Form & Vocab List */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .field input, .field textarea, .field select {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--accent);
+      background: var(--card);
+    }
+    .field textarea {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .vocab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vocab-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      background: var(--bg);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vocab-main { min-width: 0; flex: 1; }
+    .vocab-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 7px;
+    }
+    .vocab-kanji {
+      font-family: var(--jp-sans);
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+    .vocab-kana {
+      font-family: var(--jp-sans);
+      font-size: 0.86rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .vocab-rom {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: var(--num);
+    }
+    .vocab-meaning {
+      font-size: 0.88rem;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .vocab-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .vocab-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: var(--card);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+    }
+    @media (min-width: 760px) {
+      .toast { bottom: 26px; }
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Sync status pill */
+    .sync-status {
+      font-size: 0.78rem;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--fill);
+      color: var(--ink-2);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+    .sync-status.ok { background: var(--ok-soft); color: var(--ok); }
+    .sync-status.err { background: var(--err-soft); color: var(--err); }
+
+    .kbd-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+    @media (max-width: 759px) {
+      .kbd-hint { display: none; }
+    }
+    code.inline {
+      background: var(--fill);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.82em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">あ</div>
+        <div class="brand-text">
+          <h1>日语假名与生词训练器</h1>
+          <div class="brand-sub">
+            <span>v1.0 · 五十音反射 + SM-2 记忆曲线</span>
+            <span id="repoSyncBadge"></span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="btnSpeechRate" title="切换日语朗读语速">🔊 1.0x</button>
+        <button class="pill-btn" id="btnTheme" title="切换明暗主题">🌓 主题</button>
+      </div>
+    </header>
+
+    <nav class="desktop-nav" aria-label="主导航">
+      <button class="nav-btn active" data-tab="kana">あ 假名抽问</button>
+      <button class="nav-btn" data-tab="vocab">
+        📖 生词记忆
+        <span class="nav-badge zero" id="dueBadgeDesktop">0</span>
+      </button>
+      <button class="nav-btn" data-tab="chart">🗓 五十音图</button>
+      <button class="nav-btn" data-tab="manage">☁️ 词库与GitHub</button>
+    </nav>
+
+    <!-- ==================== TAB 1: KANA TRAINER ==================== -->
+    <section class="panel active" id="panel-kana">
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-val accent" id="kStatStreak">0</div>
+          <div class="stat-lbl">当前连对</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val ok" id="kStatAcc">—</div>
+          <div class="stat-lbl">本次正确率</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val indigo" id="kStatSpeed">—</div>
+          <div class="stat-lbl">平均耗时</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val warn" id="kStatMastered">0%</div>
+          <div class="stat-lbl">当前范围秒认</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="controls-row" style="justify-content: space-between;">
+          <div class="seg" id="kanaScriptSeg">
+            <button class="active" data-val="hira">平假名</button>
+            <button data-val="kata">片假名</button>
+            <button data-val="both">平+片混合</button>
+          </div>
+          <div class="controls-row">
+            <button class="chip active" id="btnSmartWeight" title="优先抽问易错、耗时超过1.5秒与久未练习的假名">🧠 智能加权</button>
+            <button class="chip" id="btnWeakOnly" title="只抽问答错过或反应较慢的薄弱假名">🎯 只练薄弱</button>
+            <button class="chip" id="btnToggleRows">⚙️ 范围 (<span id="poolCountLbl">46</span>)</button>
+          </div>
+        </div>
+
+        <div class="controls-row" style="margin-top: 8px; justify-content: space-between;">
+          <div class="seg" id="kanaModeSeg">
+            <button class="active" data-val="choice">看假名选读音</button>
+            <button data-val="type">拼写罗马音</button>
+            <button data-val="pair">平片互认</button>
+            <button data-val="listen">听音辨假名</button>
+          </div>
+          <button class="chip" id="btnFontToggle" title="切换无衬线黑体 / 印刷明朝体">字体: 黑体</button>
+        </div>
+
+        <div class="filter-drawer" id="kanaFilterDrawer">
+          <div class="controls-row" style="margin-bottom: 6px;">
+            <button class="btn sm" id="btnPresetSeion">仅清音 (46)</button>
+            <button class="btn sm" id="btnPresetDakuon">清音 + 浊/半浊音 (71)</button>
+            <button class="btn sm" id="btnPresetAll">全选含拗音 (104)</button>
+            <button class="btn sm" id="btnPresetConfusable">高频易混行</button>
+          </div>
+          <div class="row-group-title">
+            <span>清音（あ〜わ行）</span>
+            <button class="btn sm ghost" data-toggle-cat="seion">全选/反选</button>
+          </div>
+          <div class="row-pills" id="rowsSeion"></div>
+
+          <div class="row-group-title">
+            <span>浊音与半浊音（が〜ぱ行）</span>
+            <button class="btn sm ghost" data-toggle-cat="dakuon">全选/反选</button>
+          </div>
+          <div class="row-pills" id="rowsDakuon"></div>
+
+          <div class="row-group-title">
+            <span>拗音（きゃ〜ぴょ）</span>
+            <button class="btn sm ghost" data-toggle-cat="yoon">全选/反选</button>
+          </div>
+          <div class="row-pills" id="rowsYoon"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="quiz-stage">
+          <div class="quiz-meta">
+            <span class="script-tag hira" id="kPromptTag">平假名 · あ行</span>
+            <span id="kPromptHint" class="muted">目标：1.0s 内直觉认读</span>
+          </div>
+
+          <div class="kana-glyph-wrap" id="kGlyphWrap">
+            <div class="kana-glyph" id="kGlyph">あ</div>
+            <button class="audio-mini" id="btnKanaSpeak">🔊 听发音 (R)</button>
+          </div>
+
+          <div class="options-grid" id="kOptionsGrid"></div>
+
+          <div class="type-box" id="kTypeBox" style="display:none;">
+            <input type="text" class="text-input" id="kTypeInput" placeholder="输入罗马音，如 shi / tsu" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <button class="btn primary" id="btnKTypeSubmit">提交</button>
+          </div>
+
+          <div class="feedback-banner" id="kFeedback">
+            <div class="feedback-top">
+              <span id="kFeedbackTitle"></span>
+              <span id="kFeedbackTime" style="font-family:var(--num);"></span>
+            </div>
+            <div id="kFeedbackDetail"></div>
+            <div class="feedback-tip" id="kFeedbackTip"></div>
+          </div>
+
+          <div class="next-wrap">
+            <button class="btn primary" id="btnKanaNext" style="display:none;">下一题 (Enter) →</button>
+            <button class="btn ghost sm" id="btnKanaSkip">跳过换题</button>
+          </div>
+          <div class="kbd-hint">快捷键：选项 <code class="inline">1-4</code> · 重听 <code class="inline">R</code> · 下一题 <code class="inline">Enter</code></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VOCAB SRS ==================== -->
+    <section class="panel" id="panel-vocab">
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-val accent" id="vStatDue">0</div>
+          <div class="stat-lbl">今日待复习</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val indigo" id="vStatNew">0</div>
+          <div class="stat-lbl">新词待学</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val ok" id="vStatMastered">0</div>
+          <div class="stat-lbl">已掌握词</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val warn" id="vStatToday">0</div>
+          <div class="stat-lbl">今日已练</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="controls-row" style="justify-content: space-between;">
+          <div class="seg" id="vocabModeSeg">
+            <button class="active" data-val="card">翻卡记忆 (SM-2)</button>
+            <button data-val="spell">假名拼写听写</button>
+            <button data-val="quiz">释义速刷</button>
+          </div>
+          <div class="controls-row">
+            <select id="vocabTagFilter" class="chip" style="padding-right: 18px;">
+              <option value="__all__">全部标签</option>
+            </select>
+            <button class="chip" id="btnVocabDir" title="切换正面出题方向">日 → 中</button>
+            <button class="chip" id="btnFuriganaToggle" title="卡片正面是否隐藏假名读音以检验汉字">正面隐假名</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="vocabStageWrap">
+        <div class="flashcard" id="vocabCard">
+          <div class="fc-top">
+            <span class="fc-state new" id="vCardState">新词</span>
+            <span id="vQueueInfo">队列剩余 0 词</span>
+          </div>
+
+          <div class="fc-main" id="vCardFront"></div>
+
+          <!-- Spell Input -->
+          <div id="vSpellWrap" style="display:none; max-width:440px; width:100%; margin:0 auto;">
+            <div class="type-box" style="margin-top:4px;">
+              <input type="text" class="text-input" id="vSpellInput" placeholder="输入假名或罗马音，如 にほんご / nihongo" autocomplete="off" autocapitalize="off" spellcheck="false" />
+              <button class="btn primary" id="btnVSpellCheck">检验</button>
+            </div>
+            <div id="vSpellResult" class="feedback-banner"></div>
+          </div>
+
+          <!-- 4-Choice Quiz -->
+          <div id="vQuizOptions" class="options-grid" style="display:none; width:100%;"></div>
+
+          <!-- Revealed Answer -->
+          <div class="fc-back" id="vCardBack" style="display:none;"></div>
+
+          <!-- Bottom Action Bar -->
+          <div id="vCardActions" style="margin-top: 14px;">
+            <button class="btn primary" id="btnVReveal" style="width:100%; max-width:340px;">显示答案与解析 (Space)</button>
+            <div class="srs-ratings" id="vSrsRatings" style="display:none;">
+              <button class="rate-btn again" data-grade="1">
+                <span class="r-lbl">忘记</span>
+                <span class="r-int" id="intLbl1">1分钟</span>
+              </button>
+              <button class="rate-btn hard" data-grade="2">
+                <span class="r-lbl">模糊</span>
+                <span class="r-int" id="intLbl2">10分钟</span>
+              </button>
+              <button class="rate-btn good" data-grade="3">
+                <span class="r-lbl">记得</span>
+                <span class="r-int" id="intLbl3">1天</span>
+              </button>
+              <button class="rate-btn easy" data-grade="4">
+                <span class="r-lbl">秒杀</span>
+                <span class="r-int" id="intLbl4">4天</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card empty-state" id="vocabEmptyState" style="display:none;">
+          <div class="big-ico">🌸</div>
+          <h3 id="vEmptyTitle">今日待复习已全部清空！</h3>
+          <p id="vEmptyDesc">遗忘曲线已为你的每个生词排好下次最佳复习时间。</p>
+          <div class="controls-row" style="justify-content:center;">
+            <button class="btn primary" id="btnCramAll">提前巩固复习</button>
+            <button class="btn" id="btnCramHard">专项攻克易错词</button>
+            <button class="btn ghost" id="btnGoAddVocab">+ 添加新生词</button>
+          </div>
+        </div>
+
+        <div class="kbd-hint">翻卡快捷键：<code class="inline">Space</code> 显示答案 · <code class="inline">1</code> 忘记 / <code class="inline">2</code> 模糊 / <code class="inline">3</code> 记得 / <code class="inline">4</code> 秒杀 · <code class="inline">R</code> 朗读</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GOJUON CHART ==================== -->
+    <section class="panel" id="panel-chart">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">交互式五十音图 · 掌握度热力图</h2>
+          <div class="seg" id="chartScriptSeg">
+            <button class="active" data-val="both">平+片</button>
+            <button data-val="hira">平假名</button>
+            <button data-val="kata">片假名</button>
+          </div>
+        </div>
+
+        <div class="controls-row" style="justify-content: space-between; margin-bottom: 10px;">
+          <div class="seg" id="chartCatSeg">
+            <button class="active" data-val="seion">清音 (46)</button>
+            <button data-val="dakuon">浊/半浊音 (25)</button>
+            <button data-val="yoon">拗音 (33)</button>
+          </div>
+          <span class="muted">点假名发声查易混提示 · 点行首专练该行</span>
+        </div>
+
+        <div class="chart-legend">
+          <span><i class="legend-dot" style="background:var(--border);"></i>未练习</span>
+          <span><i class="legend-dot" style="background:var(--err);"></i>易错/较慢</span>
+          <span><i class="legend-dot" style="background:var(--warn);"></i>熟悉中</span>
+          <span><i class="legend-dot" style="background:var(--ok);"></i>1秒内秒认</span>
+        </div>
+
+        <div id="gojuonChartMount"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: VOCAB MANAGER & GITHUB ==================== -->
+    <section class="panel" id="panel-manage">
+      <!-- Add single word -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">录入新生词（自动生成罗马音 & 进入 SM-2 曲线）</h2>
+          <button class="btn sm ghost" id="btnToggleBatch">📋 批量粘贴导入</button>
+        </div>
+
+        <form id="addWordForm" class="form-grid">
+          <div class="field">
+            <label for="fKanji">日文写法（汉字 / 假名）*</label>
+            <input id="fKanji" required placeholder="例如：日本語 / ピアノ / 食べる" />
+          </div>
+          <div class="field">
+            <label for="fKana">假名读音（留空则同日文）</label>
+            <input id="fKana" placeholder="例如：にほんご（输入后自动转罗马音）" />
+          </div>
+          <div class="field">
+            <label for="fRomaji">罗马音（自动补全，可手动微调）</label>
+            <input id="fRomaji" placeholder="自动根据假名生成" />
+          </div>
+          <div class="field">
+            <label for="fMeaning">中文释义 *</label>
+            <input id="fMeaning" required placeholder="例如：日语；吃饭" />
+          </div>
+          <div class="field">
+            <label for="fTags">标签（逗号分隔）</label>
+            <input id="fTags" placeholder="例如：第2课, 动词, 动漫台词" value="自定义生词" />
+          </div>
+          <div class="field">
+            <label for="fNote">易错点 / 记忆法（选填）</label>
+            <input id="fNote" placeholder="例如：注意长音、中日汉字区别" />
+          </div>
+          <div class="field full">
+            <label for="fExample">例句（选填，支持「日文 | 中文」格式）</label>
+            <input id="fExample" placeholder="例如：にほんごを べんきょうします。 | 我学习日语。" />
+          </div>
+          <div class="field full" style="flex-direction: row; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="btn ghost" id="btnCancelEdit" style="display:none;">取消编辑</button>
+            <button type="submit" class="btn primary" id="btnSaveWord">+ 加入生词本</button>
+          </div>
+        </form>
+
+        <!-- Batch import drawer -->
+        <div id="batchDrawer" class="filter-drawer">
+          <p class="muted" style="margin: 0 0 6px;">
+            每行一个词，支持 <code class="inline">日文 | 假名 | 释义 | 标签 | 备注</code>，或直接粘贴 Obsidian Markdown 词汇表 / JSON：
+          </p>
+          <textarea id="batchInput" class="text-input" style="min-height:110px; font-size:0.84rem;" placeholder="食べる | たべる | 吃 | 动词 | 一段动词&#10;電車 | でんしゃ | 电车 | 日常 | 注意拗音しゃ&#10;コーヒー | コーヒー | 咖啡 | 外来语"></textarea>
+          <div class="controls-row" style="margin-top:8px; justify-content:flex-end;">
+            <button class="btn primary sm" id="btnRunBatch">解析并批量入库</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GitHub Integration -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">☁️ GitHub 词库与云端进度接入</h2>
+          <button class="btn sm primary" id="btnPullRepo">🔄 从仓库拉取最新词库</button>
+        </div>
+        <p class="muted" style="margin: 0 0 10px;">
+          <b>零配置用法：</b>平时直接把生词发给 AI，让 AI 写入仓库的 <code class="inline">data/japanese-vocab.json</code> 并推送到 GitHub；你在手机或电脑打开本页面时会自动合并新词，且完整保留本地记忆曲线进度。
+        </p>
+
+        <div class="controls-row" style="margin-bottom: 8px;">
+          <button class="btn sm" id="btnToggleGhConfig">⚙️ 配置 GitHub Token 双向同步</button>
+          <button class="btn sm" id="btnExportJson">⬇️ 导出备份 JSON</button>
+          <button class="btn sm" id="btnImportJson">⬆️ 导入备份 JSON</button>
+          <button class="btn sm" id="btnCopyMd">📋 复制为 Obsidian 表格</button>
+          <input type="file" id="importJsonFile" accept=".json" style="display:none;" />
+        </div>
+
+        <div id="ghConfigDrawer" class="filter-drawer">
+          <p class="muted" style="margin: 0 0 8px;">
+            填入 GitHub Fine-grained Personal Access Token（仅需目标仓库 <code class="inline">Contents: Read and write</code> 权限），Token 仅保存在你当前浏览器的本地存储中，可直接把网页新录生词与学习进度同步到 GitHub 仓库实现多端同步：
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="ghOwner">GitHub 用户名 (Owner)</label>
+              <input id="ghOwner" value="xietao0078-netizen" />
+            </div>
+            <div class="field">
+              <label for="ghRepo">仓库名 (Repo)</label>
+              <input id="ghRepo" value="study-tools" />
+            </div>
+            <div class="field">
+              <label for="ghBranch">分支 (Branch)</label>
+              <input id="ghBranch" value="main" />
+            </div>
+            <div class="field">
+              <label for="ghVocabPath">词库 JSON 路径</label>
+              <input id="ghVocabPath" value="data/japanese-vocab.json" />
+            </div>
+            <div class="field full">
+              <label for="ghToken">Personal Access Token (ghp_... / github_pat_...)</label>
+              <input id="ghToken" type="password" placeholder="仅保存在本机 localStorage，留空则只做公开仓库拉取" />
+            </div>
+          </div>
+          <div class="controls-row" style="margin-top: 10px;">
+            <button class="btn sm" id="btnSaveGhCfg">保存配置</button>
+            <button class="btn sm primary" id="btnPushVocabGh">⬆️ 推送词库到 GitHub</button>
+            <button class="btn sm indigo" id="btnPushProgressGh">⬆️ 备份进度到云端</button>
+            <button class="btn sm" id="btnPullProgressGh">⬇️ 从云端合并进度</button>
+          </div>
+        </div>
+
+        <div class="sync-status" id="syncStatusBox">当前词库已就绪。打开网页时会自动检测同仓库 <code class="inline">data/japanese-vocab.json</code> 的更新。</div>
+      </div>
+
+      <!-- Vocab Library List -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">我的生词库（<span id="vocabTotalCount">0</span> 词）</h2>
+          <div class="controls-row">
+            <input id="vocabSearch" class="text-input" style="padding: 6px 10px; font-size:0.82rem; width: 170px;" placeholder="搜索日文 / 假名 / 中文" />
+          </div>
+        </div>
+        <div class="vocab-list" id="vocabListMount"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="bottom-nav" aria-label="移动端导航">
+    <button class="bnav-btn active" data-tab="kana">
+      <span class="b-ico">あ</span>
+      <span>假名抽问</span>
+    </button>
+    <button class="bnav-btn" data-tab="vocab">
+      <span class="b-ico">📖</span>
+      <span>生词记忆</span>
+      <span class="nav-badge zero" id="dueBadgeMobile">0</span>
+    </button>
+    <button class="bnav-btn" data-tab="chart">
+      <span class="b-ico">🗓</span>
+      <span>五十音图</span>
+    </button>
+    <button class="bnav-btn" data-tab="manage">
+      <span class="b-ico">☁️</span>
+      <span>词库同步</span>
+    </button>
+  </nav>
+
+  <!-- Kana Detail Modal -->
+  <div class="modal-backdrop" id="kanaModal">
+    <div class="modal-box">
+      <div class="card-head" style="margin-bottom:6px;">
+        <h3 class="card-title" id="kmTitle">假名详情</h3>
+        <button class="btn sm ghost" id="btnCloseKanaModal">关闭</button>
+      </div>
+      <div id="kmBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+   * 1. COMPLETE GOJUON DATASET + CONFUSABLE MNEMONICS
+   * ===================================================================== */
+  const KANA_ROWS = [
+    // Seion (46)
+    { id: 'a',  cat: 'seion', label: 'あ行', items: [
+      { h: 'あ', k: 'ア', r: 'a',  alt: [], col: 0 },
+      { h: 'い', k: 'イ', r: 'i',  alt: [], col: 1 },
+      { h: 'う', k: 'ウ', r: 'u',  alt: [], col: 2 },
+      { h: 'え', k: 'エ', r: 'e',  alt: [], col: 3 },
+      { h: 'お', k: 'オ', r: 'o',  alt: [], col: 4 }
+    ]},
+    { id: 'ka', cat: 'seion', label: 'か行', items: [
+      { h: 'か', k: 'カ', r: 'ka', alt: [], col: 0 },
+      { h: 'き', k: 'キ', r: 'ki', alt: [], col: 1 },
+      { h: 'く', k: 'ク', r: 'ku', alt: [], col: 2 },
+      { h: 'け', k: 'ケ', r: 'ke', alt: [], col: 3 },
+      { h: 'こ', k: 'コ', r: 'ko', alt: [], col: 4 }
+    ]},
+    { id: 'sa', cat: 'seion', label: 'さ行', items: [
+      { h: 'さ', k: 'サ', r: 'sa',  alt: [], col: 0 },
+      { h: 'し', k: 'シ', r: 'shi', alt: ['si'], col: 1 },
+      { h: 'す', k: 'ス', r: 'su',  alt: [], col: 2 },
+      { h: 'せ', k: 'セ', r: 'se',  alt: [], col: 3 },
+      { h: 'そ', k: 'ソ', r: 'so',  alt: [], col: 4 }
+    ]},
+    { id: 'ta', cat: 'seion', label: 'た行', items: [
+      { h: 'た', k: 'タ', r: 'ta',  alt: [], col: 0 },
+      { h: 'ち', k: 'チ', r: 'chi', alt: ['ti'], col: 1 },
+      { h: 'つ', k: 'ツ', r: 'tsu', alt: ['tu'], col: 2 },
+      { h: 'て', k: 'テ', r: 'te',  alt: [], col: 3 },
+      { h: 'と', k: 'ト', r: 'to',  alt: [], col: 4 }
+    ]},
+    { id: 'na', cat: 'seion', label: 'な行', items: [
+      { h: 'な', k: 'ナ', r: 'na', alt: [], col: 0 },
+      { h: 'に', k: 'ニ', r: 'ni', alt: [], col: 1 },
+      { h: 'ぬ', k: 'ヌ', r: 'nu', alt: [], col: 2 },
+      { h: 'ね', k: 'ネ', r: 'ne', alt: [], col: 3 },
+      { h: 'の', k: 'ノ', r: 'no', alt: [], col: 4 }
+    ]},
+    { id: 'ha', cat: 'seion', label: 'は行', items: [
+      { h: 'は', k: 'ハ', r: 'ha', alt: [], col: 0 },
+      { h: 'ひ', k: 'ヒ', r: 'hi', alt: [], col: 1 },
+      { h: 'ふ', k: 'フ', r: 'fu', alt: ['hu'], col: 2 },
+      { h: 'へ', k: 'ヘ', r: 'he', alt: [], col: 3 },
+      { h: 'ほ', k: 'ホ', r: 'ho', alt: [], col: 4 }
+    ]},
+    { id: 'ma', cat: 'seion', label: 'ま行', items: [
+      { h: 'ま', k: 'マ', r: 'ma', alt: [], col: 0 },
+      { h: 'み', k: 'ミ', r: 'mi', alt: [], col: 1 },
+      { h: 'む', k: 'ム', r: 'mu', alt: [], col: 2 },
+      { h: 'め', k: 'メ', r: 'me', alt: [], col: 3 },
+      { h: 'も', k: 'モ', r: 'mo', alt: [], col: 4 }
+    ]},
+    { id: 'ya', cat: 'seion', label: 'や行', items: [
+      { h: 'や', k: 'ヤ', r: 'ya', alt: [], col: 0 },
+      { h: 'ゆ', k: 'ユ', r: 'yu', alt: [], col: 2 },
+      { h: 'よ', k: 'ヨ', r: 'yo', alt: [], col: 4 }
+    ]},
+    { id: 'ra', cat: 'seion', label: 'ら行', items: [
+      { h: 'ら', k: 'ラ', r: 'ra', alt: [], col: 0 },
+      { h: 'り', k: 'リ', r: 'ri', alt: [], col: 1 },
+      { h: 'る', k: 'ル', r: 'ru', alt: [], col: 2 },
+      { h: 'れ', k: 'レ', r: 're', alt: [], col: 3 },
+      { h: 'ろ', k: 'ロ', r: 'ro', alt: [], col: 4 }
+    ]},
+    { id: 'wa', cat: 'seion', label: 'わ行', items: [
+      { h: 'わ', k: 'ワ', r: 'wa', alt: [], col: 0 },
+      { h: 'を', k: 'ヲ', r: 'wo', alt: ['o'], col: 2 },
+      { h: 'ん', k: 'ン', r: 'n',  alt: ['nn'], col: 4 }
+    ]},
+    // Dakuon & Handakuon (25)
+    { id: 'ga', cat: 'dakuon', label: 'が行', items: [
+      { h: 'が', k: 'ガ', r: 'ga', alt: [], col: 0 },
+      { h: 'ぎ', k: 'ギ', r: 'gi', alt: [], col: 1 },
+      { h: 'ぐ', k: 'グ', r: 'gu', alt: [], col: 2 },
+      { h: 'げ', k: 'ゲ', r: 'ge', alt: [], col: 3 },
+      { h: 'ご', k: 'ゴ', r: 'go', alt: [], col: 4 }
+    ]},
+    { id: 'za', cat: 'dakuon', label: 'ざ行', items: [
+      { h: 'ざ', k: 'ザ', r: 'za', alt: [], col: 0 },
+      { h: 'じ', k: 'ジ', r: 'ji', alt: ['zi'], col: 1 },
+      { h: 'ず', k: 'ズ', r: 'zu', alt: [], col: 2 },
+      { h: 'ぜ', k: 'ゼ', r: 'ze', alt: [], col: 3 },
+      { h: 'ぞ', k: 'ゾ', r: 'zo', alt: [], col: 4 }
+    ]},
+    { id: 'da', cat: 'dakuon', label: 'だ行', items: [
+      { h: 'だ', k: 'ダ', r: 'da', alt: [], col: 0 },
+      { h: 'ぢ', k: 'ヂ', r: 'ji', alt: ['di', 'dji'], col: 1 },
+      { h: 'づ', k: 'ヅ', r: 'zu', alt: ['du', 'dzu'], col: 2 },
+      { h: 'で', k: 'デ', r: 'de', alt: [], col: 3 },
+      { h: 'ど', k: 'ド', r: 'do', alt: [], col: 4 }
+    ]},
+    { id: 'ba', cat: 'dakuon', label: 'ば行', items: [
+      { h: 'ば', k: 'バ', r: 'ba', alt: [], col: 0 },
+      { h: 'び', k: 'ビ', r: 'bi', alt: [], col: 1 },
+      { h: 'ぶ', k: 'ブ', r: 'bu', alt: [], col: 2 },
+      { h: 'べ', k: 'ベ', r: 'be', alt: [], col: 3 },
+      { h: 'ぼ', k: 'ボ', r: 'bo', alt: [], col: 4 }
+    ]},
+    { id: 'pa', cat: 'dakuon', label: 'ぱ行', items: [
+      { h: 'ぱ', k: 'パ', r: 'pa', alt: [], col: 0 },
+      { h: 'ぴ', k: 'ピ', r: 'pi', alt: [], col: 1 },
+      { h: 'ぷ', k: 'プ', r: 'pu', alt: [], col: 2 },
+      { h: 'ぺ', k: 'ペ', r: 'pe', alt: [], col: 3 },
+      { h: 'ぽ', k: 'ポ', r: 'po', alt: [], col: 4 }
+    ]},
+    // Yoon (33)
+    { id: 'kya', cat: 'yoon', label: 'きゃ', items: [
+      { h: 'きゃ', k: 'キャ', r: 'kya', alt: [], col: 0 },
+      { h: 'きゅ', k: 'キュ', r: 'kyu', alt: [], col: 1 },
+      { h: 'きょ', k: 'キョ', r: 'kyo', alt: [], col: 2 }
+    ]},
+    { id: 'sha', cat: 'yoon', label: 'しゃ', items: [
+      { h: 'しゃ', k: 'シャ', r: 'sha', alt: ['sya'], col: 0 },
+      { h: 'しゅ', k: 'シュ', r: 'shu', alt: ['syu'], col: 1 },
+      { h: 'しょ', k: 'ショ', r: 'sho', alt: ['syo'], col: 2 }
+    ]},
+    { id: 'cha', cat: 'yoon', label: 'ちゃ', items: [
+      { h: 'ちゃ', k: 'チャ', r: 'cha', alt: ['tya', 'cya'], col: 0 },
+      { h: 'ちゅ', k: 'チュ', r: 'chu', alt: ['tyu', 'cyu'], col: 1 },
+      { h: 'ちょ', k: 'チョ', r: 'cho', alt: ['tyo', 'cyo'], col: 2 }
+    ]},
+    { id: 'nya', cat: 'yoon', label: 'にゃ', items: [
+      { h: 'にゃ', k: 'ニャ', r: 'nya', alt: [], col: 0 },
+      { h: 'にゅ', k: 'ニュ', r: 'nyu', alt: [], col: 1 },
+      { h: 'にょ', k: 'ニョ', r: 'nyo', alt: [], col: 2 }
+    ]},
+    { id: 'hya', cat: 'yoon', label: 'ひゃ', items: [
+      { h: 'ひゃ', k: 'ヒャ', r: 'hya', alt: [], col: 0 },
+      { h: 'ひゅ', k: 'ヒュ', r: 'hyu', alt: [], col: 1 },
+      { h: 'ひょ', k: 'ヒョ', r: 'hyo', alt: [], col: 2 }
+    ]},
+    { id: 'mya', cat: 'yoon', label: 'みゃ', items: [
+      { h: 'みゃ', k: 'ミャ', r: 'mya', alt: [], col: 0 },
+      { h: 'みゅ', k: 'ミュ', r: 'myu', alt: [], col: 1 },
+      { h: 'みょ', k: 'ミョ', r: 'myo', alt: [], col: 2 }
+    ]},
+    { id: 'rya', cat: 'yoon', label: 'りゃ', items: [
+      { h: 'りゃ', k: 'リャ', r: 'rya', alt: [], col: 0 },
+      { h: 'りゅ', k: 'リュ', r: 'ryu', alt: [], col: 1 },
+      { h: 'りょ', k: 'リョ', r: 'ryo', alt: [], col: 2 }
+    ]},
+    { id: 'gya', cat: 'yoon', label: 'ぎゃ', items: [
+      { h: 'ぎゃ', k: 'ギャ', r: 'gya', alt: [], col: 0 },
+      { h: 'ぎゅ', k: 'ギュ', r: 'gyu', alt: [], col: 1 },
+      { h: 'ぎょ', k: 'ギョ', r: 'gyo', alt: [], col: 2 }
+    ]},
+    { id: 'ja', cat: 'yoon', label: 'じゃ', items: [
+      { h: 'じゃ', k: 'ジャ', r: 'ja', alt: ['jya', 'zya'], col: 0 },
+      { h: 'じゅ', k: 'ジュ', r: 'ju', alt: ['jyu', 'zyu'], col: 1 },
+      { h: 'じょ', k: 'ジョ', r: 'jo', alt: ['jyo', 'zyo'], col: 2 }
+    ]},
+    { id: 'bya', cat: 'yoon', label: 'びゃ', items: [
+      { h: 'びゃ', k: 'ビャ', r: 'bya', alt: [], col: 0 },
+      { h: 'びゅ', k: 'ビュ', r: 'byu', alt: [], col: 1 },
+      { h: 'びょ', k: 'ビョ', r: 'byo', alt: [], col: 2 }
+    ]},
+    { id: 'pya', cat: 'yoon', label: 'ぴゃ', items: [
+      { h: 'ぴゃ', k: 'ピャ', r: 'pya', alt: [], col: 0 },
+      { h: 'ぴゅ', k: 'ピュ', r: 'pyu', alt: [], col: 1 },
+      { h: 'ぴょ', k: 'ピョ', r: 'pyo', alt: [], col: 2 }
+    ]}
+  ];
+
+  // Flatten kana items with row metadata
+  const ALL_KANA = [];
+  KANA_ROWS.forEach(row => {
+    row.items.forEach(it => {
+      ALL_KANA.push({
+        id: it.h,
+        h: it.h,
+        k: it.k,
+        r: it.r,
+        alt: it.alt,
+        rowId: row.id,
+        rowLabel: row.label,
+        cat: row.cat,
+        col: it.col
+      });
+    });
+  });
+
+  // Confusable pairs & memory tips (for smart distractors & mistake coaching)
+  const CONFUSABLE_HINTS = {
+    'あ': { peers: ['お', 'ぬ', 'め'], tip: '易混对比：あ(a) 右下有交叉弧线；お(o) 右上角多一点且一笔成圈。' },
+    'お': { peers: ['あ', 'む', 'す'], tip: '易混对比：お(o) 右上角有独立小点；あ(a) 是“安”草书，无独立点。' },
+    'ぬ': { peers: ['め', 'ね', 'あ'], tip: '易混对比：ぬ(nu) 结尾打了个小圈结；め(me) 结尾直接敞开不打结。' },
+    'め': { peers: ['ぬ', 'あ', 'の'], tip: '易混对比：め(me) 结尾敞开不打结；ぬ(nu) 结尾多一个小圈。' },
+    'わ': { peers: ['れ', 'ね'], tip: '易混对比：わ(wa) 右边圆润内收；れ(re) 向外甩尾；ね(ne) 尾巴打圈结。' },
+    'れ': { peers: ['わ', 'ね'], tip: '易混对比：れ(re) 右下角向外扬起；わ(wa) 向内圆收；ね(ne) 结尾打圈。' },
+    'ね': { peers: ['わ', 'れ', 'ぬ'], tip: '易混对比：ね(ne) 结尾像小猫尾巴打个结；れ(re) 外甩，わ(wa) 内收。' },
+    'る': { peers: ['ろ', 'そ'], tip: '易混对比：る(ru) 底部多一个小圆圈（像手里握着宝石）；ろ(ro) 底部空空。' },
+    'ろ': { peers: ['る', 'そ'], tip: '易混对比：ろ(ro) 底部无圈；る(ru) 底部多一个小圈。' },
+    'は': { peers: ['ほ', 'ま', 'よ'], tip: '易混对比：は(ha) 上面只有一横；ほ(ho) 上面有两横且竖笔不出头。' },
+    'ほ': { peers: ['は', 'ま'], tip: '易混对比：ほ(ho) 上面两横，竖笔不出头；は(ha) 只有一横。' },
+    'さ': { peers: ['き', 'ち'], tip: '易混对比：さ(sa) 一横；き(ki) 两横；ち(chi) 开口向右像数字 5。' },
+    'き': { peers: ['さ', 'ち'], tip: '易混对比：き(ki) 上面有两横（像钥匙齿）；さ(sa) 只有一横。' },
+    'シ': { peers: ['ツ', 'ソ', 'ン'], tip: '片假名头号易混：シ(shi) 像平假名 し，两点偏竖排，长划从左下往右上提！' },
+    'ツ': { peers: ['シ', 'ソ', 'ン'], tip: '片假名头号易混：ツ(tsu) 像平假名 つ，两点偏横排，长划从右上往左下撇！' },
+    'ソ': { peers: ['ン', 'ツ', 'ノ'], tip: '易混对比：ソ(so) 上面一竖点+从右上往左下撇（和ツ同方向）；ン(n) 从左下往上提。' },
+    'ン': { peers: ['ソ', 'シ', 'ノ'], tip: '易混对比：ン(n) 左边横点+从左下往右上提（和シ同方向）；ソ(so) 从上往下撇。' },
+    'ア': { peers: ['マ', 'ヤ', 'フ'], tip: '易混对比：ア(a) 下面是一竖撇；マ(ma) 下面是一点（像“了”少一钩）。' },
+    'マ': { peers: ['ア', 'ム', 'フ'], tip: '易混对比：マ(ma) 下面是一短点；ア(a) 下面是一长竖撇。' },
+    'ク': { peers: ['ケ', 'タ', 'ワ'], tip: '易混对比：ク(ku) 两画无横；タ(ta) 中间多一点像“夕”；ケ(ke) 上横长且中间出竖。' },
+    'タ': { peers: ['ク', 'ヌ', 'ケ'], tip: '易混对比：タ(ta) 来自“多”的一半（夕），中间有短点；ク(ku) 中间空着。' },
+    'コ': { peers: ['ユ', 'ヨ', 'ロ'], tip: '易混对比：コ(ko) 两横开口向左；ヨ(yo) 三横；ユ(yu) 下横伸出很长。' },
+    'ウ': { peers: ['ワ', 'フ', 'ラ'], tip: '易混对比：ウ(u) 顶部多一短竖（宝盖头）；ワ(wa) 顶部平整无竖。' },
+    'ワ': { peers: ['ウ', 'フ', 'ク'], tip: '易混对比：ワ(wa) 左边有小竖；フ(fu) 只有横撇一笔；ウ(u) 顶上有短竖。' },
+    'ヌ': { peers: ['ス', 'タ', 'メ'], tip: '易混对比：ヌ(nu) 右下交叉出头（像“又”）；ス(su) 只是右下靠着一短捺不穿出。' },
+    'ス': { peers: ['ヌ', 'フ', 'マ'], tip: '易混对比：ス(su) 短捺靠在撇上不穿出；ヌ(nu) 交叉穿出像汉字“又”。' },
+    'チ': { peers: ['テ', 'ナ', 'メ'], tip: '易混对比：チ(chi) 第一笔是撇（像“千”）；テ(te) 上面是两横。' },
+    'テ': { peers: ['チ', 'ラ', 'ナ'], tip: '易混对比：テ(te) 上面两横（像“天”变形）；チ(chi) 顶上是撇。' }
+  };
+
+  /* =====================================================================
+   * 2. BUILT-IN SEED VOCAB (FALLBACK FOR file:// + INITIAL LOAD)
+   * ===================================================================== */
+  const SEED_VOCAB = [
+    { id: 'w-watashi',  kanji: '私',      kana: 'わたし',     romaji: 'watashi',  meaning: '我',                   tags: ['第1课·判断句', '高频代词'], example: 'わたしは かいしゃいんです。', exampleZh: '我是公司职员。', note: '礼貌体与日常最通用的第一人称。', createdAt: '2026-11-27' },
+    { id: 'w-kaishain', kanji: '会社員',  kana: 'かいしゃいん', romaji: 'kaishain', meaning: '公司职员',             tags: ['第1课·判断句', '人物职业'], example: 'わたしは かいしゃいんです。', exampleZh: '我是公司职员。', note: '注意拗音 しゃ（sha），小假名 ゃ 靠右下角写。', createdAt: '2026-11-27' },
+    { id: 'w-kore',     kanji: 'これ',    kana: 'これ',       romaji: 'kore',     meaning: '这个（离说话人近）',   tags: ['第1课·判断句', '指示代词'], example: 'これは わたしの ピアノです。', exampleZh: '这是我的钢琴。', note: 'こ-そ-あ-ど 指示词体系：これ(这) / それ(那) / あれ(那个远的) / どれ(哪个)。', createdAt: '2026-11-27' },
+    { id: 'w-sore',     kanji: 'それ',    kana: 'それ',       romaji: 'sore',     meaning: '那个（离听话人近）',   tags: ['第1课·判断句', '指示代词'], example: 'それは にほんごの ほんですか。', exampleZh: '那是日语书吗？', note: '与 これ 成对记忆，指对方身边的事物。', createdAt: '2026-11-27' },
+    { id: 'w-piano',    kanji: 'ピアノ',  kana: 'ピアノ',     romaji: 'piano',    meaning: '钢琴',                 tags: ['第1课·判断句', '片假名外来语', '音乐'], example: 'これは わたしの ピアノです。', exampleZh: '这是我的钢琴。', note: '片假名外来语：ピ(pi) + ア(a) + ノ(no)。', createdAt: '2026-11-27' },
+    { id: 'w-gitaa',    kanji: 'ギター',  kana: 'ギター',     romaji: 'gitaa',    meaning: '吉他',                 tags: ['第1课·判断句', '片假名外来语', '音乐'], example: 'これは わたしの ギターじゃ ありません。', exampleZh: '这不是我的吉他。', note: '注意片假名长音符号「ー」，タ拉长一拍。', createdAt: '2026-11-27' },
+    { id: 'w-baiorin',  kanji: 'バイオリン', kana: 'バイオリン', romaji: 'baiorin', meaning: '小提琴',             tags: ['第1课·判断句', '片假名外来语', '音乐'], example: 'それは わたしの バイオリンです。', exampleZh: '那是我的小提琴。', note: '注意 リ(ri) 和 ン(n) 的片假名区分；ン(n) 从左下往上提。', createdAt: '2026-11-27' },
+    { id: 'w-nihongo',  kanji: '日本語',  kana: 'にほんご',   romaji: 'nihongo',  meaning: '日语',                 tags: ['第1课·判断句', '易错词'], example: 'それは にほんごの ほんですか。', exampleZh: '那是日语书吗？', note: '易错点：日文写 3 个字「日本語」（使用汉字「語」），不要误写成中文「日语」。', createdAt: '2026-11-27' },
+    { id: 'w-hon',      kanji: '本',      kana: 'ほん',       romaji: 'hon',      meaning: '书',                   tags: ['第1课·判断句', '基础名词'], example: 'それは にほんごの ほんですか。', exampleZh: '那是日语书吗？', note: '「ほ」加「ん」读 hon。', createdAt: '2026-11-27' },
+    { id: 'w-ongaku',   kanji: '音楽',    kana: 'おんがく',   romaji: 'ongaku',   meaning: '音乐',                 tags: ['第1课·判断句', '音乐'], example: 'おんがくが すきです。', exampleZh: '我喜欢音乐。', note: '注意日文汉字「楽」与中文「乐」的字形区别。', createdAt: '2026-11-27' }
+  ];
+
+  /* =====================================================================
+   * 3. KANA <-> ROMAJI UTILITIES
+   * ===================================================================== */
+  const KANA_ROMAJI_MAP = {};
+  ALL_KANA.forEach(item => {
+    KANA_ROMAJI_MAP[item.h] = item.r;
+    KANA_ROMAJI_MAP[item.k] = item.r;
+  });
+  // Extra katakana loanword combos
+  Object.assign(KANA_ROMAJI_MAP, {
+    'ティ': 'ti', 'ディ': 'di', 'ファ': 'fa', 'フィ': 'fi', 'フェ': 'fe', 'フォ': 'fo',
+    'ウィ': 'wi', 'ウェ': 'we', 'ウォ': 'wo', 'ヴァ': 'va', 'ヴィ': 'vi', 'ヴ': 'vu', 'ヴェ': 've', 'ヴォ': 'vo',
+    'シェ': 'she', 'ジェ': 'je', 'チェ': 'che', 'ツァ': 'tsa', 'ツィ': 'tsi', 'ツェ': 'tse', 'ツォ': 'tso',
+    'ぁ': 'a', 'ぃ': 'i', 'ぅ': 'u', 'ぇ': 'e', 'ぉ': 'o', 'ァ': 'a', 'ィ': 'i', 'ゥ': 'u', 'ェ': 'e', 'ォ': 'o'
+  });
+
+  function kataToHira(str) {
+    return (str || '').replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+  }
+
+  function kanaToRomaji(input) {
+    const s = (input || '').trim();
+    if (!s) return '';
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      const next = s[i + 1] || '';
+      const pair = ch + next;
+
+      // Sokuon (small tsu)
+      if ((ch === 'っ' || ch === 'ッ') && next) {
+        const nextRom = KANA_ROMAJI_MAP[s.slice(i + 1, i + 3)] || KANA_ROMAJI_MAP[next];
+        if (nextRom && /^[a-z]/.test(nextRom)) {
+          out += nextRom[0] === 'c' ? 't' : nextRom[0];
+          continue;
+        }
+      }
+      // Long vowel bar
+      if (ch === 'ー') {
+        const m = out.match(/[aeiou]$/);
+        if (m) out += m[0];
+        continue;
+      }
+      // 2-char combo (yoon / loanword)
+      if (next && KANA_ROMAJI_MAP[pair]) {
+        out += KANA_ROMAJI_MAP[pair];
+        i++;
+        continue;
+      }
+      if (KANA_ROMAJI_MAP[ch]) {
+        out += KANA_ROMAJI_MAP[ch];
+      } else if (/[a-zA-Z0-9\s\-]/.test(ch)) {
+        out += ch.toLowerCase();
+      }
+    }
+    return out.replace(/\s+/g, ' ').trim();
+  }
+
+  function normalizeRomaji(s) {
+    return (s || '')
+      .toLowerCase()
+      .replace(/ā/g, 'aa').replace(/ī/g, 'ii').replace(/ū/g, 'uu').replace(/ē/g, 'ee').replace(/ō/g, 'oo')
+      .replace(/['’\-_\s]/g, '')
+      .replace(/si/g, 'shi').replace(/ti/g, 'chi').replace(/tu/g, 'tsu').replace(/hu/g, 'fu')
+      .replace(/zi/g, 'ji').replace(/nn/g, 'n');
+  }
+
+  /* =====================================================================
+   * 4. STORAGE & STATE
+   * ===================================================================== */
+  const LS_KEYS = {
+    kanaStats: 'jp_trainer_v1_kana_stats',
+    kanaPrefs: 'jp_trainer_v1_kana_prefs',
+    vocabList: 'jp_trainer_v1_vocab',
+    vocabSrs:  'jp_trainer_v1_srs',
+    dailyLog:  'jp_trainer_v1_daily',
+    ghCfg:     'jp_trainer_v1_gh',
+    theme:     'jp_trainer_theme'
+  };
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function saveJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  const todayKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  const state = {
+    tab: 'kana',
+    speechRate: 1.0,
+    kanaStats: loadJson(LS_KEYS.kanaStats, {}),
+    kanaPrefs: Object.assign({
+      script: 'hira',        // hira | kata | both
+      mode: 'choice',        // choice | type | pair | listen
+      smartWeight: true,
+      weakOnly: false,
+      serif: false,
+      selectedRows: KANA_ROWS.filter(r => r.cat === 'seion').map(r => r.id)
+    }, loadJson(LS_KEYS.kanaPrefs, {})),
+    kanaSession: {
+      streak: 0,
+      attempts: 0,
+      correct: 0,
+      totalMs: 0,
+      current: null,         // { item, displayScript, promptChar, answer, startedAt, answered }
+      lastKey: null
+    },
+    vocab: loadJson(LS_KEYS.vocabList, null),
+    srs: loadJson(LS_KEYS.vocabSrs, {}),
+    daily: loadJson(LS_KEYS.dailyLog, { date: todayKey(), vocabDone: 0, kanaDone: 0 }),
+    vocabPrefs: {
+      mode: 'card',          // card | spell | quiz
+      dir: 'jp2zh',          // jp2zh | zh2jp
+      hideFurigana: false,
+      tag: '__all__',
+      cramMode: null         // null | 'all' | 'hard'
+    },
+    vocabSession: {
+      queue: [],
+      currentWord: null,
+      revealed: false,
+      startedAt: 0,
+      suggestedGrade: null
+    },
+    chart: {
+      script: 'both',        // both | hira | kata
+      cat: 'seion'           // seion | dakuon | yoon
+    },
+    editingWordId: null,
+    ghCfg: Object.assign({
+      owner: 'xietao0078-netizen',
+      repo: 'study-tools',
+      branch: 'main',
+      vocabPath: 'data/japanese-vocab.json',
+      progressPath: 'data/japanese-progress.json',
+      token: ''
+    }, loadJson(LS_KEYS.ghCfg, {}))
+  };
+
+  if (!Array.isArray(state.vocab) || state.vocab.length === 0) {
+    state.vocab = SEED_VOCAB.slice();
+    saveJson(LS_KEYS.vocabList, state.vocab);
+  }
+  if (state.daily.date !== todayKey()) {
+    state.daily = { date: todayKey(), vocabDone: 0, kanaDone: 0 };
+    saveJson(LS_KEYS.dailyLog, state.daily);
+  }
+
+  /* =====================================================================
+   * 5. SPEECH SYNTHESIS (JAPANESE TTS)
+   * ===================================================================== */
+  let jaVoice = null;
+  function pickJaVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const jaVoices = voices.filter(v => /^ja/i.test(v.lang));
+    if (!jaVoices.length) return null;
+    // Prefer natural macOS/iOS or Google Japanese voices
+    jaVoice = jaVoices.find(v => /Kyoko|O-ren|Hattori|Google 日本語/i.test(v.name)) || jaVoices[0];
+    return jaVoice;
+  }
+  if ('speechSynthesis' in window) {
+    pickJaVoice();
+    window.speechSynthesis.onvoiceschanged = pickJaVoice;
+  }
+
+  function speakJa(text) {
+    if (!text || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP';
+      u.rate = state.speechRate;
+      const v = jaVoice || pickJaVoice();
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* =====================================================================
+   * 6. TOAST & DOM HELPERS
+   * ===================================================================== */
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function escHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /* =====================================================================
+   * 7. KANA TRAINER ENGINE
+   * ===================================================================== */
+  function kanaStatKey(item, script) {
+    return `${script}:${item.h}`;
+  }
+  function getKanaStat(item, script) {
+    const k = kanaStatKey(item, script);
+    return state.kanaStats[k] || { attempts: 0, correct: 0, streak: 0, wrong: 0, avgMs: 0, lastAt: 0 };
+  }
+  function getKanaLevel(stat) {
+    if (!stat || stat.attempts === 0) return 'new';
+    const acc = stat.correct / stat.attempts;
+    if (acc < 0.78 || stat.streak === 0 || stat.avgMs > 2200) return 'weak';
+    if (stat.streak >= 2 && stat.avgMs > 0 && stat.avgMs <= 1250 && acc >= 0.85) return 'fast';
+    return 'mid';
+  }
+
+  function getActiveKanaCandidates() {
+    const rowSet = new Set(state.kanaPrefs.selectedRows);
+    const items = ALL_KANA.filter(it => rowSet.has(it.rowId));
+    const scripts = state.kanaPrefs.script === 'both' ? ['hira', 'kata'] : [state.kanaPrefs.script];
+    let list = [];
+    items.forEach(item => {
+      scripts.forEach(script => {
+        list.push({ item, script, key: kanaStatKey(item, script) });
+      });
+    });
+    if (state.kanaPrefs.weakOnly) {
+      const weak = list.filter(c => {
+        const st = getKanaStat(c.item, c.script);
+        return st.attempts > 0 && (st.wrong > 0 || st.avgMs > 1500 || st.streak < 2);
+      });
+      if (weak.length > 0) list = weak;
+    }
+    return list;
+  }
+
+  function pickNextKanaCandidate() {
+    const pool = getActiveKanaCandidates();
+    if (!pool.length) return null;
+    const filtered = pool.length > 1 ? pool.filter(c => c.key !== state.kanaSession.lastKey) : pool;
+
+    if (!state.kanaPrefs.smartWeight) {
+      return filtered[Math.floor(Math.random() * filtered.length)];
+    }
+
+    const now = Date.now();
+    const weights = filtered.map(c => {
+      const st = getKanaStat(c.item, c.script);
+      if (st.attempts === 0) return 2.4;
+      const errRate = st.wrong / Math.max(1, st.attempts);
+      let w = 1.0;
+      w += errRate * 5.0;
+      if (st.streak === 0) w += 3.0;
+      if (st.avgMs > 1600) w += 2.0;
+      else if (st.avgMs > 1150) w += 0.9;
+      if (st.streak >= 4 && st.avgMs <= 1100) w *= 0.45;
+      const minsAgo = (now - (st.lastAt || 0)) / 60000;
+      if (minsAgo > 15) w *= 1.35;
+      return Math.max(0.2, w);
+    });
+
+    const sum = weights.reduce((a, b) => a + b, 0);
+    let r = Math.random() * sum;
+    for (let i = 0; i < filtered.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return filtered[i];
+    }
+    return filtered[filtered.length - 1];
+  }
+
+  function buildKanaDistractors(targetItem, displayScript, mode) {
+    const promptChar = displayScript === 'hira' ? targetItem.h : targetItem.k;
+    const targetScript = mode === 'pair' ? (displayScript === 'hira' ? 'kata' : 'hira') : displayScript;
+    const hint = CONFUSABLE_HINTS[promptChar] || CONFUSABLE_HINTS[targetItem.h] || CONFUSABLE_HINTS[targetItem.k];
+    const usedLabels = new Set();
+
+    function labelOf(item) {
+      if (mode === 'choice') return item.r;
+      if (mode === 'pair') return targetScript === 'hira' ? item.h : item.k;
+      if (mode === 'listen') return displayScript === 'hira' ? item.h : item.k;
+      return item.r;
+    }
+
+    const correctLabel = labelOf(targetItem);
+    usedLabels.add(correctLabel);
+    const chosen = [targetItem];
+
+    // 1. Prioritize visually confusable peers
+    if (hint && hint.peers) {
+      for (const p of shuffle(hint.peers)) {
+        const found = ALL_KANA.find(x => x.h === p || x.k === p);
+        if (found && !usedLabels.has(labelOf(found))) {
+          usedLabels.add(labelOf(found));
+          chosen.push(found);
+          if (chosen.length >= 4) break;
+        }
+      }
+    }
+
+    // 2. Same category (seion/dakuon/yoon) & same row or same vowel column
+    const sameCat = shuffle(ALL_KANA.filter(x => x.cat === targetItem.cat && x.id !== targetItem.id));
+    const sameRowOrCol = sameCat.filter(x => x.rowId === targetItem.rowId || x.col === targetItem.col);
+    for (const cand of [...sameRowOrCol, ...sameCat, ...shuffle(ALL_KANA)]) {
+      if (chosen.length >= 4) break;
+      const lbl = labelOf(cand);
+      if (!usedLabels.has(lbl)) {
+        usedLabels.add(lbl);
+        chosen.push(cand);
+      }
+    }
+
+    return shuffle(chosen).map(item => ({
+      item,
+      label: labelOf(item),
+      isCorrect: item.id === targetItem.id || (mode === 'choice' && item.r === targetItem.r)
+    }));
+  }
+
+  function renderKanaRowsFilter() {
+    const map = { seion: $('#rowsSeion'), dakuon: $('#rowsDakuon'), yoon: $('#rowsYoon') };
+    Object.values(map).forEach(el => el.innerHTML = '');
+    const selected = new Set(state.kanaPrefs.selectedRows);
+
+    KANA_ROWS.forEach(row => {
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (selected.has(row.id) ? ' active' : '');
+      btn.textContent = row.label;
+      btn.addEventListener('click', () => {
+        if (selected.has(row.id)) {
+          if (selected.size === 1) { showToast('至少保留一行假名'); return; }
+          selected.delete(row.id);
+        } else {
+          selected.add(row.id);
+        }
+        state.kanaPrefs.selectedRows = Array.from(selected);
+        saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+        renderKanaRowsFilter();
+        nextKanaQuestion();
+      });
+      map[row.cat].appendChild(btn);
+    });
+
+    const totalKana = ALL_KANA.filter(it => selected.has(it.rowId)).length;
+    $('#poolCountLbl').textContent = totalKana;
+  }
+
+  function updateKanaStatsUI() {
+    const s = state.kanaSession;
+    $('#kStatStreak').textContent = s.streak;
+    $('#kStatAcc').textContent = s.attempts ? Math.round((s.correct / s.attempts) * 100) + '%' : '—';
+    $('#kStatSpeed').textContent = s.attempts ? (s.totalMs / s.attempts / 1000).toFixed(2) + 's' : '—';
+
+    const pool = getActiveKanaCandidates();
+    const fastCount = pool.filter(c => getKanaLevel(getKanaStat(c.item, c.script)) === 'fast').length;
+    $('#kStatMastered').textContent = pool.length ? Math.round((fastCount / pool.length) * 100) + '%' : '0%';
+  }
+
+  function nextKanaQuestion() {
+    const cand = pickNextKanaCandidate();
+    if (!cand) return;
+
+    const { item, script, key } = cand;
+    const mode = state.kanaPrefs.mode;
+    const promptChar = script === 'hira' ? item.h : item.k;
+    const scriptName = script === 'hira' ? '平假名' : '片假名';
+
+    state.kanaSession.lastKey = key;
+    state.kanaSession.current = {
+      item,
+      script,
+      promptChar,
+      mode,
+      startedAt: performance.now(),
+      answered: false,
+      options: []
+    };
+
+    // Tag & Hint
+    const tagEl = $('#kPromptTag');
+    tagEl.className = 'script-tag ' + script;
+    tagEl.textContent = `${scriptName} · ${item.rowLabel}`;
+    const modeHintMap = {
+      choice: '看假名选出正确罗马音',
+      type: '输入对应罗马音后按 Enter',
+      pair: script === 'hira' ? '选出对应的「片假名」' : '选出对应的「平假名」',
+      listen: '听日语发音，选出对应假名'
+    };
+    $('#kPromptHint').textContent = modeHintMap[mode];
+
+    // Main Glyph / Listen Orb
+    const glyphWrap = $('#kGlyphWrap');
+    if (mode === 'listen') {
+      glyphWrap.innerHTML = `
+        <button class="listen-orb" id="btnListenOrb" aria-label="重听发音">🔊</button>
+        <div class="muted">点击喇叭重听发音 (快捷键 R)</div>
+      `;
+      $('#btnListenOrb').addEventListener('click', () => speakJa(item.h));
+      setTimeout(() => speakJa(item.h), 80);
+    } else {
+      glyphWrap.innerHTML = `
+        <div class="kana-glyph ${state.kanaPrefs.serif ? 'serif' : ''}" id="kGlyph">${escHtml(promptChar)}</div>
+        <button class="audio-mini" id="btnKanaSpeak">🔊 听发音 (R)</button>
+      `;
+      $('#btnKanaSpeak').addEventListener('click', () => speakJa(item.h));
+    }
+
+    // Feedback & Next reset
+    $('#kFeedback').className = 'feedback-banner';
+    $('#btnKanaNext').style.display = 'none';
+
+    // Options vs Typing
+    const optGrid = $('#kOptionsGrid');
+    const typeBox = $('#kTypeBox');
+    if (mode === 'type') {
+      optGrid.style.display = 'none';
+      typeBox.style.display = 'flex';
+      const inp = $('#kTypeInput');
+      inp.value = '';
+      inp.disabled = false;
+      setTimeout(() => inp.focus(), 40);
+    } else {
+      typeBox.style.display = 'none';
+      optGrid.style.display = 'grid';
+      const options = buildKanaDistractors(item, script, mode);
+      state.kanaSession.current.options = options;
+      optGrid.innerHTML = '';
+      const isJpOpt = mode === 'pair' || mode === 'listen';
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn' + (isJpOpt ? ' jp-opt' : '');
+        btn.innerHTML = `<span class="kbd">${idx + 1}</span><span>${escHtml(opt.label)}</span>`;
+        btn.addEventListener('click', () => submitKanaOption(idx, btn));
+        optGrid.appendChild(btn);
+      });
+    }
+
+    updateKanaStatsUI();
+  }
+
+  function recordKanaResult(isCorrect, elapsedMs) {
+    const cur = state.kanaSession.current;
+    const key = kanaStatKey(cur.item, cur.script);
+    const st = state.kanaStats[key] || { attempts: 0, correct: 0, streak: 0, wrong: 0, avgMs: 0, lastAt: 0 };
+    st.attempts += 1;
+    st.lastAt = Date.now();
+    const clampedMs = Math.min(elapsedMs, 8000);
+    st.avgMs = st.attempts === 1 ? clampedMs : Math.round(st.avgMs * 0.65 + clampedMs * 0.35);
+
+    if (isCorrect) {
+      st.correct += 1;
+      st.streak += 1;
+      state.kanaSession.streak += 1;
+      state.kanaSession.correct += 1;
+    } else {
+      st.wrong += 1;
+      st.streak = 0;
+      state.kanaSession.streak = 0;
+    }
+    state.kanaSession.attempts += 1;
+    state.kanaSession.totalMs += clampedMs;
+    state.kanaStats[key] = st;
+    state.daily.kanaDone += 1;
+    saveJson(LS_KEYS.kanaStats, state.kanaStats);
+    saveJson(LS_KEYS.dailyLog, state.daily);
+    updateKanaStatsUI();
+  }
+
+  function showKanaFeedback(isCorrect, elapsedMs) {
+    const cur = state.kanaSession.current;
+    const item = cur.item;
+    const sec = (elapsedMs / 1000).toFixed(2);
+    const fb = $('#kFeedback');
+    fb.className = 'feedback-banner show ' + (isCorrect ? 'ok' : 'err');
+
+    const fastTag = isCorrect && elapsedMs <= 1200 ? ' ⚡ 秒认！' : '';
+    $('#kFeedbackTitle').textContent = isCorrect ? `回答正确${fastTag}` : '再记一次，已加入重点复习权重';
+    $('#kFeedbackTime').textContent = `${sec}s`;
+    $('#kFeedbackDetail').innerHTML = `平假名 <b>${item.h}</b> · 片假名 <b>${item.k}</b> · 罗马音 <b>${item.r}</b>` +
+      (item.alt.length ? ` <span class="muted">(也可拼作 ${item.alt.join(' / ')})</span>` : '');
+
+    const hint = CONFUSABLE_HINTS[cur.promptChar] || CONFUSABLE_HINTS[item.h] || CONFUSABLE_HINTS[item.k];
+    $('#kFeedbackTip').textContent = hint ? hint.tip : '';
+
+    speakJa(item.h);
+    $('#btnKanaNext').style.display = 'inline-flex';
+
+    // If listen mode, reveal the kana glyph now
+    if (cur.mode === 'listen') {
+      const char = cur.script === 'hira' ? item.h : item.k;
+      $('#kGlyphWrap').innerHTML = `
+        <div class="kana-glyph ${isCorrect ? 'flash-ok' : 'flash-err'}">${escHtml(char)}</div>
+        <button class="audio-mini" id="btnKanaSpeak">🔊 再听一遍 (R)</button>
+      `;
+      $('#btnKanaSpeak').addEventListener('click', () => speakJa(item.h));
+    } else {
+      const g = $('#kGlyph');
+      if (g) g.classList.add(isCorrect ? 'flash-ok' : 'flash-err');
+    }
+
+    // Auto-advance smoothly when fast & correct in choice/pair mode? Give 650ms or Enter
+    if (isCorrect && cur.mode !== 'type') {
+      clearTimeout(state._autoNextTimer);
+      state._autoNextTimer = setTimeout(() => {
+        if (state.tab === 'kana' && state.kanaSession.current === cur && cur.answered) {
+          nextKanaQuestion();
+        }
+      }, 950);
+    }
+  }
+
+  function submitKanaOption(idx, clickedBtn) {
+    const cur = state.kanaSession.current;
+    if (!cur || cur.answered) return;
+    cur.answered = true;
+    const elapsed = performance.now() - cur.startedAt;
+    const opt = cur.options[idx];
+    const btns = $$('#kOptionsGrid .opt-btn');
+
+    btns.forEach((b, i) => {
+      if (cur.options[i].isCorrect) b.classList.add('correct');
+      else if (i === idx && !opt.isCorrect) b.classList.add('wrong');
+    });
+
+    recordKanaResult(opt.isCorrect, elapsed);
+    showKanaFeedback(opt.isCorrect, elapsed);
+  }
+
+  function submitKanaType() {
+    const cur = state.kanaSession.current;
+    if (!cur) return;
+    if (cur.answered) { nextKanaQuestion(); return; }
+    const val = $('#kTypeInput').value.trim().toLowerCase();
+    if (!val) return;
+    cur.answered = true;
+    const elapsed = performance.now() - cur.startedAt;
+    const accepted = [cur.item.r, ...cur.item.alt];
+    const isCorrect = accepted.includes(val);
+    $('#kTypeInput').disabled = true;
+    recordKanaResult(isCorrect, elapsed);
+    showKanaFeedback(isCorrect, elapsed);
+  }
+
+  /* =====================================================================
+   * 8. SCIENTIFIC VOCAB SRS ENGINE (SM-2 + LEARNING STEPS)
+   * ===================================================================== */
+  const MIN_MS = 60 * 1000;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  function getSrs(wordId) {
+    return state.srs[wordId] || {
+      state: 'new',      // new | learning | review
+      step: 0,
+      reps: 0,
+      interval: 0,       // days
+      ease: 2.5,
+      lapses: 0,
+      dueAt: 0,
+      lastAt: 0,
+      total: 0,
+      correct: 0
+    };
+  }
+
+  function previewNextSrs(srs, grade) {
+    // grade: 1=Again, 2=Hard, 3=Good, 4=Easy
+    const next = Object.assign({}, srs);
+    const now = Date.now();
+    next.total = (next.total || 0) + 1;
+    next.lastAt = now;
+
+    if (grade === 1) {
+      // Again -> relearn short interval
+      next.state = 'learning';
+      next.step = 0;
+      next.reps = 0;
+      next.lapses = (next.lapses || 0) + (srs.state === 'review' ? 1 : 0);
+      next.ease = Math.max(1.3, +(next.ease - 0.2).toFixed(2));
+      next.interval = 0;
+      next.dueAt = now + 1 * MIN_MS;
+      return { next, label: '1分钟' };
+    }
+
+    next.correct = (next.correct || 0) + 1;
+
+    if (srs.state === 'new' || srs.state === 'learning') {
+      if (grade === 2) {
+        next.state = 'learning';
+        next.dueAt = now + 6 * MIN_MS;
+        return { next, label: '6分钟' };
+      }
+      if (grade === 3) {
+        if (srs.state === 'new' || srs.step === 0) {
+          next.state = 'learning';
+          next.step = 1;
+          next.dueAt = now + 10 * MIN_MS;
+          return { next, label: '10分钟' };
+        }
+        // Graduate to review
+        next.state = 'review';
+        next.reps = 1;
+        next.interval = 1;
+        next.dueAt = now + 1 * DAY_MS;
+        return { next, label: '1天' };
+      }
+      if (grade === 4) {
+        next.state = 'review';
+        next.reps = 2;
+        next.interval = 4;
+        next.ease = Math.min(3.0, +(next.ease + 0.15).toFixed(2));
+        next.dueAt = now + 4 * DAY_MS;
+        return { next, label: '4天' };
+      }
+    }
+
+    // Review state (SM-2)
+    next.state = 'review';
+    next.reps = (srs.reps || 0) + 1;
+    const baseInt = Math.max(1, srs.interval || 1);
+
+    if (grade === 2) {
+      next.ease = Math.max(1.3, +(next.ease - 0.15).toFixed(2));
+      next.interval = Math.max(1, Math.round(baseInt * 1.2));
+    } else if (grade === 3) {
+      if (srs.reps <= 1) next.interval = 3;
+      else if (srs.reps === 2) next.interval = 6;
+      else next.interval = Math.round(baseInt * next.ease);
+    } else if (grade === 4) {
+      next.ease = Math.min(3.0, +(next.ease + 0.15).toFixed(2));
+      next.interval = Math.max(4, Math.round(baseInt * next.ease * 1.3));
+    }
+
+    next.dueAt = now + next.interval * DAY_MS;
+    return { next, label: formatIntervalDays(next.interval) };
+  }
+
+  function formatIntervalDays(days) {
+    if (days < 1) return '今天';
+    if (days < 30) return `${days}天`;
+    if (days < 365) return `${(days / 30).toFixed(1).replace(/\.0$/, '')}个月`;
+    return `${(days / 365).toFixed(1).replace(/\.0$/, '')}年`;
+  }
+
+  function getFilteredVocab() {
+    const tag = state.vocabPrefs.tag;
+    if (tag === '__all__') return state.vocab;
+    return state.vocab.filter(w => Array.isArray(w.tags) && w.tags.includes(tag));
+  }
+
+  function buildVocabQueue() {
+    const now = Date.now();
+    const list = getFilteredVocab();
+
+    if (state.vocabPrefs.cramMode === 'all') {
+      return shuffle(list);
+    }
+    if (state.vocabPrefs.cramMode === 'hard') {
+      const hard = list.filter(w => {
+        const s = getSrs(w.id);
+        return s.lapses > 0 || s.ease < 2.3 || (s.total > 0 && s.correct / s.total < 0.8);
+      });
+      return shuffle(hard.length ? hard : list);
+    }
+
+    const learningDue = [];
+    const reviewDue = [];
+    const newWords = [];
+    const learningSoon = [];
+
+    list.forEach(w => {
+      const s = getSrs(w.id);
+      if (s.state === 'new') newWords.push(w);
+      else if (s.state === 'learning') {
+        if (s.dueAt <= now) learningDue.push(w);
+        else if (s.dueAt <= now + 25 * MIN_MS) learningSoon.push(w);
+      } else if (s.dueAt <= now) {
+        reviewDue.push(w);
+      }
+    });
+
+    reviewDue.sort((a, b) => getSrs(a.id).dueAt - getSrs(b.id).dueAt);
+    learningSoon.sort((a, b) => getSrs(a.id).dueAt - getSrs(b.id).dueAt);
+
+    // Order: overdue learning -> overdue review -> new words -> short-step learning cards in session
+    return [...learningDue, ...reviewDue, ...newWords, ...learningSoon];
+  }
+
+  function updateVocabStatsUI() {
+    const now = Date.now();
+    let dueReview = 0, newCount = 0, mastered = 0;
+
+    state.vocab.forEach(w => {
+      const s = getSrs(w.id);
+      if (s.state === 'new') newCount++;
+      else {
+        if (s.dueAt <= now || (s.state === 'learning' && s.dueAt <= now + 25 * MIN_MS)) dueReview++;
+        if (s.state === 'review' && s.interval >= 6) mastered++;
+      }
+    });
+
+    const totalBadge = dueReview + newCount;
+    $('#vStatDue').textContent = dueReview;
+    $('#vStatNew').textContent = newCount;
+    $('#vStatMastered').textContent = mastered;
+    $('#vStatToday').textContent = state.daily.vocabDone || 0;
+
+    ['dueBadgeDesktop', 'dueBadgeMobile'].forEach(id => {
+      const el = $('#' + id);
+      el.textContent = totalBadge;
+      el.classList.toggle('zero', totalBadge === 0);
+    });
+  }
+
+  function refreshVocabTagsDropdown() {
+    const tags = new Set();
+    state.vocab.forEach(w => (w.tags || []).forEach(t => tags.add(t)));
+    const sel = $('#vocabTagFilter');
+    const prev = state.vocabPrefs.tag;
+    sel.innerHTML = '<option value="__all__">全部标签</option>';
+    Array.from(tags).sort().forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = t;
+      sel.appendChild(opt);
+    });
+    sel.value = tags.has(prev) ? prev : '__all__';
+    state.vocabPrefs.tag = sel.value;
+  }
+
+  function startVocabSession() {
+    state.vocabSession.queue = buildVocabQueue();
+    updateVocabStatsUI();
+    renderCurrentVocabCard();
+  }
+
+  function renderCurrentVocabCard() {
+    updateVocabStatsUI();
+    const queue = state.vocabSession.queue;
+
+    if (!queue.length) {
+      $('#vocabCard').style.display = 'none';
+      $('#vocabEmptyState').style.display = 'block';
+      $('#vEmptyTitle').textContent = state.vocab.length === 0 ? '生词库还是空的' : '今日待复习已全部清空！';
+      $('#vEmptyDesc').textContent = state.vocab.length === 0
+        ? '去「词库与GitHub」录入生词，或把生词发给 AI 同步进词库。'
+        : '遗忘曲线已为你的每个生词排好下次最佳复习时间；如果想继续练，可以点击下方提前巩固。';
+      return;
+    }
+
+    $('#vocabCard').style.display = 'flex';
+    $('#vocabEmptyState').style.display = 'none';
+
+    const word = queue[0];
+    const srs = getSrs(word.id);
+    const mode = state.vocabPrefs.mode;
+    const dir = state.vocabPrefs.dir;
+
+    state.vocabSession.currentWord = word;
+    state.vocabSession.revealed = false;
+    state.vocabSession.startedAt = performance.now();
+    state.vocabSession.suggestedGrade = null;
+
+    // Header badge
+    const stateEl = $('#vCardState');
+    const stateLabels = { new: '新词', learning: '学习巩固', review: `复习 · 间隔${srs.interval}天` };
+    stateEl.className = 'fc-state ' + srs.state;
+    stateEl.textContent = state.vocabPrefs.cramMode ? `巩固模式 · ${stateLabels[srs.state]}` : stateLabels[srs.state];
+    $('#vQueueInfo').textContent = `队列剩余 ${queue.length} 词`;
+
+    // Front content
+    const frontEl = $('#vCardFront');
+    const sameScript = word.kanji === word.kana;
+    if (mode === 'spell') {
+      frontEl.innerHTML = `
+        <div class="fc-meaning-front">${escHtml(word.meaning)}</div>
+        ${!sameScript ? `<div class="muted" style="font-size:1.05rem; font-family:var(--jp-sans); margin-top:4px;">汉字提示：${escHtml(word.kanji)}</div>` : ''}
+        <button class="audio-mini" id="btnVFrontSpeak" style="margin-top:10px;">🔊 听发音提示 (R)</button>
+      `;
+    } else if (dir === 'zh2jp') {
+      frontEl.innerHTML = `
+        <div class="fc-meaning-front">${escHtml(word.meaning)}</div>
+        <div class="muted" style="margin-top:6px;">回忆它的日语读音与写法</div>
+      `;
+    } else {
+      frontEl.innerHTML = `
+        <div class="fc-kanji">${escHtml(word.kanji)}</div>
+        ${(!sameScript && !state.vocabPrefs.hideFurigana) ? `<div class="fc-kana">${escHtml(word.kana)}</div>` : ''}
+        <button class="audio-mini" id="btnVFrontSpeak" style="margin-top:10px;">🔊 朗读发音 (R)</button>
+      `;
+    }
+    const spBtn = $('#btnVFrontSpeak');
+    if (spBtn) spBtn.addEventListener('click', () => speakJa(word.kana || word.kanji));
+
+    // Reset sub-widgets
+    $('#vCardBack').style.display = 'none';
+    $('#vSrsRatings').style.display = 'none';
+    $('#vSpellWrap').style.display = 'none';
+    $('#vQuizOptions').style.display = 'none';
+    $('#btnVReveal').style.display = 'none';
+    $$('#vSrsRatings .rate-btn').forEach(b => b.classList.remove('recommended'));
+
+    // Preview intervals on buttons
+    [1, 2, 3, 4].forEach(g => {
+      const p = previewNextSrs(srs, g);
+      $('#intLbl' + g).textContent = p.label;
+    });
+
+    if (mode === 'card') {
+      $('#btnVReveal').style.display = 'inline-flex';
+      if (dir === 'jp2zh') setTimeout(() => speakJa(word.kana || word.kanji), 80);
+    } else if (mode === 'spell') {
+      $('#vSpellWrap').style.display = 'block';
+      const inp = $('#vSpellInput');
+      inp.value = '';
+      inp.disabled = false;
+      $('#vSpellResult').className = 'feedback-banner';
+      setTimeout(() => inp.focus(), 50);
+    } else if (mode === 'quiz') {
+      renderVocabQuizOptions(word);
+    }
+  }
+
+  function renderVocabQuizOptions(word) {
+    const grid = $('#vQuizOptions');
+    grid.style.display = 'grid';
+    grid.innerHTML = '';
+
+    const dir = state.vocabPrefs.dir;
+    const others = shuffle(state.vocab.filter(w => w.id !== word.id)).slice(0, 3);
+    const choices = shuffle([word, ...others]);
+
+    choices.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn text-opt';
+      const label = dir === 'zh2jp'
+        ? `${c.kanji}${c.kanji !== c.kana ? '（' + c.kana + '）' : ''}`
+        : c.meaning;
+      btn.innerHTML = `<span class="kbd">${idx + 1}</span><span>${escHtml(label)}</span>`;
+      btn.addEventListener('click', () => {
+        if (state.vocabSession.revealed) return;
+        const ok = c.id === word.id;
+        const elapsed = performance.now() - state.vocabSession.startedAt;
+        $$('#vQuizOptions .opt-btn').forEach((b, i) => {
+          if (choices[i].id === word.id) b.classList.add('correct');
+          else if (i === idx && !ok) b.classList.add('wrong');
+        });
+        const suggested = !ok ? 1 : (elapsed < 2200 ? 4 : elapsed < 4500 ? 3 : 2);
+        revealVocabCard(suggested);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function checkVocabSpell() {
+    const word = state.vocabSession.currentWord;
+    if (!word || state.vocabSession.revealed) return;
+    const raw = $('#vSpellInput').value.trim();
+    if (!raw) return;
+
+    const elapsed = performance.now() - state.vocabSession.startedAt;
+    const userHira = kataToHira(raw);
+    const targetHira = kataToHira(word.kana || word.kanji);
+    const userRom = normalizeRomaji(kanaToRomaji(raw) || raw);
+    const targetRom = normalizeRomaji(word.romaji || kanaToRomaji(word.kana));
+
+    const isExact = raw === word.kanji || raw === word.kana || userHira === targetHira || (targetRom && userRom === targetRom);
+    $('#vSpellInput').disabled = true;
+
+    const res = $('#vSpellResult');
+    res.className = 'feedback-banner show ' + (isExact ? 'ok' : 'err');
+    res.innerHTML = isExact
+      ? `<div class="feedback-top"><span>拼写正确！</span><span>${(elapsed / 1000).toFixed(1)}s</span></div><div>系统已为你推荐评分，直接确认或手动微调。</div>`
+      : `<div class="feedback-top"><span>略有出入</span><span>正确读音：${escHtml(word.kana)} (${escHtml(word.romaji || kanaToRomaji(word.kana))})</span></div>`;
+
+    const suggested = !isExact ? 1 : (elapsed < 3800 ? 4 : 3);
+    revealVocabCard(suggested);
+  }
+
+  function revealVocabCard(suggestedGrade = null) {
+    const word = state.vocabSession.currentWord;
+    if (!word) return;
+    state.vocabSession.revealed = true;
+    state.vocabSession.suggestedGrade = suggestedGrade;
+
+    const romaji = word.romaji || kanaToRomaji(word.kana || word.kanji);
+    const back = $('#vCardBack');
+    back.innerHTML = `
+      <div style="text-align:center; margin-bottom:10px;">
+        <div style="font-family:var(--jp-sans); font-size:1.35rem; font-weight:800;">
+          ${escHtml(word.kanji)}
+          ${word.kanji !== word.kana ? `<span style="color:var(--accent); font-size:1.05rem; margin-left:6px;">${escHtml(word.kana)}</span>` : ''}
+        </div>
+        <div class="fc-romaji">${escHtml(romaji)}</div>
+        <div class="fc-meaning" style="margin-top:6px;">${escHtml(word.meaning)}</div>
+      </div>
+      ${word.example ? `
+        <div class="fc-example">
+          <div class="jp">
+            <span>${escHtml(word.example)}</span>
+            <button class="btn sm ghost" id="btnSpeakExample">🔊</button>
+          </div>
+          ${word.exampleZh ? `<div class="zh">${escHtml(word.exampleZh)}</div>` : ''}
+        </div>
+      ` : ''}
+      ${word.note ? `<div class="fc-note">💡 <b>笔记：</b>${escHtml(word.note)}</div>` : ''}
+      ${(word.tags && word.tags.length) ? `<div class="fc-tags">${word.tags.map(t => `<span class="tag-pill">${escHtml(t)}</span>`).join('')}</div>` : ''}
+    `;
+    back.style.display = 'block';
+    const exBtn = $('#btnSpeakExample');
+    if (exBtn) exBtn.addEventListener('click', () => speakJa(word.example));
+
+    $('#btnVReveal').style.display = 'none';
+    $('#vSrsRatings').style.display = 'grid';
+
+    if (suggestedGrade) {
+      const btn = $(`#vSrsRatings .rate-btn[data-grade="${suggestedGrade}"]`);
+      if (btn) btn.classList.add('recommended');
+    }
+
+    speakJa(word.kana || word.kanji);
+  }
+
+  function gradeVocabCard(grade) {
+    const word = state.vocabSession.currentWord;
+    if (!word || !state.vocabSession.revealed) return;
+
+    const prev = getSrs(word.id);
+    const { next, label } = previewNextSrs(prev, grade);
+
+    // Update SRS unless pure cram without overriding? Even in cram, updating on 'Again' helps; standard: always update SRS cleanly
+    state.srs[word.id] = next;
+    state.daily.vocabDone = (state.daily.vocabDone || 0) + 1;
+    saveJson(LS_KEYS.vocabSrs, state.srs);
+    saveJson(LS_KEYS.dailyLog, state.daily);
+
+    // Advance queue: if Again/Hard in learning, re-insert a few cards later in current session
+    const q = state.vocabSession.queue;
+    q.shift();
+    if (grade === 1) {
+      const insertAt = Math.min(q.length, 2);
+      q.splice(insertAt, 0, word);
+      showToast('已标记「忘记」，稍后将在本轮再次抽问巩固');
+    } else if (grade === 2 && next.state === 'learning') {
+      const insertAt = Math.min(q.length, 4);
+      q.splice(insertAt, 0, word);
+    } else {
+      showToast(`已排入下次复习：${label}后`);
+    }
+
+    renderCurrentVocabCard();
+    renderVocabLibrary();
+  }
+
+  /* =====================================================================
+   * 9. INTERACTIVE GOJUON CHART + HEATMAP
+   * ===================================================================== */
+  function renderGojuonChart() {
+    const mount = $('#gojuonChartMount');
+    const cat = state.chart.cat;
+    const sc = state.chart.script;
+    const rows = KANA_ROWS.filter(r => r.cat === cat);
+    const cols = cat === 'yoon' ? 3 : 5;
+    const headers = cat === 'yoon' ? ['ya', 'yu', 'yo'] : ['a', 'i', 'u', 'e', 'o'];
+
+    let html = `<div class="${cols === 3 ? 'chart-grid-3' : 'chart-grid-5'}">`;
+    html += `<div class="chart-col-head">行</div>`;
+    headers.forEach(h => html += `<div class="chart-col-head">${h}</div>`);
+
+    rows.forEach(row => {
+      html += `<div class="chart-row-head" data-practice-row="${row.id}" title="点击专练 ${row.label}">${row.label.replace('行', '')}</div>`;
+      for (let c = 0; c < cols; c++) {
+        const it = row.items.find(x => x.col === c);
+        if (!it) {
+          html += `<div class="kana-cell empty"></div>`;
+          continue;
+        }
+        const stH = getKanaStat(it, 'hira');
+        const stK = getKanaStat(it, 'kata');
+        const st = sc === 'hira' ? stH : sc === 'kata' ? stK : (stH.attempts + stK.attempts > 0 ? {
+          attempts: stH.attempts + stK.attempts,
+          correct: stH.correct + stK.correct,
+          streak: Math.min(stH.attempts ? stH.streak : 99, stK.attempts ? stK.streak : 99),
+          avgMs: Math.max(stH.avgMs || 0, stK.avgMs || 0)
+        } : { attempts: 0 });
+        const lvl = getKanaLevel(st);
+
+        const mainGlyph = sc === 'kata' ? it.k : it.h;
+        const subGlyph = sc === 'both' ? `<span class="k-sub">${it.k}</span>` : '';
+
+        html += `
+          <div class="kana-cell lvl-${lvl}" data-kana-id="${it.h}">
+            <div class="k-main">${mainGlyph}${subGlyph}</div>
+            <div class="k-rom">${it.r}</div>
+            <div class="m-bar"></div>
+          </div>
+        `;
+      }
+    });
+    html += `</div>`;
+    mount.innerHTML = html;
+
+    // Bind clicks
+    mount.querySelectorAll('.kana-cell[data-kana-id]').forEach(el => {
+      el.addEventListener('click', () => {
+        const item = ALL_KANA.find(x => x.h === el.dataset.kanaId);
+        if (!item) return;
+        speakJa(item.h);
+        openKanaModal(item);
+      });
+    });
+
+    mount.querySelectorAll('.chart-row-head[data-practice-row]').forEach(el => {
+      el.addEventListener('click', () => {
+        const rowId = el.dataset.practiceRow;
+        state.kanaPrefs.selectedRows = [rowId];
+        state.kanaPrefs.weakOnly = false;
+        $('#btnWeakOnly').classList.remove('active');
+        saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+        renderKanaRowsFilter();
+        switchTab('kana');
+        nextKanaQuestion();
+        showToast(`已切换为专练「${KANA_ROWS.find(r => r.id === rowId).label}」`);
+      });
+    });
+  }
+
+  function openKanaModal(item) {
+    const stH = getKanaStat(item, 'hira');
+    const stK = getKanaStat(item, 'kata');
+    const hint = CONFUSABLE_HINTS[item.h] || CONFUSABLE_HINTS[item.k];
+
+    const fmtStat = st => st.attempts
+      ? `正确率 ${Math.round(st.correct / st.attempts * 100)}% · 平均 ${(st.avgMs / 1000).toFixed(2)}s（${st.attempts}次）`
+      : '尚未练习';
+
+    $('#kmTitle').textContent = `${item.rowLabel} · ${item.r}`;
+    $('#kmBody').innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-around; padding:14px 0; background:var(--fill); border-radius:14px; margin-bottom:12px;">
+        <div style="text-align:center;">
+          <div style="font-size:0.74rem; color:var(--accent); font-weight:700;">平假名</div>
+          <div style="font-family:var(--jp-sans); font-size:3.2rem; line-height:1.1;">${item.h}</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:0.74rem; color:var(--indigo); font-weight:700;">片假名</div>
+          <div style="font-family:var(--jp-sans); font-size:3.2rem; line-height:1.1;">${item.k}</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:0.74rem; color:var(--muted); font-weight:700;">罗马音</div>
+          <div style="font-family:var(--num); font-size:1.8rem; font-weight:800;">${item.r}</div>
+          <button class="btn sm ghost" id="kmSpeakBtn" style="margin-top:4px;">🔊 朗读</button>
+        </div>
+      </div>
+      <div style="font-size:0.84rem; display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
+        <div><b>平假名记录：</b>${fmtStat(stH)}</div>
+        <div><b>片假名记录：</b>${fmtStat(stK)}</div>
+      </div>
+      ${hint ? `<div class="fc-note" style="margin-bottom:12px;">💡 ${escHtml(hint.tip)}</div>` : ''}
+      <div class="controls-row" style="justify-content:flex-end;">
+        <button class="btn primary sm" id="kmPracticeRow">🎯 专练这一行</button>
+      </div>
+    `;
+    $('#kmSpeakBtn').addEventListener('click', () => speakJa(item.h));
+    $('#kmPracticeRow').addEventListener('click', () => {
+      $('#kanaModal').classList.remove('open');
+      state.kanaPrefs.selectedRows = [item.rowId];
+      saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+      renderKanaRowsFilter();
+      switchTab('kana');
+      nextKanaQuestion();
+    });
+    $('#kanaModal').classList.add('open');
+  }
+
+  /* =====================================================================
+   * 10. VOCAB MANAGER + BATCH IMPORT + GITHUB SYNC
+   * ===================================================================== */
+  function renderVocabLibrary() {
+    const q = ($('#vocabSearch').value || '').trim().toLowerCase();
+    const list = state.vocab.filter(w => {
+      if (!q) return true;
+      return (w.kanji || '').toLowerCase().includes(q)
+        || (w.kana || '').toLowerCase().includes(q)
+        || (w.romaji || '').toLowerCase().includes(q)
+        || (w.meaning || '').toLowerCase().includes(q)
+        || (w.tags || []).some(t => t.toLowerCase().includes(q));
+    });
+
+    $('#vocabTotalCount').textContent = state.vocab.length;
+    const mount = $('#vocabListMount');
+    if (!list.length) {
+      mount.innerHTML = '<div class="muted" style="text-align:center; padding:18px;">暂无匹配的生词</div>';
+      return;
+    }
+
+    const now = Date.now();
+    mount.innerHTML = list.map(w => {
+      const s = getSrs(w.id);
+      let dueTxt = '新词';
+      if (s.state === 'learning') dueTxt = '学习巩固中';
+      else if (s.state === 'review') {
+        const diffDays = Math.ceil((s.dueAt - now) / DAY_MS);
+        dueTxt = diffDays <= 0 ? '今日待复习' : `${diffDays}天后复习 (间隔${s.interval}天)`;
+      }
+      return `
+        <div class="vocab-item" data-wid="${escHtml(w.id)}">
+          <div class="vocab-main">
+            <div class="vocab-head">
+              <span class="vocab-kanji">${escHtml(w.kanji)}</span>
+              ${w.kanji !== w.kana ? `<span class="vocab-kana">${escHtml(w.kana)}</span>` : ''}
+              <span class="vocab-rom">${escHtml(w.romaji || kanaToRomaji(w.kana))}</span>
+            </div>
+            <div class="vocab-meaning">${escHtml(w.meaning)}</div>
+            <div class="vocab-meta">
+              <span class="tag-pill">${dueTxt}</span>
+              ${(w.tags || []).map(t => `<span class="tag-pill">${escHtml(t)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="vocab-actions">
+            <button class="btn sm ghost" data-act="speak" title="朗读">🔊</button>
+            <button class="btn sm ghost" data-act="edit" title="编辑">✏️</button>
+            <button class="btn sm ghost danger" data-act="del" title="删除">🗑</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    mount.querySelectorAll('.vocab-item').forEach(row => {
+      const id = row.dataset.wid;
+      const word = state.vocab.find(w => w.id === id);
+      if (!word) return;
+      row.querySelector('[data-act="speak"]').addEventListener('click', () => speakJa(word.kana || word.kanji));
+      row.querySelector('[data-act="edit"]').addEventListener('click', () => populateWordForm(word));
+      row.querySelector('[data-act="del"]').addEventListener('click', () => {
+        if (!confirm(`确定删除生词「${word.kanji}」吗？`)) return;
+        state.vocab = state.vocab.filter(w => w.id !== id);
+        delete state.srs[id];
+        saveJson(LS_KEYS.vocabList, state.vocab);
+        saveJson(LS_KEYS.vocabSrs, state.srs);
+        refreshVocabTagsDropdown();
+        renderVocabLibrary();
+        startVocabSession();
+        showToast('已删除');
+      });
+    });
+  }
+
+  function populateWordForm(w) {
+    state.editingWordId = w.id;
+    $('#fKanji').value = w.kanji || '';
+    $('#fKana').value = w.kana || '';
+    $('#fRomaji').value = w.romaji || '';
+    $('#fMeaning').value = w.meaning || '';
+    $('#fTags').value = (w.tags || []).join(', ');
+    $('#fNote').value = w.note || '';
+    $('#fExample').value = w.example ? (w.exampleZh ? `${w.example} | ${w.exampleZh}` : w.example) : '';
+    $('#btnSaveWord').textContent = '💾 保存修改';
+    $('#btnCancelEdit').style.display = 'inline-flex';
+    $('#fKanji').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetWordForm() {
+    state.editingWordId = null;
+    $('#addWordForm').reset();
+    $('#fTags').value = '自定义生词';
+    $('#btnSaveWord').textContent = '+ 加入生词本';
+    $('#btnCancelEdit').style.display = 'none';
+  }
+
+  function makeWordId(kanji, kana) {
+    const rom = kanaToRomaji(kana || kanji).replace(/[^a-z0-9]/g, '').slice(0, 14);
+    return `w-${rom || 'jp'}-${Date.now().toString(36).slice(-4)}`;
+  }
+
+  function parseBatchText(raw) {
+    const text = raw.trim();
+    if (!text) return [];
+    // Try JSON directly
+    if (text.startsWith('{') || text.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(text);
+        const arr = Array.isArray(parsed) ? parsed : parsed.words;
+        if (Array.isArray(arr)) return arr;
+      } catch (e) {}
+    }
+
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const out = [];
+    for (const line of lines) {
+      // Skip markdown table divider or header
+      if (/^\|?\s*:?-{2,}/.test(line)) continue;
+      const cleaned = line.replace(/^\|/, '').replace(/\|$/, '');
+      const parts = cleaned.split(/\s*[\|\t]\s*/).map(p => p.trim());
+      if (parts.length < 2) continue;
+      // Skip obvious header row
+      if (/^(日文|汉字|単語|词语)/i.test(parts[0]) && /(假名|读音|释义|中文)/.test(parts.join(''))) continue;
+
+      let kanji = parts[0];
+      let kana = parts[1];
+      let romaji = '';
+      let meaning = '';
+      let tags = ['批量导入'];
+      let note = '';
+
+      if (parts.length === 2) {
+        kana = kanji;
+        meaning = parts[1];
+      } else if (parts.length === 3) {
+        meaning = parts[2];
+      } else if (parts.length === 4) {
+        // Could be Markdown table: 日文 | 假名 | 罗马音 | 中文
+        if (/^[a-zA-Zāīūēō\s\/\-]+$/.test(parts[2])) {
+          romaji = parts[2];
+          meaning = parts[3];
+        } else {
+          meaning = parts[2];
+          tags = parts[3].split(/[,，]/).map(s => s.trim()).filter(Boolean);
+        }
+      } else {
+        meaning = parts[2];
+        tags = parts[3] ? parts[3].split(/[,，]/).map(s => s.trim()).filter(Boolean) : ['批量导入'];
+        note = parts[4] || '';
+      }
+
+      if (kanji === '—' || kanji === '-') kanji = kana;
+      if (!kana) kana = kanji;
+      if (!romaji) romaji = kanaToRomaji(kana);
+
+      out.push({
+        id: makeWordId(kanji, kana),
+        kanji,
+        kana,
+        romaji,
+        meaning,
+        tags,
+        note,
+        createdAt: todayKey()
+      });
+    }
+    return out;
+  }
+
+  function mergeVocabWords(incoming, sourceLabel) {
+    if (!Array.isArray(incoming) || !incoming.length) return { added: 0, updated: 0 };
+    const byId = new Map(state.vocab.map(w => [w.id, w]));
+    const byKey = new Map(state.vocab.map(w => [`${w.kanji}|${w.kana}`, w]));
+    let added = 0, updated = 0;
+
+    incoming.forEach(w => {
+      if (!w || (!w.kanji && !w.kana)) return;
+      const kanji = w.kanji || w.kana;
+      const kana = w.kana || w.kanji;
+      const existing = (w.id && byId.get(w.id)) || byKey.get(`${kanji}|${kana}`);
+      if (existing) {
+        // Update metadata cleanly without touching local SRS
+        existing.kanji = kanji;
+        existing.kana = kana;
+        existing.romaji = w.romaji || existing.romaji || kanaToRomaji(kana);
+        existing.meaning = w.meaning || existing.meaning;
+        if (w.example) existing.example = w.example;
+        if (w.exampleZh) existing.exampleZh = w.exampleZh;
+        if (w.note) existing.note = w.note;
+        if (Array.isArray(w.tags) && w.tags.length) {
+          existing.tags = Array.from(new Set([...(existing.tags || []), ...w.tags]));
+        }
+        updated++;
+      } else {
+        const clean = {
+          id: w.id || makeWordId(kanji, kana),
+          kanji,
+          kana,
+          romaji: w.romaji || kanaToRomaji(kana),
+          meaning: w.meaning || '',
+          tags: Array.isArray(w.tags) && w.tags.length ? w.tags : [sourceLabel || '仓库词库'],
+          example: w.example || '',
+          exampleZh: w.exampleZh || '',
+          note: w.note || '',
+          createdAt: w.createdAt || todayKey()
+        };
+        state.vocab.push(clean);
+        byId.set(clean.id, clean);
+        byKey.set(`${clean.kanji}|${clean.kana}`, clean);
+        added++;
+      }
+    });
+
+    saveJson(LS_KEYS.vocabList, state.vocab);
+    refreshVocabTagsDropdown();
+    renderVocabLibrary();
+    startVocabSession();
+    return { added, updated };
+  }
+
+  function setSyncStatus(msg, type = '') {
+    const box = $('#syncStatusBox');
+    box.className = 'sync-status' + (type ? ' ' + type : '');
+    box.innerHTML = msg;
+  }
+
+  async function pullRepoVocab(silent = false) {
+    try {
+      let url = `./data/japanese-vocab.json?t=${Date.now()}`;
+      // If opened via file://, try GitHub raw URL instead
+      if (location.protocol === 'file:') {
+        url = `https://raw.githubusercontent.com/${state.ghCfg.owner}/${state.ghCfg.repo}/${state.ghCfg.branch}/${state.ghCfg.vocabPath}?t=${Date.now()}`;
+      }
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const words = Array.isArray(data) ? data : data.words;
+      const { added, updated } = mergeVocabWords(words, '仓库词库');
+      $('#repoSyncBadge').textContent = '· 词库已同步';
+      setSyncStatus(`已从仓库拉取词库：新增 <b>${added}</b> 词，更新 <b>${updated}</b> 词（本地记忆曲线完整保留）。`, 'ok');
+      if (!silent) showToast(`拉取完成：新增 ${added} 词`);
+    } catch (err) {
+      if (!silent) {
+        setSyncStatus(`拉取失败（${escHtml(err.message)}）。若尚未推送 <code class="inline">data/japanese-vocab.json</code> 到仓库，可先使用本地词库。`, 'err');
+      }
+    }
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+  function base64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function githubPutFile(path, jsonObj, commitMsg) {
+    const { owner, repo, branch, token } = state.ghCfg;
+    if (!token) {
+      showToast('请先填写 GitHub Personal Access Token');
+      setSyncStatus('需要填入 GitHub Fine-grained Token 才能推送写入仓库。', 'err');
+      return;
+    }
+    const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+    const headers = {
+      'Authorization': `Bearer ${token}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    };
+
+    // Get existing file sha if present
+    let sha = undefined;
+    const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+    if (getRes.ok) {
+      const meta = await getRes.json();
+      sha = meta.sha;
+    }
+
+    const contentStr = JSON.stringify(jsonObj, null, 2) + '\n';
+    const putRes = await fetch(apiBase, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({
+        message: commitMsg,
+        content: utf8ToBase64(contentStr),
+        branch,
+        ...(sha ? { sha } : {})
+      })
+    });
+    if (!putRes.ok) {
+      const errTxt = await putRes.text();
+      throw new Error(`GitHub API ${putRes.status}: ${errTxt.slice(0, 140)}`);
+    }
+    return await putRes.json();
+  }
+
+  async function githubGetFile(path) {
+    const { owner, repo, branch, token } = state.ghCfg;
+    const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}?ref=${encodeURIComponent(branch)}`;
+    const headers = { 'Accept': 'application/vnd.github+json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const res = await fetch(apiBase, { headers });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const meta = await res.json();
+    return JSON.parse(base64ToUtf8(meta.content));
+  }
+
+  /* =====================================================================
+   * 11. NAVIGATION & EVENT BINDING
+   * ===================================================================== */
+  function switchTab(tab) {
+    state.tab = tab;
+    $$('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tab}`));
+    $$('.nav-btn, .bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+
+    if (tab === 'chart') renderGojuonChart();
+    if (tab === 'vocab') startVocabSession();
+    if (tab === 'manage') renderVocabLibrary();
+  }
+
+  function bindAllEvents() {
+    // Tabs
+    $$('.nav-btn, .bnav-btn').forEach(b => {
+      b.addEventListener('click', () => switchTab(b.dataset.tab));
+    });
+
+    // Theme toggle
+    $('#btnTheme').addEventListener('click', () => {
+      const cur = document.documentElement.dataset.theme;
+      const isDarkNow = cur === 'dark' || (!cur && matchMedia('(prefers-color-scheme: dark)').matches);
+      const next = isDarkNow ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem(LS_KEYS.theme, next); } catch (e) {}
+      showToast(next === 'dark' ? '已切换深色和纸模式' : '已切换浅色和纸模式');
+    });
+
+    // Speech rate toggle
+    $('#btnSpeechRate').addEventListener('click', () => {
+      state.speechRate = state.speechRate === 1.0 ? 0.72 : 1.0;
+      $('#btnSpeechRate').textContent = state.speechRate === 1.0 ? '🔊 1.0x' : '🐢 0.72x';
+      showToast(state.speechRate === 1.0 ? '朗读语速：标准 (1.0x)' : '朗读语速：慢速清晰 (0.72x)');
+    });
+
+    // Kana script & mode controls
+    $$('#kanaScriptSeg button').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === state.kanaPrefs.script);
+      b.addEventListener('click', () => {
+        state.kanaPrefs.script = b.dataset.val;
+        saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+        $$('#kanaScriptSeg button').forEach(x => x.classList.toggle('active', x === b));
+        nextKanaQuestion();
+      });
+    });
+
+    $$('#kanaModeSeg button').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === state.kanaPrefs.mode);
+      b.addEventListener('click', () => {
+        state.kanaPrefs.mode = b.dataset.val;
+        saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+        $$('#kanaModeSeg button').forEach(x => x.classList.toggle('active', x === b));
+        nextKanaQuestion();
+      });
+    });
+
+    $('#btnSmartWeight').classList.toggle('active', state.kanaPrefs.smartWeight);
+    $('#btnSmartWeight').addEventListener('click', () => {
+      state.kanaPrefs.smartWeight = !state.kanaPrefs.smartWeight;
+      $('#btnSmartWeight').classList.toggle('active', state.kanaPrefs.smartWeight);
+      saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+      showToast(state.kanaPrefs.smartWeight ? '已开启智能加权抽问（错题/慢题优先）' : '已切换完全随机抽问');
+    });
+
+    $('#btnWeakOnly').classList.toggle('active', state.kanaPrefs.weakOnly);
+    $('#btnWeakOnly').addEventListener('click', () => {
+      state.kanaPrefs.weakOnly = !state.kanaPrefs.weakOnly;
+      $('#btnWeakOnly').classList.toggle('active', state.kanaPrefs.weakOnly);
+      saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+      nextKanaQuestion();
+    });
+
+    $('#btnToggleRows').addEventListener('click', () => {
+      $('#kanaFilterDrawer').classList.toggle('open');
+    });
+
+    $('#btnFontToggle').textContent = state.kanaPrefs.serif ? '字体: 明朝' : '字体: 黑体';
+    $('#btnFontToggle').addEventListener('click', () => {
+      state.kanaPrefs.serif = !state.kanaPrefs.serif;
+      $('#btnFontToggle').textContent = state.kanaPrefs.serif ? '字体: 明朝' : '字体: 黑体';
+      saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+      const g = $('#kGlyph');
+      if (g) g.classList.toggle('serif', state.kanaPrefs.serif);
+    });
+
+    // Presets
+    $('#btnPresetSeion').addEventListener('click', () => {
+      state.kanaPrefs.selectedRows = KANA_ROWS.filter(r => r.cat === 'seion').map(r => r.id);
+      saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+      renderKanaRowsFilter(); nextKanaQuestion();
+    });
+    $('#btnPresetDakuon').addEventListener('click', () => {
+      state.kanaPrefs.selectedRows = KANA_ROWS.filter(r => r.cat !== 'yoon').map(r => r.id);
+      saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+      renderKanaRowsFilter(); nextKanaQuestion();
+    });
+    $('#btnPresetAll').addEventListener('click', () => {
+      state.kanaPrefs.selectedRows = KANA_ROWS.map(r => r.id);
+      saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+      renderKanaRowsFilter(); nextKanaQuestion();
+    });
+    $('#btnPresetConfusable').addEventListener('click', () => {
+      state.kanaPrefs.selectedRows = ['a', 'sa', 'ta', 'na', 'ma', 'ra', 'wa'];
+      saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+      renderKanaRowsFilter(); nextKanaQuestion();
+      showToast('已选中高频易混行（シ/ツ、ソ/ン、ぬ/め、わ/れ/ね等）');
+    });
+
+    $$('[data-toggle-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.toggleCat;
+        const catIds = KANA_ROWS.filter(r => r.cat === cat).map(r => r.id);
+        const sel = new Set(state.kanaPrefs.selectedRows);
+        const allIn = catIds.every(id => sel.has(id));
+        if (allIn) {
+          catIds.forEach(id => sel.delete(id));
+          if (sel.size === 0) sel.add('a');
+        } else {
+          catIds.forEach(id => sel.add(id));
+        }
+        state.kanaPrefs.selectedRows = Array.from(sel);
+        saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
+        renderKanaRowsFilter(); nextKanaQuestion();
+      });
+    });
+
+    $('#btnKTypeSubmit').addEventListener('click', submitKanaType);
+    $('#kTypeInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); submitKanaType(); }
+    });
+    $('#btnKanaNext').addEventListener('click', () => { clearTimeout(state._autoNextTimer); nextKanaQuestion(); });
+    $('#btnKanaSkip').addEventListener('click', () => { clearTimeout(state._autoNextTimer); nextKanaQuestion(); });
+
+    // Vocab controls
+    $$('#vocabModeSeg button').forEach(b => {
+      b.addEventListener('click', () => {
+        state.vocabPrefs.mode = b.dataset.val;
+        $$('#vocabModeSeg button').forEach(x => x.classList.toggle('active', x === b));
+        renderCurrentVocabCard();
+      });
+    });
+    $('#vocabTagFilter').addEventListener('change', e => {
+      state.vocabPrefs.tag = e.target.value;
+      state.vocabPrefs.cramMode = null;
+      startVocabSession();
+    });
+    $('#btnVocabDir').addEventListener('click', () => {
+      state.vocabPrefs.dir = state.vocabPrefs.dir === 'jp2zh' ? 'zh2jp' : 'jp2zh';
+      $('#btnVocabDir').textContent = state.vocabPrefs.dir === 'jp2zh' ? '日 → 中' : '中 → 日';
+      renderCurrentVocabCard();
+    });
+    $('#btnFuriganaToggle').addEventListener('click', () => {
+      state.vocabPrefs.hideFurigana = !state.vocabPrefs.hideFurigana;
+      $('#btnFuriganaToggle').classList.toggle('active', state.vocabPrefs.hideFurigana);
+      renderCurrentVocabCard();
+    });
+
+    $('#btnVReveal').addEventListener('click', () => revealVocabCard());
+    $$('#vSrsRatings .rate-btn').forEach(b => {
+      b.addEventListener('click', () => gradeVocabCard(Number(b.dataset.grade)));
+    });
+    $('#btnVSpellCheck').addEventListener('click', checkVocabSpell);
+    $('#vSpellInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); checkVocabSpell(); }
+    });
+
+    $('#btnCramAll').addEventListener('click', () => {
+      state.vocabPrefs.cramMode = 'all';
+      startVocabSession();
+      showToast('已开启全部生词提前巩固模式');
+    });
+    $('#btnCramHard').addEventListener('click', () => {
+      state.vocabPrefs.cramMode = 'hard';
+      startVocabSession();
+      showToast('已开启易错词专项巩固');
+    });
+    $('#btnGoAddVocab').addEventListener('click', () => switchTab('manage'));
+
+    // Chart controls
+    $$('#chartScriptSeg button').forEach(b => {
+      b.addEventListener('click', () => {
+        state.chart.script = b.dataset.val;
+        $$('#chartScriptSeg button').forEach(x => x.classList.toggle('active', x === b));
+        renderGojuonChart();
+      });
+    });
+    $$('#chartCatSeg button').forEach(b => {
+      b.addEventListener('click', () => {
+        state.chart.cat = b.dataset.val;
+        $$('#chartCatSeg button').forEach(x => x.classList.toggle('active', x === b));
+        renderGojuonChart();
+      });
+    });
+
+    $('#btnCloseKanaModal').addEventListener('click', () => $('#kanaModal').classList.remove('open'));
+    $('#kanaModal').addEventListener('click', e => {
+      if (e.target.id === 'kanaModal') $('#kanaModal').classList.remove('open');
+    });
+
+    // Add / Edit word form
+    const autoFillRomaji = () => {
+      const k = $('#fKana').value.trim() || $('#fKanji').value.trim();
+      const rom = kanaToRomaji(k);
+      if (rom) $('#fRomaji').value = rom;
+    };
+    $('#fKana').addEventListener('input', autoFillRomaji);
+    $('#fKanji').addEventListener('input', () => {
+      if (!$('#fKana').value.trim()) autoFillRomaji();
+    });
+
+    $('#addWordForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const kanji = $('#fKanji').value.trim();
+      const kana = $('#fKana').value.trim() || kanji;
+      const romaji = $('#fRomaji').value.trim() || kanaToRomaji(kana);
+      const meaning = $('#fMeaning').value.trim();
+      const tags = $('#fTags').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      const note = $('#fNote').value.trim();
+      const exRaw = $('#fExample').value.trim();
+      let example = '', exampleZh = '';
+      if (exRaw) {
+        const parts = exRaw.split('|').map(s => s.trim());
+        example = parts[0] || '';
+        exampleZh = parts[1] || '';
+      }
+
+      if (state.editingWordId) {
+        const idx = state.vocab.findIndex(w => w.id === state.editingWordId);
+        if (idx >= 0) {
+          state.vocab[idx] = Object.assign({}, state.vocab[idx], { kanji, kana, romaji, meaning, tags, note, example, exampleZh });
+          showToast(`已更新生词「${kanji}」`);
+        }
+      } else {
+        state.vocab.unshift({
+          id: makeWordId(kanji, kana),
+          kanji, kana, romaji, meaning,
+          tags: tags.length ? tags : ['自定义生词'],
+          example, exampleZh, note,
+          createdAt: todayKey()
+        });
+        showToast(`已加入生词「${kanji}」，随时可在生词记忆中练习`);
+      }
+      saveJson(LS_KEYS.vocabList, state.vocab);
+      resetWordForm();
+      refreshVocabTagsDropdown();
+      renderVocabLibrary();
+      updateVocabStatsUI();
+    });
+
+    $('#btnCancelEdit').addEventListener('click', resetWordForm);
+    $('#btnToggleBatch').addEventListener('click', () => $('#batchDrawer').classList.toggle('open'));
+    $('#btnRunBatch').addEventListener('click', () => {
+      const parsed = parseBatchText($('#batchInput').value);
+      if (!parsed.length) { showToast('未解析到有效词条，请检查格式'); return; }
+      const { added, updated } = mergeVocabWords(parsed, '批量导入');
+      $('#batchInput').value = '';
+      $('#batchDrawer').classList.remove('open');
+      showToast(`批量导入成功：新增 ${added} 词，更新 ${updated} 词`);
+    });
+
+    $('#vocabSearch').addEventListener('input', renderVocabLibrary);
+
+    // GitHub Sync UI
+    $('#ghOwner').value = state.ghCfg.owner;
+    $('#ghRepo').value = state.ghCfg.repo;
+    $('#ghBranch').value = state.ghCfg.branch;
+    $('#ghVocabPath').value = state.ghCfg.vocabPath;
+    $('#ghToken').value = state.ghCfg.token;
+
+    $('#btnPullRepo').addEventListener('click', () => pullRepoVocab(false));
+    $('#btnToggleGhConfig').addEventListener('click', () => $('#ghConfigDrawer').classList.toggle('open'));
+
+    const readGhInputs = () => {
+      state.ghCfg.owner = $('#ghOwner').value.trim() || 'xietao0078-netizen';
+      state.ghCfg.repo = $('#ghRepo').value.trim() || 'study-tools';
+      state.ghCfg.branch = $('#ghBranch').value.trim() || 'main';
+      state.ghCfg.vocabPath = $('#ghVocabPath').value.trim() || 'data/japanese-vocab.json';
+      state.ghCfg.token = $('#ghToken').value.trim();
+      saveJson(LS_KEYS.ghCfg, state.ghCfg);
+    };
+
+    $('#btnSaveGhCfg').addEventListener('click', () => {
+      readGhInputs();
+      showToast('GitHub 同步配置已保存到本机');
+    });
+
+    $('#btnPushVocabGh').addEventListener('click', async () => {
+      readGhInputs();
+      setSyncStatus('正在推送词库到 GitHub...');
+      try {
+        const payload = { version: 1, updatedAt: todayKey(), source: 'Study Tools 日语训练器', words: state.vocab };
+        await githubPutFile(state.ghCfg.vocabPath, payload, `chore(jp): sync ${state.vocab.length} vocab words`);
+        setSyncStatus(`✅ 已成功将 <b>${state.vocab.length}</b> 个生词推送到 GitHub (<code class="inline">${escHtml(state.ghCfg.vocabPath)}</code>)。`, 'ok');
+        showToast('词库已推送到 GitHub');
+      } catch (e) {
+        setSyncStatus(`推送失败：${escHtml(e.message)}`, 'err');
+      }
+    });
+
+    $('#btnPushProgressGh').addEventListener('click', async () => {
+      readGhInputs();
+      setSyncStatus('正在备份记忆曲线与假名熟练度到 GitHub...');
+      try {
+        const payload = {
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          kanaStats: state.kanaStats,
+          vocabSrs: state.srs,
+          daily: state.daily
+        };
+        await githubPutFile(state.ghCfg.progressPath, payload, `chore(jp): backup learning progress (${todayKey()})`);
+        setSyncStatus(`✅ 学习进度已云端备份至 <code class="inline">${escHtml(state.ghCfg.progressPath)}</code>。`, 'ok');
+        showToast('学习进度已云端备份');
+      } catch (e) {
+        setSyncStatus(`备份失败：${escHtml(e.message)}`, 'err');
+      }
+    });
+
+    $('#btnPullProgressGh').addEventListener('click', async () => {
+      readGhInputs();
+      setSyncStatus('正在从 GitHub 拉取云端进度...');
+      try {
+        const data = await githubGetFile(state.ghCfg.progressPath);
+        if (data.kanaStats) {
+          Object.entries(data.kanaStats).forEach(([k, v]) => {
+            const cur = state.kanaStats[k];
+            if (!cur || (v.lastAt || 0) > (cur.lastAt || 0)) state.kanaStats[k] = v;
+          });
+          saveJson(LS_KEYS.kanaStats, state.kanaStats);
+        }
+        if (data.vocabSrs) {
+          Object.entries(data.vocabSrs).forEach(([k, v]) => {
+            const cur = state.srs[k];
+            if (!cur || (v.lastAt || 0) > (cur.lastAt || 0)) state.srs[k] = v;
+          });
+          saveJson(LS_KEYS.vocabSrs, state.srs);
+        }
+        updateKanaStatsUI();
+        startVocabSession();
+        setSyncStatus('✅ 已成功从 GitHub 合并最新假名熟练度与生词记忆曲线！', 'ok');
+        showToast('云端进度合并完成');
+      } catch (e) {
+        setSyncStatus(`拉取云端进度失败：${escHtml(e.message)}`, 'err');
+      }
+    });
+
+    // Export / Import JSON & Copy Markdown
+    $('#btnExportJson').addEventListener('click', () => {
+      const bundle = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        words: state.vocab,
+        vocabSrs: state.srs,
+        kanaStats: state.kanaStats
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `japanese-trainer-backup-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('已导出完整词库与学习进度 JSON');
+    });
+
+    $('#btnImportJson').addEventListener('click', () => $('#importJsonFile').click());
+    $('#importJsonFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const words = Array.isArray(data) ? data : data.words;
+          const res = mergeVocabWords(words || [], '备份导入');
+          if (data.vocabSrs) {
+            Object.assign(state.srs, data.vocabSrs);
+            saveJson(LS_KEYS.vocabSrs, state.srs);
+          }
+          if (data.kanaStats) {
+            Object.assign(state.kanaStats, data.kanaStats);
+            saveJson(LS_KEYS.kanaStats, state.kanaStats);
+          }
+          updateKanaStatsUI();
+          startVocabSession();
+          showToast(`导入成功：新增 ${res.added} 词，更新 ${res.updated} 词`);
+        } catch (err) {
+          showToast('JSON 格式解析失败');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    $('#btnCopyMd').addEventListener('click', async () => {
+      const header = '| 日文 | 假名 | 罗马音 | 中文 | 标签 | 备注 |\n| :--- | :--- | :--- | :--- | :--- | :--- |';
+      const rows = state.vocab.map(w =>
+        `| ${w.kanji} | ${w.kana} | ${w.romaji || kanaToRomaji(w.kana)} | ${w.meaning} | ${(w.tags || []).join(', ')} | ${w.note || ''} |`
+      );
+      const md = [header, ...rows].join('\n');
+      try {
+        await navigator.clipboard.writeText(md);
+        showToast('已复制 Markdown 词表，可直接粘贴到 Obsidian');
+      } catch (e) {
+        showToast('复制失败，请使用导出 JSON');
+      }
+    });
+
+    // Global Keyboard Shortcuts
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (state.tab === 'kana') {
+        const cur = state.kanaSession.current;
+        if (!cur) return;
+        if (e.key === 'r' || e.key === 'R') { e.preventDefault(); speakJa(cur.item.h); }
+        else if (e.key === 'Enter' && cur.answered) { e.preventDefault(); clearTimeout(state._autoNextTimer); nextKanaQuestion(); }
+        else if (['1', '2', '3', '4'].includes(e.key) && cur.mode !== 'type' && !cur.answered) {
+          const idx = Number(e.key) - 1;
+          const btn = $$('#kOptionsGrid .opt-btn')[idx];
+          if (btn) submitKanaOption(idx, btn);
+        }
+      } else if (state.tab === 'vocab') {
+        const w = state.vocabSession.currentWord;
+        if (!w) return;
+        if (e.key === 'r' || e.key === 'R') { e.preventDefault(); speakJa(w.kana || w.kanji); }
+        else if (e.code === 'Space' && state.vocabPrefs.mode === 'card' && !state.vocabSession.revealed) {
+          e.preventDefault();
+          revealVocabCard();
+        } else if (e.key === 'Enter' && state.vocabSession.revealed) {
+          e.preventDefault();
+          gradeVocabCard(state.vocabSession.suggestedGrade || 3);
+        } else if (['1', '2', '3', '4'].includes(e.key)) {
+          if (state.vocabSession.revealed) {
+            e.preventDefault();
+            gradeVocabCard(Number(e.key));
+          } else if (state.vocabPrefs.mode === 'quiz') {
+            const btn = $$('#vQuizOptions .opt-btn')[Number(e.key) - 1];
+            if (btn) btn.click();
+          }
+        }
+      }
+    });
+  }
+
+  /* =====================================================================
+   * 12. BOOTSTRAP
+   * ===================================================================== */
+  function init() {
+    bindAllEvents();
+    renderKanaRowsFilter();
+    nextKanaQuestion();
+    refreshVocabTagsDropdown();
+    updateVocabStatsUI();
+    renderVocabLibrary();
+    // Silently pull latest repo vocab JSON when hosted on GitHub Pages / local server
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      pullRepoVocab(true);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
