@@ -1016,11 +1016,12 @@
         <div class="brand-seal" aria-hidden="true">あ</div>
         <div class="brand-text">
           <h1>日语假名与生词训练器</h1>
-          <span class="brand-sub" id="repoSyncBadge">v1.1 · 零滚动全屏</span>
+          <span class="brand-sub" id="repoSyncBadge">v1.2 · 播音级东京标准音</span>
         </div>
       </div>
       <div class="top-actions">
-        <button class="pill-btn" id="btnSpeechRate" title="切换日语朗读语速">🔊 1.0x</button>
+        <button class="pill-btn" id="btnVoice" title="切换播音级标准东京女声 / 男声">👩 女声</button>
+        <button class="pill-btn" id="btnSpeechRate" title="切换朗读语速">🔊 1.0x</button>
         <button class="pill-btn" id="btnTheme" title="切换明暗主题">🌓</button>
       </div>
     </header>
@@ -1600,7 +1601,8 @@
     vocabSrs:  'jp_trainer_v1_srs',
     dailyLog:  'jp_trainer_v1_daily',
     ghCfg:     'jp_trainer_v1_gh',
-    theme:     'jp_trainer_theme'
+    theme:     'jp_trainer_theme',
+    voice:     'jp_trainer_v1_voice'
   };
   const loadJson = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } };
   const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -1610,6 +1612,7 @@
     tab: 'kana',
     manageSub: 'list',
     speechRate: 1.0,
+    voice: (localStorage.getItem(LS_KEYS.voice) === 'keita' ? 'keita' : 'nanami'),
     kanaStats: loadJson(LS_KEYS.kanaStats, {}),
     kanaPrefs: Object.assign({
       script: 'hira', mode: 'choice', smartWeight: true, weakOnly: false, serif: false,
@@ -1640,7 +1643,7 @@
   }
 
   /* =====================================================================
-   * 4. SPEECH & HELPERS
+   * 4. STUDIO AUDIO ENGINE (LOCAL NEURAL MP3 -> ONLINE JA TTS -> SPEECH)
    * ===================================================================== */
   let jaVoice = null;
   function pickJaVoice() {
@@ -1652,16 +1655,100 @@
   }
   if ('speechSynthesis' in window) { pickJaVoice(); window.speechSynthesis.onvoiceschanged = pickJaVoice; }
 
-  function speakJa(text) {
+  const audioCache = new Map();
+  let activeAudio = null;
+
+  function speakWebSpeechFallback(text) {
     if (!text || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ja-JP'; u.rate = state.speechRate;
+      u.lang = 'ja-JP';
+      u.rate = state.speechRate * 0.88;
       const v = jaVoice || pickJaVoice();
       if (v) u.voice = v;
       window.speechSynthesis.speak(u);
     } catch (e) {}
+  }
+
+  function playUrlChain(urls, fallbackText) {
+    if (activeAudio) {
+      try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) {}
+      activeAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    const tryAt = idx => {
+      if (idx >= urls.length) {
+        speakWebSpeechFallback(fallbackText);
+        return;
+      }
+      const url = urls[idx];
+      let audio = audioCache.get(url);
+      if (!audio) {
+        audio = new Audio(url);
+        audio.preload = 'auto';
+        audioCache.set(url, audio);
+      }
+      activeAudio = audio;
+      audio.currentTime = 0;
+      audio.playbackRate = state.speechRate;
+      if ('preservesPitch' in audio) audio.preservesPitch = true;
+      else if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+
+      const onErr = () => {
+        audioCache.delete(url);
+        if (activeAudio === audio) activeAudio = null;
+        tryAt(idx + 1);
+      };
+      audio.onerror = onErr;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(err => {
+          // Ignore AbortError caused by rapid next tap; otherwise cascade to next source
+          if (err && err.name === 'AbortError') return;
+          if (activeAudio === audio) {
+            audioCache.delete(url);
+            activeAudio = null;
+            tryAt(idx + 1);
+          }
+        });
+      }
+    };
+    tryAt(0);
+  }
+
+  function youdaoJaUrl(text) {
+    return `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&le=jap`;
+  }
+
+  function speakKana(item) {
+    if (!item) return;
+    const localUrl = `./audio/ja/${state.voice}/kana/${item.rowId}_${item.r}.mp3`;
+    const ttsText = item.h === 'は' ? 'ハ' : item.h === 'へ' ? 'ヘ' : item.h;
+    playUrlChain([localUrl, youdaoJaUrl(ttsText)], ttsText);
+  }
+
+  function speakVocab(word) {
+    if (!word) return;
+    const txt = word.kanji || word.kana;
+    const localUrl = `./audio/ja/${state.voice}/vocab/${word.id}.mp3`;
+    playUrlChain([localUrl, youdaoJaUrl(txt)], word.kana || txt);
+  }
+
+  function speakExample(word) {
+    if (!word || !word.example) return;
+    const localUrl = `./audio/ja/${state.voice}/vocab/${word.id}-ex.mp3`;
+    playUrlChain([localUrl, youdaoJaUrl(word.example)], word.example);
+  }
+
+  function speakJa(text) {
+    if (!text) return;
+    const matchedKana = ALL_KANA.find(x => x.h === text || x.k === text);
+    if (matchedKana) { speakKana(matchedKana); return; }
+    playUrlChain([youdaoJaUrl(text)], text);
   }
 
   const $ = sel => document.querySelector(sel);
@@ -1805,11 +1892,11 @@
     const wrap = $('#kGlyphWrap');
     if (mode === 'listen') {
       wrap.innerHTML = `<button class="listen-orb" id="btnListenOrb" aria-label="重听发音">🔊</button><span class="muted">点击重听 (R)</span>`;
-      $('#btnListenOrb').addEventListener('click', () => speakJa(item.h));
-      setTimeout(() => speakJa(item.h), 60);
+      $('#btnListenOrb').addEventListener('click', () => speakKana(item));
+      setTimeout(() => speakKana(item), 60);
     } else {
       wrap.innerHTML = `<div class="kana-glyph ${state.kanaPrefs.serif ? 'serif' : ''}" id="kGlyph">${escHtml(promptChar)}</div><button class="audio-mini" id="btnKanaSpeak">🔊 听发音</button>`;
-      $('#btnKanaSpeak').addEventListener('click', () => speakJa(item.h));
+      $('#btnKanaSpeak').addEventListener('click', () => speakKana(item));
     }
 
     $('#kFeedback').className = 'feedback-banner';
@@ -1865,11 +1952,11 @@
     const hint = CONFUSABLE_HINTS[cur.promptChar] || CONFUSABLE_HINTS[item.h] || CONFUSABLE_HINTS[item.k];
     $('#kFeedbackTip').textContent = hint ? hint.tip : (item.alt.length ? `也可拼作 ${item.alt.join(' / ')}` : '');
 
-    speakJa(item.h);
+    speakKana(item);
     if (cur.mode === 'listen') {
       const ch = cur.script === 'hira' ? item.h : item.k;
       $('#kGlyphWrap').innerHTML = `<div class="kana-glyph ${isCorrect ? 'flash-ok' : 'flash-err'}">${escHtml(ch)}</div><button class="audio-mini" id="btnKanaSpeak">🔊 再听</button>`;
-      $('#btnKanaSpeak').addEventListener('click', () => speakJa(item.h));
+      $('#btnKanaSpeak').addEventListener('click', () => speakKana(item));
     } else {
       const g = $('#kGlyph'); if (g) g.classList.add(isCorrect ? 'flash-ok' : 'flash-err');
     }
@@ -2049,7 +2136,7 @@
         (!same && !state.vocabPrefs.hideFurigana ? `<div class="fc-kana">${escHtml(word.kana)}</div>` : '') +
         `<button class="audio-mini" id="btnVFrontSpeak" style="margin-top:6px;">🔊 朗读发音</button>`;
     }
-    const sp = $('#btnVFrontSpeak'); if (sp) sp.addEventListener('click', () => speakJa(word.kana || word.kanji));
+    const sp = $('#btnVFrontSpeak'); if (sp) sp.addEventListener('click', () => speakVocab(word));
 
     $('#vCardBack').style.display = 'none';
     $('#vSrsRatings').style.display = 'none';
@@ -2061,7 +2148,7 @@
 
     if (mode === 'card') {
       $('#btnVReveal').style.display = 'inline-flex';
-      if (dir === 'jp2zh') setTimeout(() => speakJa(word.kana || word.kanji), 60);
+      if (dir === 'jp2zh') setTimeout(() => speakVocab(word), 60);
     } else if (mode === 'spell') {
       $('#vSpellWrap').style.display = 'block';
       const inp = $('#vSpellInput'); inp.value = ''; inp.disabled = false;
@@ -2140,8 +2227,8 @@
       ${(word.tags && word.tags.length) ? `<div class="fc-tags">${word.tags.map(t => `<span class="tag-pill">${escHtml(t)}</span>`).join('')}</div>` : ''}
     `;
     back.style.display = 'flex';
-    $('#btnSpeakAns').addEventListener('click', () => speakJa(word.kana || word.kanji));
-    const exBtn = $('#btnSpeakExample'); if (exBtn) exBtn.addEventListener('click', () => speakJa(word.example));
+    $('#btnSpeakAns').addEventListener('click', () => speakVocab(word));
+    const exBtn = $('#btnSpeakExample'); if (exBtn) exBtn.addEventListener('click', () => speakExample(word));
 
     $('#btnVReveal').style.display = 'none';
     $('#vSrsRatings').style.display = 'grid';
@@ -2149,7 +2236,7 @@
       const btn = $(`#vSrsRatings .rate-btn[data-grade="${suggestedGrade}"]`);
       if (btn) btn.classList.add('recommended');
     }
-    speakJa(word.kana || word.kanji);
+    speakVocab(word);
   }
 
   function gradeVocabCard(grade) {
@@ -2212,7 +2299,7 @@
     mount.querySelectorAll('.kana-cell[data-kana-id]').forEach(el => {
       el.addEventListener('click', () => {
         const it = ALL_KANA.find(x => x.h === el.dataset.kanaId);
-        if (it) { speakJa(it.h); openKanaModal(it); }
+        if (it) { speakKana(it); openKanaModal(it); }
       });
     });
     mount.querySelectorAll('.chart-row-head[data-practice-row]').forEach(el => {
@@ -2244,7 +2331,7 @@
       </div>
       ${hint ? `<div class="fc-note" style="margin-bottom:10px; -webkit-line-clamp:4;">💡 ${escHtml(hint.tip)}</div>` : ''}
       <div style="display:flex; justify-content:flex-end;"><button class="btn primary sm" id="kmPracticeRow">🎯 专练这一行</button></div>`;
-    $('#kmSpeakBtn').addEventListener('click', () => speakJa(item.h));
+    $('#kmSpeakBtn').addEventListener('click', () => speakKana(item));
     $('#kmPracticeRow').addEventListener('click', () => {
       $('#kanaModal').classList.remove('open');
       state.kanaPrefs.selectedRows = [item.rowId]; saveJson(LS_KEYS.kanaPrefs, state.kanaPrefs);
@@ -2323,7 +2410,7 @@
     mount.querySelectorAll('.vocab-item').forEach(row => {
       const id = row.dataset.wid, word = state.vocab.find(w => w.id === id);
       if (!word) return;
-      row.querySelector('[data-act="speak"]').addEventListener('click', () => speakJa(word.kana || word.kanji));
+      row.querySelector('[data-act="speak"]').addEventListener('click', () => speakVocab(word));
       row.querySelector('[data-act="edit"]').addEventListener('click', () => {
         populateWordForm(word);
         switchManageSub('add');
@@ -2448,7 +2535,7 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const { added, updated } = mergeVocabWords(Array.isArray(data) ? data : data.words, '仓库词库');
-      $('#repoSyncBadge').textContent = 'v1.1 · 词库已同步';
+      $('#repoSyncBadge').textContent = 'v1.2 · 词库已同步';
       setSyncStatus(`已从仓库同步：新增 <b>${added}</b> 词，更新 <b>${updated}</b> 词（本地记忆曲线保留）。`, 'ok');
       if (!silent) showToast(`同步完成：新增 ${added} 词`);
     } catch (err) {
@@ -2508,10 +2595,23 @@
       showToast(next === 'dark' ? '深色和纸模式' : '浅色和纸模式');
     });
 
+    const syncVoiceBtn = () => {
+      $('#btnVoice').textContent = state.voice === 'nanami' ? '👩 女声' : '👨 男声';
+    };
+    syncVoiceBtn();
+    $('#btnVoice').addEventListener('click', () => {
+      state.voice = state.voice === 'nanami' ? 'keita' : 'nanami';
+      try { localStorage.setItem(LS_KEYS.voice, state.voice); } catch (e) {}
+      syncVoiceBtn();
+      showToast(state.voice === 'nanami' ? '已切换：东京标准女声 (Nanami)' : '已切换：东京标准男声 (Keita)');
+      if (state.tab === 'kana' && state.kanaSession.current) speakKana(state.kanaSession.current.item);
+      else if (state.tab === 'vocab' && state.vocabSession.currentWord) speakVocab(state.vocabSession.currentWord);
+    });
+
     $('#btnSpeechRate').addEventListener('click', () => {
-      state.speechRate = state.speechRate === 1.0 ? 0.72 : 1.0;
-      $('#btnSpeechRate').textContent = state.speechRate === 1.0 ? '🔊 1.0x' : '🐢 0.72x';
-      showToast(state.speechRate === 1.0 ? '语速：标准 (1.0x)' : '语速：慢速清晰 (0.72x)');
+      state.speechRate = state.speechRate === 1.0 ? 0.78 : 1.0;
+      $('#btnSpeechRate').textContent = state.speechRate === 1.0 ? '🔊 1.0x' : '🐢 0.78x';
+      showToast(state.speechRate === 1.0 ? '语速：标准清晰 (1.0x)' : '语速：慢速细听 (0.78x)');
     });
 
     // Kana Controls
@@ -2729,12 +2829,12 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (state.tab === 'kana') {
         const cur = state.kanaSession.current; if (!cur) return;
-        if (e.key === 'r' || e.key === 'R') { e.preventDefault(); speakJa(cur.item.h); }
+        if (e.key === 'r' || e.key === 'R') { e.preventDefault(); speakKana(cur.item); }
         else if (e.key === 'Enter' && cur.answered) { e.preventDefault(); clearTimeout(state._autoNextTimer); nextKanaQuestion(); }
         else if (['1', '2', '3', '4'].includes(e.key) && cur.mode !== 'type' && !cur.answered) submitKanaOption(Number(e.key) - 1);
       } else if (state.tab === 'vocab') {
         const w = state.vocabSession.currentWord; if (!w) return;
-        if (e.key === 'r' || e.key === 'R') { e.preventDefault(); speakJa(w.kana || w.kanji); }
+        if (e.key === 'r' || e.key === 'R') { e.preventDefault(); speakVocab(w); }
         else if (e.code === 'Space' && state.vocabPrefs.mode === 'card' && !state.vocabSession.revealed) { e.preventDefault(); revealVocabCard(); }
         else if (e.key === 'Enter' && state.vocabSession.revealed) { e.preventDefault(); gradeVocabCard(state.vocabSession.suggestedGrade || 3); }
         else if (['1', '2', '3', '4'].includes(e.key)) {
