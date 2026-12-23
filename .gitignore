@@ -1,0 +1,15 @@
+# OS & temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+__pycache__/
+*.pyc
+bow-hold/blender/*.blend1
+
+# 隐私与凭证保护（本仓库为公开 GitHub Pages，严禁上传任何本地规则或密钥）
+AGENTS.md
+.env
+.env.*
+*.pem
+*.key
